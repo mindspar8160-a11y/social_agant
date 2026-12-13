@@ -404,48 +404,75 @@ def run(
   )
   print(f"[info] Using 8s clone reference ({clip_path.name}): {ref_text}")
 
-  model = load_omnivoice_model(voicestudio_dir)
-  from omnivoice.utils.audio import save_audio
-
-  clone_prompt = model.create_voice_clone_prompt(
-      ref_audio=str(clip_path),
-      ref_text=ref_text,
-  )
-
   out_dir = get_topic_dir(int(tid)) / "audio"
   out_dir.mkdir(parents=True, exist_ok=True)
 
   norm_wavs: list[Path] = []
   manifest_segments: list[dict[str, Any]] = []
 
-  for idx, seg in enumerate(segments, start=1):
-    raw_wav = out_dir / f"{seg['key']}.raw.wav"
-    norm_wav = out_dir / f"{seg['key']}.wav"
-    print(f"[{idx}/{len(segments)}] Synthesizing {seg['label']}...")
+  try:
+    model = load_omnivoice_model(voicestudio_dir)
+    from omnivoice.utils.audio import save_audio
 
-    audios = model.generate(
-        text=seg["tts_text"],
-        language="hi",
-        voice_clone_prompt=clone_prompt,
-        num_step=24,
-        speed=speed,
-        denoise=True,
+    clone_prompt = model.create_voice_clone_prompt(
+        ref_audio=str(clip_path),
+        ref_text=ref_text,
     )
-    save_audio(str(raw_wav), audios[0], model.sampling_rate)
-    normalize_wav(raw_wav, norm_wav)
-    raw_wav.unlink(missing_ok=True)
+    for idx, seg in enumerate(segments, start=1):
+      raw_wav = out_dir / f"{seg['key']}.raw.wav"
+      norm_wav = out_dir / f"{seg['key']}.wav"
+      print(f"[{idx}/{len(segments)}] Synthesizing {seg['label']}...")
 
-    dur = get_audio_duration(norm_wav)
-    norm_wavs.append(norm_wav)
-    manifest_segments.append({
-        "label": seg["label"],
-        "scene_id": seg.get("scene_id"),
-        "original_text": seg["text"],
-        "tts_text": seg["tts_text"],
-        "audio_file": str(norm_wav),
-        "duration_sec": dur,
-    })
-    print(f"    -> {norm_wav.name} ({dur}s)")
+      audios = model.generate(
+          text=seg["tts_text"],
+          language="hi",
+          voice_clone_prompt=clone_prompt,
+          num_step=24,
+          speed=speed,
+          denoise=True,
+      )
+      save_audio(str(raw_wav), audios[0], model.sampling_rate)
+      normalize_wav(raw_wav, norm_wav)
+      raw_wav.unlink(missing_ok=True)
+
+      dur = get_audio_duration(norm_wav)
+      norm_wavs.append(norm_wav)
+      manifest_segments.append({
+          "label": seg["label"],
+          "scene_id": seg.get("scene_id"),
+          "original_text": seg["text"],
+          "tts_text": seg["tts_text"],
+          "audio_file": str(norm_wav),
+          "duration_sec": dur,
+      })
+      print(f"    -> {norm_wav.name} ({dur}s)")
+  except (ImportError, ModuleNotFoundError) as exc:
+    print(f"[VoiceStudio] Local OmniVoice unavailable ({exc}); running OmniVoice on Kaggle GPU...")
+    import kaggle_voice_runner
+
+    raw_wavs = kaggle_voice_runner.synthesize_segments_on_kaggle(
+        topic_id=int(tid),
+        segments=segments,
+        clip_path=clip_path,
+        ref_text=ref_text,
+        speed=speed,
+        out_dir=out_dir,
+    )
+    for seg, raw_wav in zip(segments, raw_wavs):
+      norm_wav = out_dir / f"{seg['key']}.wav"
+      normalize_wav(raw_wav, norm_wav)
+      raw_wav.unlink(missing_ok=True)
+      dur = get_audio_duration(norm_wav)
+      norm_wavs.append(norm_wav)
+      manifest_segments.append({
+          "label": seg["label"],
+          "scene_id": seg.get("scene_id"),
+          "original_text": seg["text"],
+          "tts_text": seg["tts_text"],
+          "audio_file": str(norm_wav),
+          "duration_sec": dur,
+      })
+      print(f"    -> {norm_wav.name} ({dur}s)")
 
   full_wav, full_mp3 = concat_audio_segments(norm_wavs, out_dir)
   total_duration = get_audio_duration(full_wav)
