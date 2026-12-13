@@ -1,14 +1,16 @@
 """
-Kaggle MiniMax H3 Batch Runner (`kaggle_h3_runner.py`).
+Kaggle Combined Voice + Video Batch Runner (`kaggle_h3_runner.py`).
 
-Takes any `--topic-id`, injects its `topic_<id>_prompts.json` + `audio_manifest.json`
-durations into `kaggle_notebooks/08_minimax_h3_topic3_batch.ipynb`, pushes to Kaggle
-`GPU T4 x2`, waits for completion, and downloads only `h3_clips/*.mp4`.
+Runs in **ONE single Kaggle GPU session** when `include_voice=True`:
+  - Phase 1: `k2-fsa/OmniVoice` Hindi voice cloning -> `/kaggle/working/audio_out/*.raw.wav` + `voice_durations.json`
+  - Phase 2: `MiniMax H3 + Open-H3` video generation using exact Phase 1 durations -> `/kaggle/working/h3_clips/*.mp4`
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -17,24 +19,29 @@ import shutil
 import subprocess
 import sys
 import time
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_pipeline as kp
 import kaggle_status_agent
-from paths import KAGGLE_NB_DIR, PROJECT_ROOT, get_topic_dir, load_json_safe
+from paths import DEFAULT_REF_AUDIO, KAGGLE_NB_DIR, PROJECT_ROOT, REF_AUDIO_DIR, get_topic_dir, load_json_safe
+import voice_agent
 
 MAX_QUEUE_SEC = 900  # 15 minutes
 
 
 def build_batch_shots(topic_id: int) -> list[dict]:
-  """Build BATCH_SHOTS payload from topic prompts and exact audio durations."""
+  """Build BATCH_SHOTS payload from topic prompts (and audio_manifest if already present)."""
   tdir = get_topic_dir(topic_id)
   prompts = load_json_safe(tdir / "prompts" / f"topic_{topic_id}_prompts.json")
   manifest = load_json_safe(tdir / "audio" / "audio_manifest.json")
-  if not prompts or not manifest:
-    raise FileNotFoundError(f"Missing prompts or audio_manifest.json for topic {topic_id} in {tdir}")
+  if not prompts:
+    raise FileNotFoundError(f"Missing prompts for topic {topic_id} in {tdir}")
 
-  dur_by_label = {s["label"]: float(s["duration_sec"]) for s in manifest.get("segments", [])}
+  dur_by_label = {}
+  if manifest:
+    dur_by_label = {s["label"]: float(s["duration_sec"]) for s in manifest.get("segments", [])}
+
   shots = []
   for idx, sh in enumerate(prompts.get("shots", [])):
     dur = dur_by_label.get(sh["label"], float(sh.get("duration_sec", 8.0)))
@@ -48,8 +55,88 @@ def build_batch_shots(topic_id: int) -> list[dict]:
   return shots
 
 
-def run(topic_id: int, account_tag: str = "main", dry_run: bool = False) -> int:
-  """Push topic batch to Kaggle MiniMax H3 and download generated clips."""
+def _prepare_voice_payload(topic_id: int) -> tuple[list[dict[str, Any]], Path, str, dict[str, Any]]:
+  """Prepare Devanagari segments + 8s clone reference purely via Python/Groq (no torch)."""
+  tdir = get_topic_dir(topic_id)
+  script_item = load_json_safe(tdir / "script.json")
+  if not script_item:
+    raise FileNotFoundError(f"Missing script.json for topic {topic_id} in {tdir}")
+  segments = voice_agent.build_segments(script_item)
+  converted = voice_agent.transliterate_to_devanagari([s["text"] for s in segments])
+  for seg, dev in zip(segments, converted):
+    seg["tts_text"] = dev
+  clip_path, ref_text = voice_agent.prepare_clone_reference(DEFAULT_REF_AUDIO, REF_AUDIO_DIR / "_ref_cache")
+  return segments, clip_path, ref_text, script_item
+
+
+def _build_omnivoice_cell(segments: list[dict[str, Any]], clip_path: Path, ref_text: str, speed: float = 0.88) -> dict[str, Any]:
+  """Create Kaggle notebook cell that synthesizes OmniVoice audio & saves voice_durations.json."""
+  ref_b64 = base64.b64encode(clip_path.read_bytes()).decode("ascii")
+  segs_payload = [{"key": s["key"], "label": s["label"], "tts_text": s["tts_text"]} for s in segments]
+
+  code = f'''# === PHASE 1: OmniVoice Hindi Voice Cloning ===
+import base64, gc, json, os, subprocess, sys
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/k2-fsa/OmniVoice.git", "soundfile"])
+import soundfile as sf
+import torch
+from omnivoice.models.omnivoice import OmniVoice
+from omnivoice.utils.audio import save_audio
+
+os.makedirs("/kaggle/working/audio_out", exist_ok=True)
+with open("/kaggle/working/ref.wav", "wb") as f:
+    f.write(base64.b64decode({json.dumps(ref_b64)}))
+
+VOICE_SEGMENTS = {json.dumps(segs_payload, ensure_ascii=False)}
+REF_TEXT = {json.dumps(ref_text, ensure_ascii=False)}
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+dtype = torch.float16 if device == "cuda" else torch.float32
+print(f"[Phase 1/2] Loading k2-fsa/OmniVoice on {{device}}...")
+ov_model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype, allow_tokenizer_fallback=True)
+clone_prompt = ov_model.create_voice_clone_prompt(ref_audio="/kaggle/working/ref.wav", ref_text=REF_TEXT)
+
+voice_durations = {{}}
+for idx, seg in enumerate(VOICE_SEGMENTS, start=1):
+    out_wav = f"/kaggle/working/audio_out/{{seg['key']}}.raw.wav"
+    print(f"  [Voice {{idx}}/{{len(VOICE_SEGMENTS)}}] {{seg['label']}}...")
+    audios = ov_model.generate(
+        text=seg["tts_text"],
+        language="hi",
+        voice_clone_prompt=clone_prompt,
+        num_step=24,
+        speed={float(speed)},
+        denoise=True,
+    )
+    save_audio(out_wav, audios[0], ov_model.sampling_rate)
+    info = sf.info(out_wav)
+    voice_durations[seg["label"]] = round(float(info.duration), 2)
+    print(f"    -> {{seg['key']}}.raw.wav ({{voice_durations[seg['label']]}}s)")
+
+with open("/kaggle/working/voice_durations.json", "w", encoding="utf-8") as f:
+    json.dump(voice_durations, f, indent=2)
+
+del ov_model, clone_prompt
+gc.collect()
+if torch.cuda.is_available():
+    torch.cuda.empty_cache()
+print("[Phase 1/2] OmniVoice complete, GPU freed for MiniMax H3!")
+'''
+  return {
+      "cell_type": "code",
+      "execution_count": None,
+      "metadata": {},
+      "outputs": [],
+      "source": [code],
+  }
+
+
+def run(
+    topic_id: int,
+    account_tag: str = "main",
+    include_voice: bool = False,
+    dry_run: bool = False,
+) -> int:
+  """Push combined (Voice + Video) or Video-only batch to Kaggle MiniMax H3."""
   base_nb = KAGGLE_NB_DIR / "08_minimax_h3_topic3_batch.ipynb"
   if not base_nb.exists():
     raise FileNotFoundError(f"Missing base notebook: {base_nb}")
@@ -62,7 +149,20 @@ def run(topic_id: int, account_tag: str = "main", dry_run: bool = False) -> int:
   updated_src, count = re.subn(r"BATCH_SHOTS\s*=\s*\[.*?\]", new_shots_line, cell_src, count=1)
   if count != 1:
     raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
+
+  # Make Cell 5 dynamically read /kaggle/working/voice_durations.json if Phase 1 ran
+  updated_src = updated_src.replace(
+      '    tdur = float(item["duration_sec"])',
+      '    _vd = json.load(open("/kaggle/working/voice_durations.json")) if os.path.exists("/kaggle/working/voice_durations.json") else {}\n'
+      '    tdur = float(_vd.get(item["label"], item["duration_sec"]))',
+  )
   nb["cells"][5]["source"] = [updated_src]
+
+  voice_segments: list[dict[str, Any]] = []
+  script_item: dict[str, Any] = {}
+  if include_voice:
+    voice_segments, clip_path, ref_text, script_item = _prepare_voice_payload(topic_id)
+    nb["cells"].insert(0, _build_omnivoice_cell(voice_segments, clip_path, ref_text))
 
   accounts = kp.load_kaggle_accounts()
   if not accounts:
@@ -100,10 +200,10 @@ def run(topic_id: int, account_tag: str = "main", dry_run: bool = False) -> int:
   )
 
   if dry_run:
-    print(f"[kaggle_h3 dry-run] Prepared {stage} for {slug} ({len(batch_shots)} shots)")
+    print(f"[kaggle_h3 dry-run] Prepared {stage} for {slug} (voice={include_voice}, shots={len(batch_shots)})")
     return 0
 
-  print(f"[kaggle_h3] Pushing {slug} for Topic #{topic_id} ({len(batch_shots)} shots)...")
+  print(f"[kaggle_h3] Pushing {slug} for Topic #{topic_id} (voice={include_voice}, shots={len(batch_shots)})...")
   subprocess.run(["kaggle", "kernels", "push", "-p", str(stage)], env=env, check=True)
 
   t0 = time.time()
@@ -136,26 +236,61 @@ def run(topic_id: int, account_tag: str = "main", dry_run: bool = False) -> int:
 
   api = KaggleApi()
   api.authenticate()
-  files, _ = api.kernels_output(
-      slug,
-      str(dl_dir),
-      file_pattern=r"h3_clips/.*\.mp4$",
-      quiet=False,
-      page_size=100,
-  )
-  print(f"[kaggle_h3] Downloaded {len(files)} clip(s) into {dl_dir}")
+  pattern = r"(h3_clips/.*\.mp4|audio_out/.*\.wav)$" if include_voice else r"h3_clips/.*\.mp4$"
+  files, _ = api.kernels_output(slug, str(dl_dir), file_pattern=pattern, quiet=False, page_size=100)
+  print(f"[kaggle_h3] Downloaded {len(files)} file(s) into {dl_dir}")
+
+  if include_voice:
+    audio_dir = tdir / "audio"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    dl_audio = dl_dir / "audio_out"
+    norm_wavs: list[Path] = []
+    manifest_segments: list[dict[str, Any]] = []
+    for seg in voice_segments:
+      raw_wav = dl_audio / f"{seg['key']}.raw.wav"
+      norm_wav = audio_dir / f"{seg['key']}.wav"
+      if not raw_wav.exists():
+        raise FileNotFoundError(f"Missing Kaggle OmniVoice output: {raw_wav}")
+      voice_agent.normalize_wav(raw_wav, norm_wav)
+      dur = voice_agent.get_audio_duration(norm_wav)
+      norm_wavs.append(norm_wav)
+      manifest_segments.append({
+          "label": seg["label"],
+          "scene_id": seg.get("scene_id"),
+          "original_text": seg["text"],
+          "tts_text": seg["tts_text"],
+          "audio_file": str(norm_wav),
+          "duration_sec": dur,
+      })
+    shutil.rmtree(dl_audio, ignore_errors=True)
+    full_wav, full_mp3 = voice_agent.concat_audio_segments(norm_wavs, audio_dir)
+    total_dur = voice_agent.get_audio_duration(full_wav)
+    manifest = {
+        "topic_id": topic_id,
+        "title": script_item.get("title", ""),
+        "ref_audio": str(DEFAULT_REF_AUDIO),
+        "full_wav": str(full_wav),
+        "full_mp3": str(full_mp3),
+        "total_duration_sec": total_dur,
+        "segments": manifest_segments,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    (audio_dir / "audio_manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"[kaggle_h3] Built audio_manifest.json (total: {total_dur}s)")
+
   shutil.rmtree(stage, ignore_errors=True)
   return 0
 
 
 def parse_args() -> argparse.Namespace:
-  parser = argparse.ArgumentParser(description="Run Kaggle MiniMax H3 batch for a topic.")
+  parser = argparse.ArgumentParser(description="Run Kaggle MiniMax H3 (+ optional OmniVoice) batch.")
   parser.add_argument("--topic-id", type=int, required=True)
   parser.add_argument("--account", default="main")
+  parser.add_argument("--include-voice", action="store_true")
   parser.add_argument("--dry-run", action="store_true")
   return parser.parse_args()
 
 
 if __name__ == "__main__":
   args = parse_args()
-  sys.exit(run(topic_id=args.topic_id, account_tag=args.account, dry_run=args.dry_run))
+  sys.exit(run(topic_id=args.topic_id, account_tag=args.account, include_voice=args.include_voice, dry_run=args.dry_run))

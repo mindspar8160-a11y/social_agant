@@ -58,17 +58,28 @@ def run_pipeline(
   if writer_agent.run(topic_id=topic_id) != 0:
     return 1
 
-  print("\n=== [4/9] Voice Agent: Hindi Voiceover ===")
-  if voice_agent.run(topic_id=topic_id) != 0:
-    return 1
-
-  print("\n=== [5/9] Director Agent: Shot Prompts ===")
+  print("\n=== [4/9] Director Agent: Shot Prompts ===")
   if director_agent.run(topic_id=topic_id) != 0:
     return 1
 
-  print("\n=== [6/9] Kaggle MiniMax H3: Video Generation ===")
-  if kaggle_h3_runner.run(topic_id=topic_id, dry_run=dry_run) != 0:
-    return 1
+  has_local_torch = False
+  try:
+    import torch  # noqa: F401
+    has_local_torch = True
+  except ImportError:
+    has_local_torch = False
+
+  if has_local_torch:
+    print("\n=== [5/9] Voice Agent: Local OmniVoice ===")
+    if voice_agent.run(topic_id=topic_id) != 0:
+      return 1
+    print("\n=== [6/9] Kaggle MiniMax H3: Video Generation ===")
+    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=False, dry_run=dry_run) != 0:
+      return 1
+  else:
+    print("\n=== [5-6/9] Single Kaggle GPU Run: OmniVoice -> MiniMax H3 ===")
+    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=True, dry_run=dry_run) != 0:
+      return 1
 
   if dry_run:
     print("[pipeline dry-run] Stopping before Editor & Upload.")

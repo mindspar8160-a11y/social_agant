@@ -33,7 +33,7 @@ DIRECTOR_SKILL_DIR = SKILLS_DIR / "cinematic-director"
 
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 XAI_API_URL = "https://api.x.ai/v1/chat/completions"
-DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_XAI_MODEL = "grok-3-mini"
 
 
@@ -44,6 +44,7 @@ def resolve_llm_config() -> tuple[str, str, str]:
   if groq_key:
     model = (
         os.getenv("GROQ_MODEL")
+        or os.getenv("DEFAULT_MODEL")
         or DEFAULT_GROQ_MODEL
     ).strip()
     return GROQ_API_URL, groq_key, model
