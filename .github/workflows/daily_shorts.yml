@@ -22,7 +22,7 @@ permissions:
 jobs:
   produce-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
 
     steps:
       - name: Checkout repository
@@ -48,6 +48,10 @@ jobs:
           DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_API: ${{ secrets.KAGGLE_API }}
+          KAGGLE_USERNAME_N: ${{ secrets.KAGGLE_USERNAME_N }}
+          KAGGLE_API_N: ${{ secrets.KAGGLE_API_N }}
+          KAGGLE_USERNAME_J: ${{ secrets.KAGGLE_USERNAME_J }}
+          KAGGLE_API_J: ${{ secrets.KAGGLE_API_J }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -66,6 +70,11 @@ jobs:
             ARGS="$ARGS --skip-upload"
           fi
           python -u agents/pipeline_runner.py $ARGS
+
+      - name: Clean up output videos & temp staging after upload
+        if: always()
+        run: |
+          rm -rf output _kaggle_stage
 
       - name: Save updated topic.json & manager_brief.json
         if: always()

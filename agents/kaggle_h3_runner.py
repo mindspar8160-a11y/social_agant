@@ -20,7 +20,10 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_pipeline as kp
+import kaggle_status_agent
 from paths import KAGGLE_NB_DIR, PROJECT_ROOT, get_topic_dir, load_json_safe
+
+MAX_QUEUE_SEC = 900  # 15 minutes
 
 
 def build_batch_shots(topic_id: int) -> list[dict]:
@@ -104,17 +107,24 @@ def run(topic_id: int, account_tag: str = "main", dry_run: bool = False) -> int:
   subprocess.run(["kaggle", "kernels", "push", "-p", str(stage)], env=env, check=True)
 
   t0 = time.time()
+  queued_since: float | None = None
   while True:
-    try:
-      out = subprocess.check_output(["kaggle", "kernels", "status", slug], env=env, text=True).strip()
-    except Exception as exc:
-      out = f"TRANSIENT: {exc}"
+    out = kaggle_status_agent.get_kernel_status(slug, env)
     mins, secs = divmod(int(time.time() - t0), 60)
     print(f"  [{mins}m {secs}s] {out}")
     if "COMPLETE" in out:
       break
     if "ERROR" in out or "CANCEL" in out:
       raise RuntimeError(f"Kaggle kernel failed: {out}")
+    if "QUEUED" in out:
+      if queued_since is None:
+        queued_since = time.time()
+      elif (time.time() - queued_since) > MAX_QUEUE_SEC:
+        print(f"[kaggle_h3] Stuck in QUEUED > {MAX_QUEUE_SEC}s! Clearing all stuck sessions...")
+        kaggle_status_agent.clear_queued_and_running_sessions(account_tag=acc["tag"], target_slug=slug)
+        raise RuntimeError(f"Kaggle kernel {slug} exceeded {MAX_QUEUE_SEC}s QUEUED limit and was cancelled.")
+    else:
+      queued_since = None
     time.sleep(30)
 
   tdir = get_topic_dir(topic_id)

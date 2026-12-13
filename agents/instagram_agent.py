@@ -111,7 +111,7 @@ def _upload_github_release(video_path: Path) -> str:
     )
   r.raise_for_status()
   rel = r.json()
-  for old in (rel.get("assets") or [])[:-2]:
+  for old in rel.get("assets") or []:
     try:
       requests.delete(f"https://api.github.com/repos/{repo}/releases/assets/{old['id']}", headers=gh_headers, timeout=15)
     except Exception:
