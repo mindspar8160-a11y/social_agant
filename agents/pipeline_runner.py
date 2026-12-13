@@ -83,29 +83,35 @@ def run_pipeline(
   print(f"[seo] YouTube Title: {seo.get('youtube_title')}")
 
   if skip_upload:
-    print("[pipeline] --skip-upload set; skipping YouTube/Instagram upload.")
-    return 0
+    print("[pipeline] --skip-upload set; sending final video to Telegram only...")
+  else:
+    print("\n=== [9/9] Publishing & Sending Video to Telegram ===")
 
-  print("\n=== [9/9] Publishing to YouTube & Instagram + Telegram Alert ===")
-  yt_msg = "skipped"
-  ig_msg = "skipped"
-  try:
-    yt_res = youtube_agent.upload_video(topic_id=topic_id)
-    yt_msg = yt_res.get("url") or yt_res.get("video_id") or "uploaded"
-  except Exception as exc:
-    yt_msg = f"ERROR: {exc}"
-    print(f"[warn] YouTube upload failed: {exc}")
+  import os
+  yt_msg = "not configured (skipped)"
+  ig_msg = "not configured (skipped)"
+
+  if not skip_upload and os.environ.get("YT_REFRESH_TOKEN") and os.environ.get("YT_CLIENT_ID"):
+    try:
+      yt_res = youtube_agent.upload_video(topic_id=topic_id)
+      yt_msg = yt_res.get("url") or yt_res.get("video_id") or "uploaded"
+    except Exception as exc:
+      yt_msg = f"ERROR: {exc}"
+      print(f"[warn] YouTube upload failed: {exc}")
+
+  if not skip_upload and os.environ.get("BUFFER_API_KEY"):
+    try:
+      ig_res = instagram_agent.publish_reel(topic_id=topic_id)
+      ig_msg = str(ig_res.get("post") or ig_res.get("status"))
+    except Exception as exc:
+      ig_msg = f"ERROR: {exc}"
+      print(f"[warn] Instagram upload failed: {exc}")
 
   try:
-    ig_res = instagram_agent.publish_reel(topic_id=topic_id)
-    ig_msg = str(ig_res.get("post") or ig_res.get("status"))
-  except Exception as exc:
-    ig_msg = f"ERROR: {exc}"
-    print(f"[warn] Instagram upload failed: {exc}")
-
-  try:
+    bot_agent.send_topic_for_approval(topic_id)
     bot_agent.send_message(
         f"🚀 *Daily Automation Complete (Topic #{topic_id})*\n"
+        f"🎬 *Title:* {seo.get('youtube_title', '')}\n"
         f"📺 *YouTube:* {yt_msg}\n"
         f"📸 *Instagram:* `{ig_msg}`"
     )

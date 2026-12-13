@@ -81,7 +81,36 @@ def send_topic_for_approval(topic_id: int) -> dict[str, Any]:
           timeout=120,
       )
     return r.json()
-  return send_message(f"{caption}\n📁 Local file: `{mp4.name}` (>50MB Telegram limit)", reply_markup=markup, chat_id=chat_id)
+
+  # Compress a temporary <=48MB 720p copy so Telegram always receives the playable video
+  import subprocess
+  tg_mp4 = mp4.with_name(f"{mp4.stem}_tg.mp4")
+  try:
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4),
+            "-vf", "scale=720:1280:flags=lanczos",
+            "-c:v", "libx264", "-crf", "26", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", str(tg_mp4),
+        ],
+        check=True,
+    )
+    with open(tg_mp4, "rb") as f:
+      r = requests.post(
+          f"https://api.telegram.org/bot{token}/sendVideo",
+          data={
+              "chat_id": chat_id,
+              "caption": caption,
+              "parse_mode": "Markdown",
+              "reply_markup": json.dumps(markup),
+          },
+          files={"video": (mp4.name, f, "video/mp4")},
+          timeout=180,
+      )
+    return r.json()
+  finally:
+    if tg_mp4.exists():
+      tg_mp4.unlink()
 
 
 def _handle_callback(cb: dict[str, Any]) -> None:
