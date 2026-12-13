@@ -20,7 +20,7 @@ from typing import Any
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paths import PROJECT_ROOT, TOPIC_FILE, load_json_safe
+from paths import PROJECT_ROOT, TOPIC_FILE, get_topic_dir, get_topic_record, load_json_safe
 import search_agent
 
 MANAGER_BRIEF_FILE = PROJECT_ROOT / "manager_brief.json"
@@ -206,6 +206,67 @@ def run(
     print("\n[manager] Dispatching Research Agent (search_agent.py)...")
     return search_agent.run(count=1, source_mode="all", dry_run=False)
   return 0
+
+
+def generate_seo_metadata(topic_id: int) -> dict[str, Any]:
+  """Generate viral YouTube Shorts & Instagram Reels title, description, and hashtags."""
+  api_url, api_key, model = search_agent.resolve_llm_config()
+  tdir = get_topic_dir(topic_id)
+  rec = get_topic_record(topic_id) or {}
+  script = load_json_safe(tdir / "script.json", default={}) or {}
+  brief = load_json_safe(MANAGER_BRIEF_FILE, default={}) or {}
+
+  topic_title = str(script.get("title") or rec.get("topic") or f"Topic #{topic_id}").strip()
+  hook = str(rec.get("hook") or brief.get("growth_hook") or "").strip()
+  summary = str(rec.get("summary") or "").strip()
+  cat = str(rec.get("category") or "Mythology").strip()
+
+  seo: dict[str, Any] = {}
+  if api_key:
+    prompt = f"""Create high-CTR YouTube Shorts and Instagram Reels metadata for this Indian Mythology video.
+Topic: {topic_title}
+Category: {cat}
+Hook: {hook}
+Summary: {summary}
+Channel Winning Patterns: {brief.get('winning_patterns', [])}
+
+Return ONLY valid JSON with these exact keys:
+{{
+  "youtube_title": "Catchy Hindi+English Shorts title under 90 chars with #Shorts",
+  "youtube_description": "2-3 engaging lines + 5 relevant hashtags",
+  "youtube_tags": ["Shorts", "IndianMythology", "SanatanDharma", "Hindi", "{cat}"],
+  "instagram_caption": "Punchy hook + 2 short lines + 8-12 viral Hindi/mythology hashtags"
+}}"""
+    try:
+      resp = requests.post(
+          api_url,
+          headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+          json={
+              "model": model,
+              "messages": [
+                  {"role": "system", "content": "You are a YouTube Shorts & Instagram Reels growth SEO expert. Return JSON only."},
+                  {"role": "user", "content": prompt},
+              ],
+              "temperature": 0.7,
+          },
+          timeout=30,
+      )
+      resp.raise_for_status()
+      seo = search_agent.extract_json_object(resp.json()["choices"][0]["message"]["content"])
+    except Exception as exc:
+      print(f"[warn] Manager SEO LLM fallback: {exc}")
+
+  if not seo.get("youtube_title"):
+    seo["youtube_title"] = f"{topic_title[:85]} #Shorts"
+  if not seo.get("youtube_description"):
+    seo["youtube_description"] = f"{hook}\n\n{summary}\n\n#SanatanDharma #IndianMythology #Shorts"
+  if not seo.get("youtube_tags"):
+    seo["youtube_tags"] = ["Shorts", "IndianMythology", "SanatanDharma", "Hindi", cat]
+  if not seo.get("instagram_caption"):
+    seo["instagram_caption"] = f"{topic_title}\n\n{hook}\n\n#SanatanDharma #IndianMythology #{cat.replace(' ', '')} #Reels #ViralReels"
+
+  (tdir / "seo_meta.json").write_text(json.dumps(seo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+  return seo
 
 
 def parse_args() -> argparse.Namespace:

@@ -159,6 +159,10 @@ def upload_temp_video(video_path: Path) -> str:
 def build_caption(topic_id: int) -> str:
   rec = get_topic_record(topic_id) or {}
   tdir = get_topic_dir(topic_id)
+  seo = load_json_safe(tdir / "seo_meta.json", default={}) or {}
+  if seo.get("instagram_caption"):
+    return str(seo["instagram_caption"]).strip()
+
   script = load_json_safe(tdir / "script.json", default={}) or {}
   title = str(script.get("title") or rec.get("topic") or f"Sanatan Katha #{topic_id}").strip()
   hook = str(rec.get("hook") or "").strip()

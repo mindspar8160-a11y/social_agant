@@ -50,9 +50,17 @@ def resolve_final_video(topic_id: int, video_override: str | None = None) -> Pat
 
 
 def build_metadata(topic_id: int) -> dict[str, Any]:
-  """Build YouTube Shorts title, description, and tags from topic.json + script.json."""
+  """Build YouTube Shorts title, description, and tags (preferring Manager seo_meta.json)."""
   rec = get_topic_record(topic_id) or {}
   tdir = get_topic_dir(topic_id)
+  seo = load_json_safe(tdir / "seo_meta.json", default={}) or {}
+  if seo.get("youtube_title"):
+    return {
+        "title": str(seo["youtube_title"])[:100],
+        "description": str(seo.get("youtube_description") or "")[:5000],
+        "tags": list(seo.get("youtube_tags") or ["Shorts", "IndianMythology", "SanatanDharma"]),
+    }
+
   script = load_json_safe(tdir / "script.json", default={}) or {}
 
   raw_title = str(script.get("title") or rec.get("topic") or f"Indian Mythology #{topic_id}").strip()
