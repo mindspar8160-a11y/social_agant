@@ -46,7 +46,7 @@ jobs:
       - name: Run End-to-End Pipeline (Manager -> Research -> Writer -> Voice -> Director -> Kaggle H3 -> Editor -> Upload)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL }}
+          DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL || 'openai/gpt-oss-120b' }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_API: ${{ secrets.KAGGLE_API }}
           KAGGLE_USERNAME_N: ${{ secrets.KAGGLE_USERNAME_N }}

@@ -37,7 +37,7 @@ BASE_DIR = PROJECT_ROOT
 DEFAULT_VOICESTUDIO_DIR = Path(r"d:\mindspark\temp_voicestudio")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 def load_json_array(path: Path) -> list[dict[str, Any]]:
