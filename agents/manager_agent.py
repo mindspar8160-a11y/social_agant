@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -179,10 +180,18 @@ def run(
     cfg = load_json_safe(CHANNELS_CONFIG_FILE, default={}) or {}
     urls = [u for u in cfg.get("youtube_channels", []) if isinstance(u, str) and u.strip()]
 
+  env_yt = os.environ.get("YOUTUBE", "").strip()
+  if env_yt and env_yt not in urls:
+    urls.append(env_yt)
+  env_ig = os.environ.get("INSTAGRAM", "").strip()
+
   channel_videos: list[dict[str, Any]] = []
   for u in urls:
     print(f"[manager] Fetching channel metrics via yt-dlp: {u}")
     channel_videos.extend(fetch_youtube_channel_stats(u))
+
+  ig_note = f"Instagram handle/URL: {env_ig}" if env_ig else ""
+  combined_focus = f"{focus_note} {ig_note}".strip()
 
   print("[manager] Fetching live Indian mythology trend signals...")
   trends = fetch_trending_mythology_signals()
@@ -193,7 +202,7 @@ def run(
       channel_videos=channel_videos,
       trend_signals=trends,
       existing_topics=existing_topics,
-      focus_note=focus_note,
+      focus_note=combined_focus,
   )
   MANAGER_BRIEF_FILE.write_text(
       json.dumps(brief, indent=2, ensure_ascii=False) + "\n",
