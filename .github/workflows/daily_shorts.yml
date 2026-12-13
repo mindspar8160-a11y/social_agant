@@ -2,8 +2,9 @@ name: Daily Indian Mythology Shorts Pipeline
 
 on:
   schedule:
-    # Runs daily at 09:00 AM IST (03:30 UTC)
+    # Runs twice daily: 09:00 AM IST (03:30 UTC) and 07:00 PM IST (13:30 UTC)
     - cron: "30 3 * * *"
+    - cron: "30 13 * * *"
   workflow_dispatch:
     inputs:
       channel_url:
