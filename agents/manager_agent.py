@@ -1,0 +1,243 @@
+"""
+Manager Agent (`manager_agent.py`).
+
+Monitors social media channels ($0 via yt-dlp + public trend feeds, plus
+Parallel MCP when invoked by an AI agent) to identify high-growth content
+patterns, writes `manager_brief.json`, and optionally dispatches the Research
+Agent (`search_agent.py`) to curate the next viral topic into `topic.json`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import subprocess
+import sys
+from typing import Any
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paths import PROJECT_ROOT, TOPIC_FILE, load_json_safe
+import search_agent
+
+MANAGER_BRIEF_FILE = PROJECT_ROOT / "manager_brief.json"
+CHANNELS_CONFIG_FILE = PROJECT_ROOT / "social_channels.json"
+
+
+def fetch_youtube_channel_stats(channel_url: str, limit: int = 20) -> list[dict[str, Any]]:
+  """Fetch recent videos/Shorts metadata from a YouTube channel using yt-dlp ($0)."""
+  cmd = [
+      "yt-dlp",
+      "--flat-playlist",
+      "--dump-single-json",
+      "--playlist-end",
+      str(limit),
+      "--no-warnings",
+      channel_url,
+  ]
+  try:
+    raw = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL, timeout=45)
+    data = json.loads(raw)
+  except Exception as exc:
+    print(f"[warn] yt-dlp channel fetch skipped for {channel_url}: {exc}")
+    return []
+
+  videos: list[dict[str, Any]] = []
+  for entry in data.get("entries", []) or []:
+    if not isinstance(entry, dict):
+      continue
+    videos.append({
+        "title": str(entry.get("title") or "").strip(),
+        "views": int(entry.get("view_count") or 0),
+        "duration_sec": float(entry.get("duration") or 0.0),
+        "url": str(entry.get("url") or entry.get("webpage_url") or ""),
+    })
+  videos.sort(key=lambda x: x["views"], reverse=True)
+  return videos
+
+
+def fetch_trending_mythology_signals(limit: int = 12) -> list[dict[str, str]]:
+  """Fetch public Reddit + Wikipedia trend signals for Indian mythology."""
+  signals: list[dict[str, str]] = []
+  for sub in ("IndianMythology", "HinduMythology"):
+    try:
+      resp = requests.get(
+          f"https://www.reddit.com/r/{sub}/hot.json?limit=8",
+          headers=search_agent.HTTP_HEADERS,
+          timeout=10,
+      )
+      if resp.status_code != 200:
+        continue
+      for child in resp.json().get("data", {}).get("children", []):
+        post = child.get("data", {})
+        title = str(post.get("title") or "").strip()
+        if title:
+          signals.append({
+              "source": f"r/{sub}",
+              "title": title,
+              "score": str(post.get("score") or 0),
+          })
+    except Exception:
+      continue
+  return signals[:limit]
+
+
+def build_manager_brief(
+    channel_videos: list[dict[str, Any]],
+    trend_signals: list[dict[str, str]],
+    existing_topics: list[dict[str, Any]],
+    focus_note: str = "",
+) -> dict[str, Any]:
+  """Ask the LLM (Groq/xAI) to act as Growth Manager and create a brief for Research Agent."""
+  api_url, api_key, model = search_agent.resolve_llm_config()
+  if not api_key:
+    raise RuntimeError("Missing GROQ_API_KEY or XAI_API_KEY in .env")
+
+  used_titles = [str(t.get("topic", "")).strip() for t in existing_topics if t.get("topic")]
+  top_videos = channel_videos[:10]
+  video_lines = (
+      "\n".join(
+          f"- {v['title']} (views={v['views']}, dur={v['duration_sec']}s)"
+          for v in top_videos
+      )
+      if top_videos
+      else "(no channel URL provided yet — optimize for high-retention Indian Mythology Shorts)"
+  )
+  trend_lines = (
+      "\n".join(f"- [{s['source']} | score={s['score']}] {s['title']}" for s in trend_signals)
+      if trend_signals
+      else "(no external trend signals fetched)"
+  )
+  used_lines = "\n".join(f"- {t}" for t in used_titles[-50:]) or "(none)"
+
+  system_prompt = (
+      "You are the Manager Agent for an Indian Mythology YouTube Shorts & Instagram Reels channel. "
+      "You analyze channel performance and live trends to decide WHICH topic and hook angle will maximize "
+      "views, watch-time, and shares, then write a crisp directive for the Research Agent. "
+      "Always respond with valid JSON only."
+  )
+
+  user_prompt = f"""Analyze the channel data and trend signals below and output a growth brief for the Research Agent.
+
+Top / Recent Channel Videos:
+{video_lines}
+
+Live Mythology Trend Signals:
+{trend_lines}
+
+Already Covered Topics (DO NOT repeat these):
+{used_lines}
+
+Extra User Focus: {focus_note or 'Maximize Shorts retention, curiosity gap, and visual drama.'}
+
+Return ONLY a JSON object with these exact keys:
+{{
+  "winning_patterns": ["2-4 short bullets on what hooks/themes drive growth"],
+  "recommended_category": "Deities | Mahabharata | Ramayana | Puranas | Legends | Vedic",
+  "recommended_topic": "Specific, high-curiosity Indian mythology topic not in Already Covered Topics",
+  "growth_hook": "1 punchy Hindi/English hook angle for the first 3 seconds",
+  "target_duration_sec": 60,
+  "research_directive": "Clear 2-sentence instruction telling the Research Agent what angle and facts to prioritize"
+}}"""
+
+  resp = requests.post(
+      api_url,
+      headers={
+          "Authorization": f"Bearer {api_key}",
+          "Content-Type": "application/json",
+      },
+      json={
+          "model": model,
+          "messages": [
+              {"role": "system", "content": system_prompt},
+              {"role": "user", "content": user_prompt},
+          ],
+          "temperature": 0.7,
+      },
+      timeout=30,
+  )
+  resp.raise_for_status()
+  content = resp.json()["choices"][0]["message"]["content"]
+  brief = search_agent.extract_json_object(content)
+  brief["generated_at"] = datetime.now(timezone.utc).isoformat()
+  brief["analyzed_videos_count"] = len(channel_videos)
+  brief["analyzed_trends_count"] = len(trend_signals)
+  return brief
+
+
+def run(
+    channel_urls: list[str] | None = None,
+    focus_note: str = "",
+    dispatch_research: bool = False,
+) -> int:
+  """Analyze social channels/trends, save manager_brief.json, and optionally run search_agent."""
+  urls = list(channel_urls or [])
+  if not urls and CHANNELS_CONFIG_FILE.exists():
+    cfg = load_json_safe(CHANNELS_CONFIG_FILE, default={}) or {}
+    urls = [u for u in cfg.get("youtube_channels", []) if isinstance(u, str) and u.strip()]
+
+  channel_videos: list[dict[str, Any]] = []
+  for u in urls:
+    print(f"[manager] Fetching channel metrics via yt-dlp: {u}")
+    channel_videos.extend(fetch_youtube_channel_stats(u))
+
+  print("[manager] Fetching live Indian mythology trend signals...")
+  trends = fetch_trending_mythology_signals()
+  existing_topics = search_agent.load_topics(TOPIC_FILE)
+
+  print("[manager] Generating growth brief for Research Agent...")
+  brief = build_manager_brief(
+      channel_videos=channel_videos,
+      trend_signals=trends,
+      existing_topics=existing_topics,
+      focus_note=focus_note,
+  )
+  MANAGER_BRIEF_FILE.write_text(
+      json.dumps(brief, indent=2, ensure_ascii=False) + "\n",
+      encoding="utf-8",
+  )
+  print(f"[saved] Manager brief -> {MANAGER_BRIEF_FILE}")
+  print(json.dumps(brief, indent=2, ensure_ascii=False))
+
+  if dispatch_research:
+    print("\n[manager] Dispatching Research Agent (search_agent.py)...")
+    return search_agent.run(count=1, source_mode="all", dry_run=False)
+  return 0
+
+
+def parse_args() -> argparse.Namespace:
+  """Parse command-line arguments."""
+  parser = argparse.ArgumentParser(
+      description="Manager Agent: monitor social media & brief Research Agent."
+  )
+  parser.add_argument(
+      "--channel",
+      action="append",
+      default=[],
+      help="YouTube channel/Shorts URL to analyze (can be passed multiple times).",
+  )
+  parser.add_argument(
+      "--focus",
+      default="",
+      help="Optional growth focus note (e.g. 'Shiva mysteries' or 'high retention').",
+  )
+  parser.add_argument(
+      "--dispatch",
+      action="store_true",
+      help="Immediately run Research Agent (search_agent.py) using the generated brief.",
+  )
+  return parser.parse_args()
+
+
+if __name__ == "__main__":
+  args = parse_args()
+  sys.exit(
+      run(
+          channel_urls=args.channel,
+          focus_note=args.focus,
+          dispatch_research=args.dispatch,
+      )
+  )

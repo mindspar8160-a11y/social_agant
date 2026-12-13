@@ -1,0 +1,26 @@
+# Secrets & Credentials (NEVER commit)
+.env
+*.env
+!*.env.example
+config/youtube_token.json
+config/client_secrets.json
+kaggle.json
+
+# Generated Outputs & Large Media (>100MB rejected by GitHub)
+output/
+_kaggle_stage/
+kaggle_reset/
+*.mp4
+*.mkv
+*.mov
+
+# Python / OS / Editor Cache
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db
+
+# Nested .git inside cloned skills
+skills/ffmpeg-skill/.git/
+skills/*/.git/

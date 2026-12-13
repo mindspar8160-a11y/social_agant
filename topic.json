@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "topic": "Kalpavriksha – The Wish‑Fulfilling Divine Tree",
+    "category": "Legends",
+    "summary": "Kalpavriksha, also called Kalpataru, is a mythical, wish‑granting tree that emerged during the churning of the ocean (Samudra Manthan) and later resided in the heavenly realms of Indra and the sage Kanva's ashram. Throughout Hindu lore it symbolizes abundance, generosity, and the power to fulfill devotees' deepest desires, appearing in stories from the Puranas to regional folklore.",
+    "hook": "Imagine a single tree that can grant any wish – from endless food to eternal youth – and discover why ancient sages guarded it with secret rites.",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Kalpavriksha",
+    "created_at": "2026-12-04T04:52:00.428831+00:00"
+  },
+  {
+    "id": 2,
+    "topic": "Damayanti – The Princess Who Chose Her Own Destiny",
+    "category": "Mahabharata",
+    "summary": "Damayanti, the beautiful princess of Vidarbha, is courted by the celestial king Nala and the god Indra, who disguises himself as Nala. Through a series of tests of love, loyalty, and wisdom, she chooses Nala, leading to a saga of separation, trials, and ultimate reunion that highlights the power of devotion and destiny.",
+    "hook": "What if a mortal princess outwitted a god to win the heart of her true love?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Damayanti",
+    "created_at": "2026-12-05T12:09:28.453987+00:00"
+  },
+  {
+    "id": 3,
+    "topic": "Ardhanarishvara – The Divine Fusion of Shiva and Parvati",
+    "category": "Deities",
+    "summary": "Ardhanarishvara is the iconic half‑male, half‑female form that unites Shiva and his consort Parvati into a single, seamless embodiment of cosmic balance. Originating in early Tantric texts, this androgynous deity symbolizes the inseparability of masculine and feminine energies that create and sustain the universe.",
+    "hook": "What if the ultimate superhero was split down the middle, half god, half goddess, embodying the secret of creation itself?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Ardhanarishvara",
+    "created_at": "2026-12-11T11:31:37.792214+00:00"
+  }
+]
