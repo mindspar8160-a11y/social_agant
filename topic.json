@@ -88,5 +88,15 @@
     "source": "wikipedia",
     "source_url": "https://en.wikipedia.org/wiki/Ashwatthama",
     "created_at": "2026-12-14T09:12:00.102556+00:00"
+  },
+  {
+    "id": 10,
+    "topic": "The Secret Origin of Shakuni’s Magical Dice and How It Turned the Kurukshetra War",
+    "category": "Mahabharata",
+    "summary": "Ancient Vedic commentaries and regional folk tales describe Shakuni’s dice as forged from the cursed bones of the demon‑king Vritra, imbued with a dark mantra that bends luck. The dice’s supernatural influence not only ensured Duryodhana’s victories in the dice‑game but also set in motion the chain of betrayals that sparked the great Kurukshetra conflict.",
+    "hook": "क्या आप जानते हैं कि शाकुनी की जादुई पासा असली जादू से बना है? जानिए वो रहस्य जो महाभारत को उलटा‑सुलटा कर दिया!",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Shakuni",
+    "created_at": "2026-12-14T13:15:42.340697+00:00"
   }
 ]
