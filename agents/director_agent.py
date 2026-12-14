@@ -262,7 +262,7 @@ def build_scene_prompts(
       "Hard rules:\n"
       "- Never use banned hype words: 8K, masterpiece, hyperrealistic, epic, dramatic.\n"
       "- Image prompts: static pose/composition, lens focal length in mm, camera height, frozen invariants verbatim, vertical 9:16 safe-zone framing, medium/palette.\n"
-      "- Video prompts: 40-80 words, 1 camera move (or locked), 1 primary physical action with pace & explicit end state, 1 environmental motion, compressed continuity lock.\n"
+      "- Video prompts: 40-80 words, 1 camera move (or locked), 1 primary physical action with pace & explicit end state, 1 environmental motion, compressed continuity lock. Match 2D anime cel-shaded animation motion (fluid wind-blown hair/robes, glowing aura particles, crisp ink lineart, dynamic anime camera sweeps).\n"
       "Respond with valid JSON only.\n\n"
       f"=== KEYFRAME TEMPLATE (MODE E) ===\n{keyframe_template}\n\n"
       f"=== VIDEO PROMPT TEMPLATE (MODE F) ===\n{video_template}"
@@ -394,7 +394,7 @@ def select_target_script(
 def run(
     topic_id: int | None = None,
     aspect_ratio: str = "9:16",
-    visual_style: str = "auto",
+    visual_style: str = "anime",
     dry_run: bool = False,
 ) -> int:
   """Main execution flow for Step 4 (director_agent.py)."""
@@ -519,7 +519,7 @@ def parse_args() -> argparse.Namespace:
   )
   parser.add_argument(
       "--style",
-      default="auto",
+      default="anime",
       help="Visual style preset ('3d', 'anime', 'painterly', 'auto' rotation) or custom text.",
   )
   parser.add_argument(
