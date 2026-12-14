@@ -81,7 +81,6 @@ subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "soundfile"
 import soundfile as sf
 import torch
 from omnivoice.models.omnivoice import OmniVoice
-from omnivoice.utils.audio import save_audio
 
 os.makedirs("/kaggle/working/audio_out", exist_ok=True)
 with open("/kaggle/working/ref.wav", "wb") as f:
@@ -108,7 +107,9 @@ for idx, seg in enumerate(VOICE_SEGMENTS, start=1):
         speed={float(speed)},
         denoise=True,
     )
-    save_audio(out_wav, audios[0], ov_model.sampling_rate)
+    import numpy as np
+    _wav_arr = audios[0].detach().cpu().numpy().squeeze() if hasattr(audios[0], "detach") else np.asarray(audios[0]).squeeze()
+    sf.write(out_wav, _wav_arr, getattr(ov_model, "sampling_rate", 24000))
     info = sf.info(out_wav)
     voice_durations[seg["label"]] = round(float(info.duration), 2)
     print(f"    -> {{seg['key']}}.raw.wav ({{voice_durations[seg['label']]}}s)")

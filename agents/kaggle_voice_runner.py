@@ -40,9 +40,9 @@ def synthesize_segments_on_kaggle(
 
   cell_code = f'''import base64, json, os, subprocess, sys
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/k2-fsa/OmniVoice.git", "soundfile"])
+import soundfile as sf
 import torch
 from omnivoice.models.omnivoice import OmniVoice
-from omnivoice.utils.audio import save_audio
 
 os.makedirs("/kaggle/working/audio_out", exist_ok=True)
 with open("/kaggle/working/ref.wav", "wb") as f:
@@ -69,7 +69,9 @@ for idx, seg in enumerate(SEGMENTS, start=1):
         speed=SPEED,
         denoise=True,
     )
-    save_audio(out_wav, audios[0], model.sampling_rate)
+    import numpy as np
+    _wav_arr = audios[0].detach().cpu().numpy().squeeze() if hasattr(audios[0], "detach") else np.asarray(audios[0]).squeeze()
+    sf.write(out_wav, _wav_arr, getattr(model, "sampling_rate", 24000))
     print("Saved:", out_wav)
 print("=== OMNIVOICE KAGGLE DONE ===")
 '''
