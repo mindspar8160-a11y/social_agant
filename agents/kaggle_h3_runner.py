@@ -75,8 +75,9 @@ def _build_omnivoice_cell(segments: list[dict[str, Any]], clip_path: Path, ref_t
   segs_payload = [{"key": s["key"], "label": s["label"], "tts_text": s["tts_text"]} for s in segments]
 
   code = f'''# === PHASE 1: OmniVoice Hindi Voice Cloning ===
-import base64, gc, json, os, subprocess, sys
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/k2-fsa/OmniVoice.git", "soundfile"])
+import base64, gc, json, os, subprocess, sys, traceback
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "git+https://github.com/k2-fsa/OmniVoice.git"])
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "soundfile", "einops"])
 import soundfile as sf
 import torch
 from omnivoice.models.omnivoice import OmniVoice
@@ -231,7 +232,20 @@ def run(
         completed = True
         break
       if "ERROR" in out or "CANCEL" in out:
-        print(f"[kaggle_h3 warn] Kernel ended with {out}; retrying...")
+        print(f"[kaggle_h3 warn] Kernel ended with {out}; fetching tail log...")
+        try:
+          os.environ.update(env)
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          _api = KaggleApi()
+          _api.authenticate()
+          _tmp_l = PROJECT_ROOT / "_kaggle_stage" / "_err_log"
+          _api.kernels_output(slug, str(_tmp_l), file_pattern=r"\.log$", quiet=True)
+          for _lf in _tmp_l.glob("*.log"):
+            print("=== KAGGLE ERROR LOG TAIL ===")
+            print("\n".join(_lf.read_text(encoding="utf-8", errors="ignore").splitlines()[-40:]))
+          shutil.rmtree(_tmp_l, ignore_errors=True)
+        except Exception as _le:
+          print(f"[kaggle_h3 warn] Could not fetch error log: {_le}")
         retry_needed = True
         break
       if "QUEUED" in out:

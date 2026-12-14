@@ -50,8 +50,8 @@ def clear_queued_and_running_sessions(account_tag: str = "main", target_slug: st
 
   for slug in slugs:
     st = get_kernel_status(slug, env)
-    if "QUEUED" in st or "RUNNING" in st:
-      print(f"[kaggle_status] Cancelling/deleting stuck session: {slug} ({st})")
+    if "QUEUED" in st:
+      print(f"[kaggle_status] Cancelling/deleting stuck QUEUED session: {slug} ({st})")
       try:
         res = subprocess.run(
             ["kaggle", "kernels", "delete", slug],
