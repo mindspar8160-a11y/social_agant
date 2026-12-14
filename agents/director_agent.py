@@ -394,7 +394,7 @@ def select_target_script(
 def run(
     topic_id: int | None = None,
     aspect_ratio: str = "9:16",
-    visual_style: str = "mythological cinematic painting with warm 35mm film grain",
+    visual_style: str = "auto",
     dry_run: bool = False,
 ) -> int:
   """Main execution flow for Step 4 (director_agent.py)."""
@@ -410,6 +410,7 @@ def run(
 
   script_item = select_target_script(scripts, topic_id)
   tid = int(script_item.get("topic_id", 1))
+  visual_style = resolve_visual_style(visual_style, tid)
   tdir = get_topic_dir(tid)
   audio_manifest = load_json(tdir / "audio" / "audio_manifest.json")
   shots = collect_shots(script_item, audio_manifest)
