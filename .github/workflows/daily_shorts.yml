@@ -41,6 +41,8 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip install --upgrade kaggle six
+          
           pip install kaggle yt-dlp google-api-python-client google-auth-oauthlib
 
       - name: Run End-to-End Pipeline (Manager -> Research -> Writer -> Voice -> Director -> Kaggle H3 -> Editor -> Upload)

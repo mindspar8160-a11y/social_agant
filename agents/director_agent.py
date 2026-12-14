@@ -36,6 +36,9 @@ XAI_API_URL = "https://api.x.ai/v1/chat/completions"
 DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_XAI_MODEL = "grok-3-mini"
 
+MAX_ATTEMPTS = 8
+MIN_CALL_GAP = 8.0  # seconds between requests (free-tier friendly)
+
 
 def resolve_llm_config() -> tuple[str, str, str]:
   """Resolve (api_url, api_key, model) from .env (supports Groq and xAI)."""
@@ -90,6 +93,21 @@ def extract_json_object(text: str) -> dict[str, Any]:
     raise
 
 
+class LLMError(RuntimeError):
+  """LLM kept failing to return usable JSON for one request."""
+
+
+_last_call_at = 0.0
+
+
+def _retry_after(resp: requests.Response, default: float) -> float:
+  """Read Retry-After safely (may be missing, decimal or non-numeric)."""
+  try:
+    return float(resp.headers.get("Retry-After", default))
+  except (TypeError, ValueError):
+    return default
+
+
 def call_llm(
     api_url: str,
     api_key: str,
@@ -98,27 +116,89 @@ def call_llm(
     user_prompt: str,
     temperature: float = 0.5,
 ) -> dict[str, Any]:
-  """Call Groq / xAI chat completions with 429 & JSON retry."""
-  for attempt in range(1, 10):
-  import llm_client
-  for attempt in range(1, 4):
-    content = llm_client.chat_completion(
-        messages=[
+  """Call Groq / xAI chat completions with throttling and retries."""
+  global _last_call_at
+  max_tokens = 3000
+  use_json_mode = True
+  last_error = "unknown error"
+
+  for attempt in range(1, MAX_ATTEMPTS + 1):
+    gap = MIN_CALL_GAP - (time.monotonic() - _last_call_at)
+    if gap > 0:
+      time.sleep(gap)
+
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        temperature=temperature,
-        timeout=60,
-    ).strip()
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    if use_json_mode:
+      payload["response_format"] = {"type": "json_object"}
+    if api_url == GROQ_API_URL and "gpt-oss" in model:
+      # Reasoning tokens count against max_tokens; keep them small.
+      payload["reasoning_effort"] = "low"
+      payload["include_reasoning"] = False
+
+    backoff = min(90, 5 * 2 ** (attempt - 1))
+    _last_call_at = time.monotonic()
     try:
-      return extract_json_object(content)
-    except (json.JSONDecodeError, ValueError) as exc:
-      if attempt < 3:
-        print(f"[warn] Invalid JSON from LLM ({exc}); retrying...")
-        time.sleep(2)
-        continue
-      raise
-  raise RuntimeError("LLM call failed after retries.")
+      resp = requests.post(
+          api_url,
+          headers={
+              "Authorization": f"Bearer {api_key}",
+              "Content-Type": "application/json",
+          },
+          json=payload,
+          timeout=120,
+      )
+    except (requests.ConnectionError, requests.Timeout) as exc:
+      last_error = f"network error: {exc}"
+      print(f"[warn] {last_error}; retrying in {backoff}s...")
+      time.sleep(backoff)
+      continue
+
+    if resp.status_code == 429 or resp.status_code >= 500:
+      wait_s = _retry_after(resp, backoff)
+      last_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
+      if wait_s > 300:
+        raise RuntimeError(f"Quota exhausted (wait {wait_s:.0f}s). {last_error}")
+      print(f"[warn] HTTP {resp.status_code}; retrying in {wait_s + 1:.0f}s...")
+      time.sleep(wait_s + 1)
+      continue
+
+    if resp.status_code == 400 and use_json_mode:
+      # Strict JSON mode can reject output; retry without it.
+      last_error = f"HTTP 400: {resp.text[:300]}"
+      print(f"[warn] {last_error}; retrying without JSON mode...")
+      use_json_mode = False
+      continue
+
+    if not resp.ok:
+      raise RuntimeError(f"LLM API error {resp.status_code}: {resp.text[:500]}")
+
+    try:
+      choice = resp.json()["choices"][0]
+      content = (choice["message"].get("content") or "").strip()
+      result = extract_json_object(content)
+      if not isinstance(result, dict):
+        raise ValueError("response is not a JSON object")
+      return result
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+      finish = None
+      try:
+        finish = resp.json()["choices"][0].get("finish_reason")
+      except (ValueError, KeyError, IndexError, TypeError):
+        pass
+      last_error = f"invalid JSON ({exc}), finish_reason={finish}"
+      if finish == "length":
+        max_tokens = min(max_tokens + 1000, 5000)
+      print(f"[warn] {last_error}; retrying...")
+
+  raise LLMError(f"LLM call failed after {MAX_ATTEMPTS} attempts: {last_error}")
 
 
 def build_continuity_bible(
@@ -189,13 +269,14 @@ def build_scene_prompts(
   )
 
   generated_shots: list[dict[str, Any]] = []
+  failed = 0
   for idx, shot in enumerate(shots, start=1):
     print(f"    [{idx}/{len(shots)}] Directing {shot['shot_id']} ({shot['label']})...")
     user_prompt = f"""Generate 1 keyframe image prompt and 1 image-to-video motion prompt for this shot.
 
 Aspect Ratio: {aspect_ratio}
 Continuity Bible (copy invariants verbatim):
-{json.dumps(bible, indent=2, ensure_ascii=False)}
+{json.dumps(bible, ensure_ascii=False, separators=(",", ":"))}
 
 Shot to direct:
 {json.dumps(shot, indent=2, ensure_ascii=False)}
@@ -211,12 +292,43 @@ Return ONLY a JSON object:
   "negative_prompt": "NEG_BASE + shot-specific named exclusions",
   "video_prompt": "40-80 word image-to-video motion prompt with explicit end state"
 }}"""
-    shot_result = call_llm(
-        api_url, api_key, model, system_prompt, user_prompt, 0.5
-    )
+    try:
+      shot_result = call_llm(
+          api_url, api_key, model, system_prompt, user_prompt, 0.5
+      )
+      if not shot_result.get("image_prompt") or not shot_result.get("video_prompt"):
+        raise LLMError("missing image_prompt / video_prompt")
+    except LLMError as exc:
+      failed += 1
+      if failed > len(shots) // 3:
+        raise
+      print(f"[warn] {shot['shot_id']} failed, using fallback prompt: {exc}")
+      shot_result = fallback_shot(shot, bible)
+
+    # Never trust the LLM for identifiers or timing.
+    shot_result["shot_id"] = shot["shot_id"]
+    shot_result["label"] = shot["label"]
+    shot_result["duration_sec"] = shot["duration_sec"]
     generated_shots.append(shot_result)
 
   return {"shots": generated_shots}
+
+
+def fallback_shot(shot: dict[str, Any], bible: dict[str, Any]) -> dict[str, Any]:
+  """Build a basic prompt locally when the LLM fails for one shot."""
+  scene = shot.get("visual_hint") or shot.get("narration", "")
+  medium = bible.get("visual_medium", "mythological cinematic painting")
+  return {
+      "shot_size_and_lens": "medium shot, eye level, 50mm",
+      "camera_move": "slow push-in",
+      "image_prompt": f"Vertical 9:16, medium shot, eye level, 50mm. {scene} {medium}",
+      "negative_prompt": bible.get("neg_base", "no rendered text, no watermark"),
+      "video_prompt": (
+          f"Slow push-in on the scene: {scene} Gentle natural movement in the "
+          "background, subjects stay consistent, ending on a steady held frame."
+      ),
+      "is_fallback": True,
+  }
 
 
 def collect_shots(
