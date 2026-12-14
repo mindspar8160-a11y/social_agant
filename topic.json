@@ -68,5 +68,15 @@
     "source": "wikipedia",
     "source_url": "https://en.wikipedia.org/wiki/Ganesha",
     "created_at": "2026-12-13T19:19:24.536109+00:00"
+  },
+  {
+    "id": 8,
+    "topic": "The Dark Secret Behind Karna’s Unbreakable Armour (Kavacha) and How It Shaped the Kurukshetra War",
+    "category": "Mahabharata",
+    "summary": "Karna’s invincible Kavacha and Kundala were a divine boon granted by his mother Kunti’s prayers to the Sun God, making his body impervious to weapons. The armour’s origin is hinted at in obscure Vedic verses, and its eventual removal by Arjuna—prompted by Lord Krishna’s strategic counsel—turned the tide of the battle, exposing Karna’s mortal vulnerability and altering the war’s outcome.",
+    "hook": "क्या आप जानते हैं कि करन की अटूट कवच का रहस्य महाभारत की लड़ाई को बदल सकता था?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Karna",
+    "created_at": "2026-12-14T04:13:29.366493+00:00"
   }
 ]
