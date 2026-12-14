@@ -473,6 +473,31 @@ def run(
   return 0
 
 
+ANIMATED_STYLES = {
+    "3d": (
+        "Stylized 3D Pixar-inspired mythological animation, expressive 3D sculpted characters, "
+        "soft global illumination, vibrant volumetric golden light, cinematic depth of field"
+    ),
+    "anime": (
+        "High-budget 2D anime cel-shaded mythological animation, clean crisp ink lineart, "
+        "dramatic dynamic lighting, vibrant hand-painted epic backgrounds"
+    ),
+    "painterly": (
+        "Painterly Indian mythological art come to life, rich traditional oil brushwork, "
+        "warm golden-hour divine glow, textured parchment and temple stone atmosphere"
+    ),
+}
+STYLE_ROTATION = ("3d", "anime", "painterly")
+
+
+def resolve_visual_style(style_arg: str | None, topic_id: int) -> str:
+  """Resolve a style preset key ('3d', 'anime', 'painterly', 'auto') or custom string."""
+  key = (style_arg or "auto").strip().lower()
+  if key == "auto":
+    key = STYLE_ROTATION[topic_id % len(STYLE_ROTATION)]
+  return ANIMATED_STYLES.get(key, style_arg or ANIMATED_STYLES["3d"])
+
+
 def parse_args() -> argparse.Namespace:
   """Parse command-line arguments."""
   parser = argparse.ArgumentParser(
@@ -493,8 +518,8 @@ def parse_args() -> argparse.Namespace:
   )
   parser.add_argument(
       "--style",
-      default="mythological cinematic painting with warm 35mm film grain",
-      help="Visual medium/style description.",
+      default="auto",
+      help="Visual style preset ('3d', 'anime', 'painterly', 'auto' rotation) or custom text.",
   )
   parser.add_argument(
       "--dry-run",
@@ -506,11 +531,12 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
   args = parse_args()
+  resolved_style = resolve_visual_style(args.style, args.topic_id or 0)
   sys.exit(
       run(
           topic_id=args.topic_id,
           aspect_ratio=args.aspect,
-          visual_style=args.style,
+          visual_style=resolved_style,
           dry_run=args.dry_run,
       )
   )
