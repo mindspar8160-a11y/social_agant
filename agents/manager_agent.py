@@ -144,24 +144,15 @@ Return ONLY a JSON object with these exact keys:
   "research_directive": "Clear 2-sentence instruction telling the Research Agent what angle and facts to prioritize"
 }}"""
 
-  resp = requests.post(
-      api_url,
-      headers={
-          "Authorization": f"Bearer {api_key}",
-          "Content-Type": "application/json",
-      },
-      json={
-          "model": model,
-          "messages": [
-              {"role": "system", "content": system_prompt},
-              {"role": "user", "content": user_prompt},
-          ],
-          "temperature": 0.7,
-      },
+  import llm_client
+  content = llm_client.chat_completion(
+      messages=[
+          {"role": "system", "content": system_prompt},
+          {"role": "user", "content": user_prompt},
+      ],
+      temperature=0.7,
       timeout=30,
   )
-  resp.raise_for_status()
-  content = resp.json()["choices"][0]["message"]["content"]
   brief = search_agent.extract_json_object(content)
   brief["generated_at"] = datetime.now(timezone.utc).isoformat()
   brief["analyzed_videos_count"] = len(channel_videos)

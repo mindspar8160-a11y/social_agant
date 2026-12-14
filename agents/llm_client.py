@@ -1,0 +1,98 @@
+"""
+Shared Resilient LLM Client (`llm_client.py`).
+
+Supports automatic 429 rate-limit backoff and seamless fallback between:
+  1. Groq (`GROQ_API_KEY`, primary model `openai/gpt-oss-120b` + `llama-3.1-8b-instant`)
+  2. Mistral AI (`MISTRAL_API_KEY`, default `mistral-small-latest`)
+  3. xAI Grok (`XAI_API_KEY`, default `grok-3-mini`)
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import time
+from typing import Any
+
+from dotenv import load_dotenv
+import requests
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+MISTRAL_API_URL = "https://api.mistral.ai/v1/chat/completions"
+XAI_API_URL = "https://api.x.ai/v1/chat/completions"
+
+
+def _provider_chain() -> list[tuple[str, str, str, str]]:
+  """Build ordered list of (name, url, api_key, model) providers."""
+  load_dotenv(BASE_DIR / ".env", override=False)
+  chain: list[tuple[str, str, str, str]] = []
+
+  groq_key = os.getenv("GROQ_API_KEY", "").strip()
+  if groq_key:
+    primary_groq = (
+        os.getenv("GROQ_MODEL")
+        or os.getenv("DEFAULT_MODEL")
+        or "openai/gpt-oss-120b"
+    ).strip()
+    chain.append(("groq-primary", GROQ_API_URL, groq_key, primary_groq))
+    if primary_groq != "llama-3.1-8b-instant":
+      chain.append(("groq-fast", GROQ_API_URL, groq_key, "llama-3.1-8b-instant"))
+
+  mistral_key = os.getenv("MISTRAL_API_KEY", "").strip()
+  if mistral_key:
+    mistral_model = (os.getenv("MISTRAL_MODEL") or "mistral-small-latest").strip()
+    chain.append(("mistral", MISTRAL_API_URL, mistral_key, mistral_model))
+
+  xai_key = os.getenv("XAI_API_KEY", "").strip()
+  if xai_key:
+    xai_model = (os.getenv("GROK_MODEL") or "grok-3-mini").strip()
+    chain.append(("xai", XAI_API_URL, xai_key, xai_model))
+
+  return chain
+
+
+def chat_completion(
+    messages: list[dict[str, str]],
+    temperature: float = 0.7,
+    timeout: int = 45,
+) -> str:
+  """Call LLM with automatic 429 retry and Groq -> Mistral fallback."""
+  chain = _provider_chain()
+  if not chain:
+    raise RuntimeError("Missing GROQ_API_KEY, MISTRAL_API_KEY, or XAI_API_KEY in environment/.env")
+
+  last_err: Exception | None = None
+  for name, url, key, model in chain:
+    for attempt in range(1, 4):
+      try:
+        resp = requests.post(
+            url,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            json={
+                "model": model,
+                "messages": messages,
+                "temperature": temperature,
+            },
+            timeout=timeout,
+        )
+        if resp.status_code == 429:
+          wait_sec = min(45, int(resp.headers.get("Retry-After") or (10 * attempt)))
+          print(f"[llm:{name}] 429 rate-limit on attempt {attempt}/3; waiting {wait_sec}s...")
+          time.sleep(wait_sec)
+          continue
+        if resp.status_code in (404, 500, 502, 503):
+          print(f"[llm:{name}] HTTP {resp.status_code}; switching/retrying...")
+          last_err = requests.HTTPError(f"{resp.status_code}: {resp.text[:200]}", response=resp)
+          break
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"]
+      except requests.RequestException as exc:
+        last_err = exc
+        time.sleep(4 * attempt)
+    print(f"[llm] Provider {name} exhausted, trying next fallback...")
+
+  raise RuntimeError(f"All LLM providers failed. Last error: {last_err}")

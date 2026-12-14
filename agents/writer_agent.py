@@ -107,26 +107,16 @@ def call_grok(
     user_prompt: str,
     temperature: float = 0.7,
 ) -> dict[str, Any]:
-  """Send a chat completion request to Groq / xAI API and parse JSON output."""
-  payload = {
-      "model": model,
-      "messages": [
+  """Send a chat completion request via resilient Groq -> Mistral client."""
+  import llm_client
+  content = llm_client.chat_completion(
+      messages=[
           {"role": "system", "content": system_prompt},
           {"role": "user", "content": user_prompt},
       ],
-      "temperature": temperature,
-  }
-  resp = requests.post(
-      api_url,
-      headers={
-          "Authorization": f"Bearer {api_key}",
-          "Content-Type": "application/json",
-      },
-      json=payload,
+      temperature=temperature,
       timeout=45,
   )
-  resp.raise_for_status()
-  content = resp.json()["choices"][0]["message"]["content"]
   return extract_json_object(content)
 
 

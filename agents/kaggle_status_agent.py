@@ -53,8 +53,18 @@ def clear_queued_and_running_sessions(account_tag: str = "main", target_slug: st
     if "QUEUED" in st or "RUNNING" in st:
       print(f"[kaggle_status] Cancelling/deleting stuck session: {slug} ({st})")
       try:
-        api.kernels_delete(slug)
-        cleared.append(slug)
+        res = subprocess.run(
+            ["kaggle", "kernels", "delete", slug],
+            input="yes\n",
+            text=True,
+            capture_output=True,
+            env=env,
+            timeout=30,
+        )
+        if res.returncode == 0:
+          cleared.append(slug)
+        else:
+          print(f"[kaggle_status warn] Delete {slug} returned {res.returncode}: {res.stderr.strip() or res.stdout.strip()}")
       except Exception as exc:
         print(f"[kaggle_status warn] Could not delete {slug}: {exc}")
   return cleared

@@ -285,26 +285,15 @@ Return ONLY a JSON object with these exact keys:
   "source_url": "Matching candidate URL if based on a candidate, otherwise empty string"
 }}"""
 
-  payload = {
-      "model": model,
-      "messages": [
+  import llm_client
+  content = llm_client.chat_completion(
+      messages=[
           {"role": "system", "content": system_prompt},
           {"role": "user", "content": user_prompt},
       ],
-      "temperature": 0.8,
-  }
-
-  resp = requests.post(
-      api_url,
-      headers={
-          "Authorization": f"Bearer {api_key}",
-          "Content-Type": "application/json",
-      },
-      json=payload,
+      temperature=0.8,
       timeout=30,
   )
-  resp.raise_for_status()
-  content = resp.json()["choices"][0]["message"]["content"]
   result = extract_json_object(content)
 
   if not result.get("topic"):

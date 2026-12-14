@@ -167,65 +167,95 @@ def run(
   accounts = kp.load_kaggle_accounts()
   if not accounts:
     raise RuntimeError("No Kaggle accounts configured in .env / environment.")
-  acc = next((a for a in accounts if a["tag"] == account_tag), accounts[0])
-  slug = f"{acc['username']}/social-auto-minimax-h3"
-  env = kp.build_kaggle_env(acc)
-
-  stage = PROJECT_ROOT / "_kaggle_stage" / f"nb8_t{topic_id}"
-  if stage.exists():
-    shutil.rmtree(stage)
-  stage.mkdir(parents=True, exist_ok=True)
-  nb_name = f"08_minimax_h3_t{topic_id}.ipynb"
-  (stage / nb_name).write_text(json.dumps(nb, indent=1), encoding="utf-8")
-  (stage / "kernel-metadata.json").write_text(
-      json.dumps(
-          {
-              "id": slug,
-              "title": "social-auto-minimax-h3",
-              "code_file": nb_name,
-              "language": "python",
-              "kernel_type": "notebook",
-              "is_private": True,
-              "enable_gpu": True,
-              "enable_tpu": False,
-              "enable_internet": True,
-              "dataset_sources": [],
-              "competition_sources": [],
-              "kernel_sources": [],
-              "model_sources": [],
-          },
-          indent=2,
-      ),
-      encoding="utf-8",
-  )
+  ordered_accs = [a for a in accounts if a["tag"] == account_tag] + [
+      a for a in accounts if a["tag"] != account_tag
+  ]
 
   if dry_run:
-    print(f"[kaggle_h3 dry-run] Prepared {stage} for {slug} (voice={include_voice}, shots={len(batch_shots)})")
+    acc = ordered_accs[0]
+    slug = f"{acc['username']}/social-auto-minimax-h3"
+    print(f"[kaggle_h3 dry-run] Prepared {slug} (voice={include_voice}, shots={len(batch_shots)})")
     return 0
 
-  print(f"[kaggle_h3] Pushing {slug} for Topic #{topic_id} (voice={include_voice}, shots={len(batch_shots)})...")
-  subprocess.run(["kaggle", "kernels", "push", "-p", str(stage)], env=env, check=True)
+  max_attempts = 4
+  final_acc = ordered_accs[0]
+  final_env = kp.build_kaggle_env(final_acc)
+  final_slug = f"{final_acc['username']}/social-auto-minimax-h3"
 
-  t0 = time.time()
-  queued_since: float | None = None
-  while True:
-    out = kaggle_status_agent.get_kernel_status(slug, env)
-    mins, secs = divmod(int(time.time() - t0), 60)
-    print(f"  [{mins}m {secs}s] {out}")
-    if "COMPLETE" in out:
+  for attempt in range(1, max_attempts + 1):
+    acc = ordered_accs[(attempt - 1) % len(ordered_accs)]
+    slug = f"{acc['username']}/social-auto-minimax-h3"
+    env = kp.build_kaggle_env(acc)
+
+    stage = PROJECT_ROOT / "_kaggle_stage" / f"nb8_t{topic_id}"
+    if stage.exists():
+      shutil.rmtree(stage)
+    stage.mkdir(parents=True, exist_ok=True)
+    nb_name = f"08_minimax_h3_t{topic_id}.ipynb"
+    (stage / nb_name).write_text(json.dumps(nb, indent=1), encoding="utf-8")
+    (stage / "kernel-metadata.json").write_text(
+        json.dumps(
+            {
+                "id": slug,
+                "title": "social-auto-minimax-h3",
+                "code_file": nb_name,
+                "language": "python",
+                "kernel_type": "notebook",
+                "is_private": True,
+                "enable_gpu": True,
+                "enable_tpu": False,
+                "enable_internet": True,
+                "dataset_sources": [],
+                "competition_sources": [],
+                "kernel_sources": [],
+                "model_sources": [],
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+    print(f"[kaggle_h3] Attempt {attempt}/{max_attempts}: Pushing {slug} for Topic #{topic_id} (voice={include_voice}, shots={len(batch_shots)})...")
+    subprocess.run(["kaggle", "kernels", "push", "-p", str(stage)], env=env, check=True)
+
+    t0 = time.time()
+    queued_since: float | None = None
+    completed = False
+    retry_needed = False
+
+    while True:
+      out = kaggle_status_agent.get_kernel_status(slug, env)
+      mins, secs = divmod(int(time.time() - t0), 60)
+      print(f"  [{mins}m {secs}s] {out}")
+      if "COMPLETE" in out:
+        completed = True
+        break
+      if "ERROR" in out or "CANCEL" in out:
+        print(f"[kaggle_h3 warn] Kernel ended with {out}; retrying...")
+        retry_needed = True
+        break
+      if "QUEUED" in out:
+        if queued_since is None:
+          queued_since = time.time()
+        elif (time.time() - queued_since) > MAX_QUEUE_SEC:
+          print(f"[kaggle_h3] Stuck in QUEUED > {MAX_QUEUE_SEC}s! Deleting stuck Kaggle notebook and re-pushing...")
+          kaggle_status_agent.clear_queued_and_running_sessions(account_tag=acc["tag"], target_slug=slug)
+          retry_needed = True
+          break
+      else:
+        queued_since = None
+      time.sleep(30)
+
+    if completed:
+      final_acc, final_env, final_slug = acc, env, slug
       break
-    if "ERROR" in out or "CANCEL" in out:
-      raise RuntimeError(f"Kaggle kernel failed: {out}")
-    if "QUEUED" in out:
-      if queued_since is None:
-        queued_since = time.time()
-      elif (time.time() - queued_since) > MAX_QUEUE_SEC:
-        print(f"[kaggle_h3] Stuck in QUEUED > {MAX_QUEUE_SEC}s! Clearing all stuck sessions...")
-        kaggle_status_agent.clear_queued_and_running_sessions(account_tag=acc["tag"], target_slug=slug)
-        raise RuntimeError(f"Kaggle kernel {slug} exceeded {MAX_QUEUE_SEC}s QUEUED limit and was cancelled.")
-    else:
-      queued_since = None
-    time.sleep(30)
+    if retry_needed and attempt < max_attempts:
+      time.sleep(10)
+      continue
+    raise RuntimeError(f"Kaggle kernel {slug} failed after {max_attempts} attempts.")
+
+  slug, env = final_slug, final_env
+  stage = PROJECT_ROOT / "_kaggle_stage" / f"nb8_t{topic_id}"
 
   tdir = get_topic_dir(topic_id)
   dl_dir = tdir / "videos_h3"

@@ -100,34 +100,20 @@ def call_llm(
 ) -> dict[str, Any]:
   """Call Groq / xAI chat completions with 429 & JSON retry."""
   for attempt in range(1, 10):
-    resp = requests.post(
-        api_url,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "temperature": temperature,
-            "max_tokens": 2048,
-        },
+  import llm_client
+  for attempt in range(1, 4):
+    content = llm_client.chat_completion(
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        temperature=temperature,
         timeout=60,
-    )
-    if resp.status_code == 429 and attempt < 9:
-      wait_s = int(resp.headers.get("Retry-After", 12))
-      print(f"[warn] Rate limited (429); retrying in {wait_s}s...")
-      time.sleep(wait_s)
-      continue
-    resp.raise_for_status()
-    content = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+    ).strip()
     try:
       return extract_json_object(content)
     except (json.JSONDecodeError, ValueError) as exc:
-      if attempt < 9:
+      if attempt < 3:
         print(f"[warn] Invalid JSON from LLM ({exc}); retrying...")
         time.sleep(2)
         continue
