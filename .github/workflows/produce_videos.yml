@@ -1,27 +1,21 @@
-name: Daily Indian Mythology Shorts Pipeline
+name: 1. Off-Peak Video Factory (04:30 AM IST)
 
 on:
   schedule:
-    # Runs twice daily (1 hr before target upload): 08:00 AM IST (02:30 UTC) and 05:00 PM IST (11:30 UTC)
-    - cron: "30 2 * * *"
-    - cron: "30 11 * * *"
+    # 04:30 AM IST = 23:00 UTC (off-peak Kaggle GPU window)
+    - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
       channel_url:
         description: "Optional YouTube channel/Shorts URL for Manager Agent"
         required: false
         default: ""
-      skip_upload:
-        description: "Skip YouTube & Instagram upload (dry-test)"
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: write
 
 jobs:
-  produce-and-publish:
+  produce-batch:
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -41,11 +35,9 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           pip install --upgrade pip
           pip install -r requirements.txt
-          pip install --upgrade kaggle six
-          
           pip install kaggle yt-dlp google-api-python-client google-auth-oauthlib
 
-      - name: Run End-to-End Pipeline (Manager -> Research -> Writer -> Voice -> Director -> Kaggle H3 -> Editor -> Upload)
+      - name: Produce Morning & Evening Videos (2D Anime + OmniVoice + MiniMax H3)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
@@ -56,37 +48,24 @@ jobs:
           KAGGLE_API_N: ${{ secrets.KAGGLE_API_N }}
           KAGGLE_USERNAME_J: ${{ secrets.KAGGLE_USERNAME_J }}
           KAGGLE_API_J: ${{ secrets.KAGGLE_API_J }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YOUTUBE_PRIVACY: ${{ secrets.YOUTUBE_PRIVACY }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE: ${{ secrets.YOUTUBE }}
           INSTAGRAM: ${{ secrets.INSTAGRAM }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARGS=""
+          ARGS="--mode produce-batch"
           if [ -n "${{ github.event.inputs.channel_url }}" ]; then
             ARGS="$ARGS --channel '${{ github.event.inputs.channel_url }}'"
           fi
-          if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
-            ARGS="$ARGS --skip-upload"
-          fi
           python -u agents/pipeline_runner.py $ARGS
 
-      - name: Clean up output videos & temp staging after upload
+      - name: Clean up temp output & save topic.json
         if: always()
         run: |
           rm -rf output _kaggle_stage
-
-      - name: Save updated topic.json & manager_brief.json
-        if: always()
-        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add topic.json manager_brief.json
-          git diff --staged --quiet || git commit -m "chore: update topic.json and manager_brief.json"
+          git diff --staged --quiet || git commit -m "chore: update topic.json after off-peak batch"
           git push

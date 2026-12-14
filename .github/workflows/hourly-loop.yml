@@ -1,4 +1,4 @@
-name: Peak Viral Hours Loop (Daytime Only)
+name: Peak Viral Hours Loop (Manual Only)
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Trigger daily_shorts.yml at Viral Peak Hours (Daytime Only)
+      - name: Trigger publish_videos.yml at Viral Peak Hours (Daytime Only)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -34,30 +34,9 @@ jobs:
           IST_HOUR=$((10#$IST_HOUR))
 
           if [ "$IST_HOUR" -ge 22 ] || [ "$IST_HOUR" -lt 8 ]; then
-            echo "Raat ka waqt hai ($IST_HOUR:00 IST). Video generation & upload BAND."
+            echo "Raat ka waqt hai ($IST_HOUR:00 IST). Publish BAND."
             exit 0
           fi
 
-          echo "Peak viral time ($IST_HOUR:00 IST). Triggering daily_shorts.yml..."
-          gh workflow run daily_shorts.yml --ref main
-
-          echo "Agle slot ke liye 4 ghante intezaar..."
-          sleep 14400
-
-          NOW_UTC=$(date -u +%s)
-          NOW_IST=$(( NOW_UTC + 19800 ))
-          NEXT_IST_HOUR=$(date -u -d "@$NOW_IST" +%H)
-          NEXT_IST_HOUR=$((10#$NEXT_IST_HOUR))
-
-          if [ "$NEXT_IST_HOUR" -ge 22 ] || [ "$NEXT_IST_HOUR" -lt 8 ]; then
-            echo "Agla slot raat ($NEXT_IST_HOUR:00 IST) me pad raha hai. Loop yahan pause hoga."
-            exit 0
-          fi
-
-          git fetch -q origin main
-          if git cat-file -e origin/main:LOOP_OFF 2>/dev/null; then
-            echo "LOOP_OFF file mili. Dobara shuru nahi karenge."
-            exit 0
-          fi
-
-          gh workflow run hourly-loop.yml --ref main
+          echo "Peak viral time ($IST_HOUR:00 IST). Triggering publish_videos.yml..."
+          gh workflow run publish_videos.yml --ref main

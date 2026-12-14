@@ -1,0 +1,68 @@
+name: 2. Scheduled Publisher & Cleaner (9 AM & 6 PM IST)
+
+on:
+  schedule:
+    # 09:00 AM IST (03:30 UTC) and 06:00 PM IST (12:30 UTC)
+    - cron: "30 3 * * *"
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Slot to publish (auto, morning, or evening)"
+        required: false
+        default: "auto"
+      skip_upload:
+        description: "Send to Telegram only (skip YouTube/Instagram)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-slot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg & dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install google-api-python-client google-auth-oauthlib
+
+      - name: Publish Scheduled Slot & Clean Up
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY: ${{ secrets.YOUTUBE_PRIVACY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SLOT="${{ github.event.inputs.slot || 'auto' }}"
+          ARGS="--mode publish-slot --slot $SLOT"
+          if [ "${{ github.event.inputs.skip_upload }}" = "true" ]; then
+            ARGS="$ARGS --skip-upload"
+          fi
+          python -u agents/pipeline_runner.py $ARGS
+
+      - name: Clean runner workspace
+        if: always()
+        run: |
+          rm -rf output _queue_dl
