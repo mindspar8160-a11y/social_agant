@@ -27,7 +27,7 @@ import kaggle_status_agent
 from paths import DEFAULT_REF_AUDIO, KAGGLE_NB_DIR, PROJECT_ROOT, REF_AUDIO_DIR, get_topic_dir, load_json_safe
 import voice_agent
 
-MAX_QUEUE_SEC = 900  # 15 minutes
+MAX_QUEUE_SEC = 1500  # 25 minutes
 
 
 def build_batch_shots(topic_id: int) -> list[dict]:

@@ -22,7 +22,7 @@ import kaggle_pipeline as kp
 import kaggle_status_agent
 from paths import PROJECT_ROOT
 
-MAX_QUEUE_SEC = 900  # 15 minutes
+MAX_QUEUE_SEC = 1500  # 25 minutes
 
 
 def synthesize_segments_on_kaggle(
