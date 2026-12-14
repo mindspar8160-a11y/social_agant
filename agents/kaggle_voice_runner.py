@@ -39,7 +39,8 @@ def synthesize_segments_on_kaggle(
   segs_payload = [{"key": s["key"], "tts_text": s["tts_text"]} for s in segments]
 
   cell_code = f'''import base64, json, os, subprocess, sys
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "git+https://github.com/k2-fsa/OmniVoice.git", "soundfile"])
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "git+https://github.com/k2-fsa/OmniVoice.git"])
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "soundfile", "einops", "pydub", "librosa", "webdataset", "tensorboardX"])
 import soundfile as sf
 import torch
 from omnivoice.models.omnivoice import OmniVoice
@@ -55,7 +56,7 @@ SPEED = {float(speed)}
 device = "cuda" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device == "cuda" else torch.float32
 print(f"[OmniVoice Kaggle] Loading k2-fsa/OmniVoice on {{device}}...")
-model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype, allow_tokenizer_fallback=True)
+model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype)
 clone_prompt = model.create_voice_clone_prompt(ref_audio="/kaggle/working/ref.wav", ref_text=REF_TEXT)
 
 for idx, seg in enumerate(SEGMENTS, start=1):

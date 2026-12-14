@@ -77,7 +77,7 @@ def _build_omnivoice_cell(segments: list[dict[str, Any]], clip_path: Path, ref_t
   code = f'''# === PHASE 1: OmniVoice Hindi Voice Cloning ===
 import base64, gc, json, os, subprocess, sys, traceback
 subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "--no-deps", "git+https://github.com/k2-fsa/OmniVoice.git"])
-subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "soundfile", "einops"])
+subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "soundfile", "einops", "pydub", "librosa", "webdataset", "tensorboardX"])
 import soundfile as sf
 import torch
 from omnivoice.models.omnivoice import OmniVoice
@@ -92,7 +92,7 @@ REF_TEXT = {json.dumps(ref_text, ensure_ascii=False)}
 device = "cuda" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if device == "cuda" else torch.float32
 print(f"[Phase 1/2] Loading k2-fsa/OmniVoice on {{device}}...")
-ov_model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype, allow_tokenizer_fallback=True)
+ov_model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype)
 clone_prompt = ov_model.create_voice_clone_prompt(ref_audio="/kaggle/working/ref.wav", ref_text=REF_TEXT)
 
 voice_durations = {{}}
