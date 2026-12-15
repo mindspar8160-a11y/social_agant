@@ -156,6 +156,7 @@ def run(
   # Make Cell 5 dynamically read /kaggle/working/voice_durations.json if Phase 1 ran
   updated_src = updated_src.replace(
       '    tdur = float(item["duration_sec"])',
+      '    import json\n'
       '    _vd = json.load(open("/kaggle/working/voice_durations.json")) if os.path.exists("/kaggle/working/voice_durations.json") else {}\n'
       '    tdur = float(_vd.get(item["label"], item["duration_sec"]))',
   )
@@ -248,8 +249,7 @@ def run(
           shutil.rmtree(_tmp_l, ignore_errors=True)
         except Exception as _le:
           print(f"[kaggle_h3 warn] Could not fetch error log: {_le}")
-        retry_needed = True
-        break
+        raise RuntimeError(f"Kaggle kernel {slug} ended with {out}. Check its Logs on Kaggle.")
       if "QUEUED" in out:
         if queued_since is None:
           queued_since = time.time()
