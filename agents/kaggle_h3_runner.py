@@ -26,6 +26,7 @@ import kaggle_pipeline as kp
 import kaggle_status_agent
 from paths import DEFAULT_REF_AUDIO, KAGGLE_NB_DIR, PROJECT_ROOT, REF_AUDIO_DIR, get_topic_dir, load_json_safe
 import voice_agent
+import json, os
 
 MAX_QUEUE_SEC = 1500  # 25 minutes
 
