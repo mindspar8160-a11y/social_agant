@@ -128,5 +128,15 @@
     "source": "grok",
     "source_url": "",
     "created_at": "2026-12-15T15:47:47.995500+00:00"
+  },
+  {
+    "id": 14,
+    "topic": "The Ashvins' Cursed Elixir – The Twin Physicians’ Secret Potion that Could Bless or Doom Humanity",
+    "category": "Puranas | Legends",
+    "summary": "In the Vedic and Puranic canon, the Ashvins are divine twin physicians who possess a hidden elixir capable of granting immortality or unleashing a catastrophic plague. A forgotten episode recounts how they offered this potion to a mortal king, only to be thwarted by a jealous deity, leaving the elixir sealed behind a celestial riddle that still haunts ancient Indian lore.",
+    "hook": "क्या आप जानते हैं कि अस्विनों का रहस्यमयी अमृत कभी मानवता को अनन्त जीवन या विनाश के किनारे ले जा सकता था? 🌟",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Ashvins",
+    "created_at": "2026-12-16T00:10:23.084205+00:00"
   }
 ]
