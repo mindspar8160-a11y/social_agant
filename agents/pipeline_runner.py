@@ -28,6 +28,7 @@ import kaggle_h3_runner
 import manager_agent
 from paths import OUTPUT_ROOT, PROJECT_ROOT, TOPIC_FILE, get_topic_dir, load_json_safe
 import release_queue
+import scene_splitter
 import search_agent
 import voice_agent
 import writer_agent
@@ -60,6 +61,11 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
   print("\n=== [3/8] Writer Agent: Story Script ===")
   if writer_agent.run(topic_id=topic_id) != 0:
     raise RuntimeError("Writer Agent failed")
+
+  # Split scenes longer than ~7s into shorter scenes (own audio + own video prompt each)
+  _script_path = get_topic_dir(topic_id) / "script.json"
+  if _script_path.exists():
+    scene_splitter.split_script_file(_script_path)
 
   print("\n=== [4/8] Director Agent: 2D Anime Shot Prompts ===")
   if director_agent.run(topic_id=topic_id) != 0:

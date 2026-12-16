@@ -236,19 +236,30 @@ def run(
         break
       if "ERROR" in out or "CANCEL" in out:
         print(f"[kaggle_h3 warn] Kernel ended with {out}; fetching tail log...")
-        try:
-          os.environ.update(env)
-          from kaggle.api.kaggle_api_extended import KaggleApi
-          _api = KaggleApi()
-          _api.authenticate()
-          _tmp_l = PROJECT_ROOT / "_kaggle_stage" / "_err_log"
-          _api.kernels_output(slug, str(_tmp_l), file_pattern=r"\.log$", quiet=True)
-          for _lf in _tmp_l.glob("*.log"):
-            print("=== KAGGLE ERROR LOG TAIL ===")
-            print("\n".join(_lf.read_text(encoding="utf-8", errors="ignore").splitlines()[-40:]))
-          shutil.rmtree(_tmp_l, ignore_errors=True)
-        except Exception as _le:
-          print(f"[kaggle_h3 warn] Could not fetch error log: {_le}")
+        os.environ.update(env)
+        from kaggle.api.kaggle_api_extended import KaggleApi
+        for _wait in (45, 90, 180, 360):
+          time.sleep(_wait)
+          try:
+            _api = KaggleApi()
+            _api.authenticate()
+            _tmp_l = PROJECT_ROOT / "_kaggle_stage" / "_err_log"
+            shutil.rmtree(_tmp_l, ignore_errors=True)
+            _api.kernels_output(slug, str(_tmp_l), file_pattern=r"\.log$", quiet=True)
+            _found = False
+            for _lf in _tmp_l.glob("*.log"):
+              _lines = _lf.read_text(encoding="utf-8", errors="ignore").splitlines()
+              _found = True
+              print("=== KAGGLE LOG: error/failed lines ===")
+              _keys = ("Error", "error", "Traceback", "[FAILED]", "[error]", "PASS ", "still missing", "Shots", "OutOfMemory", "Killed")
+              print("\n".join(l[:300] for l in _lines if any(k in l for k in _keys))[-6000:])
+              print("=== KAGGLE LOG TAIL (60) ===")
+              print("\n".join(l[:300] for l in _lines[-60:]))
+            shutil.rmtree(_tmp_l, ignore_errors=True)
+            if _found:
+              break
+          except Exception as _le:
+            print(f"[kaggle_h3 warn] log fetch failed ({_le}); retrying...")
         raise RuntimeError(f"Kaggle kernel {slug} ended with {out}. Check its Logs on Kaggle.")
       if "QUEUED" in out:
         if queued_since is None:
