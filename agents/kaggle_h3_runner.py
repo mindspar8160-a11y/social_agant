@@ -148,8 +148,17 @@ def run(
   nb = json.loads(base_nb.read_text(encoding="utf-8"))
 
   cell_src = "".join(nb["cells"][5]["source"])
-  new_shots_line = f"BATCH_SHOTS = {json.dumps(batch_shots, ensure_ascii=False)}"
-  updated_src, count = re.subn(r"BATCH_SHOTS\s*=\s*\[.*?\]", new_shots_line, cell_src, count=1)
+  # base64 keeps quotes, newlines, backslashes and unicode in prompts from breaking the script
+  _shots_b64 = base64.b64encode(
+      json.dumps(batch_shots, ensure_ascii=False).encode("utf-8")
+  ).decode("ascii")
+  new_shots_line = (
+      "import json as _bj, base64 as _bb\n"
+      f'BATCH_SHOTS = _bj.loads(_bb.b64decode("{_shots_b64}").decode("utf-8"))'
+  )
+  updated_src, count = re.subn(
+      r"^BATCH_SHOTS\s*=.*$", lambda _m: new_shots_line, cell_src, count=1, flags=re.M
+  )
   if count != 1:
     raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
 
@@ -296,6 +305,13 @@ def run(
   pattern = r"(h3_clips/.*\.mp4|audio_out/.*\.wav)$" if include_voice else r"h3_clips/.*\.mp4$"
   files, _ = api.kernels_output(slug, str(dl_dir), file_pattern=pattern, quiet=False, page_size=100)
   print(f"[kaggle_h3] Downloaded {len(files)} file(s) into {dl_dir}")
+
+  _missing_clips = [
+      sh["shot_id"] for sh in build_batch_shots(topic_id)
+      if not (dl_dir / "h3_clips" / f"{sh['shot_id']}.mp4").exists()
+  ]
+  if _missing_clips:
+    raise RuntimeError(f"Kaggle finished but these video clips were not downloaded: {_missing_clips}")
 
   if include_voice:
     audio_dir = tdir / "audio"
