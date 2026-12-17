@@ -223,6 +223,29 @@ def extract_json_object(text: str) -> dict[str, Any]:
   return json.loads(cleaned)
 
 
+def load_articles(candidates: list[dict[str, str]]) -> list[dict[str, str]]:
+  """Keep up to 5 Wikipedia candidates that have enough text to tell a story."""
+  articles: list[dict[str, str]] = []
+  for c in candidates:
+    if c["source"] != "wikipedia":
+      continue
+    try:
+      resp = requests.get(WIKIPEDIA_API_URL, params={
+          "action": "query", "prop": "extracts", "explaintext": 1,
+          "titles": c["title"], "format": "json"},
+          headers=HTTP_HEADERS, timeout=15)
+      resp.raise_for_status()
+      body = next(iter(resp.json()["query"]["pages"].values())).get("extract", "")
+    except (requests.RequestException, KeyError, ValueError) as exc:
+      print(f"[warn] Article fetch failed for {c['title']}: {exc}")
+      continue
+    if len(body) >= 1500:
+      articles.append({**c, "text": body[:1200]})
+    if len(articles) == 5:
+      break
+  return articles
+
+
 def generate_topic_with_grok(
     api_url: str,
     api_key: str,
@@ -236,8 +259,12 @@ def generate_topic_with_grok(
   ]
   recent_existing = existing_titles[-100:]
 
-  candidate_lines = "\n".join(
-      f"- [{c['source']}] {c['title']} ({c['url']})" for c in candidates[:12]
+  articles = load_articles(candidates)
+  if not articles:
+    raise ValueError("No Wikipedia article with enough story text. Run again.")
+  candidate_lines = "\n\n".join(
+      f"ARTICLE {i}: {c['title']}\n{c['text']}"
+      for i, c in enumerate(articles, start=1)
   )
   existing_lines = (
       "\n".join(f"- {t}" for t in recent_existing)
@@ -272,8 +299,11 @@ def generate_topic_with_grok(
 Already-used topics (DO NOT repeat or closely rephrase any of these):
 {existing_lines}
 
-Fresh candidate leads from Wikipedia / Reddit (use one of these if strong and relevant to Indian mythology, or choose another well-known Indian mythology story if candidates are noisy/off-topic):
-{candidate_lines if candidate_lines else "(no external candidates available — generate a great Indian mythology topic directly)"}
+Articles:
+{candidate_lines}
+
+Choose ONE article that contains a story. Take the topic, summary and hook only
+from that article's text.
 
 Accuracy rules: use only well-known stories found in the epics or Puranas. Never
 invent events, "hidden verses" or secret versions. The title and hook must match
@@ -285,8 +315,7 @@ Return ONLY a JSON object with these exact keys:
   "category": "e.g. Mahabharata | Ramayana | Puranas | Vedic | Deities | Legends",
   "summary": "2-3 sentence accurate summary of the mythological story or concept.",
   "hook": "1-sentence intriguing hook for social media content.",
-  "source": "wikipedia | reddit | grok",
-  "source_url": "Matching candidate URL if based on a candidate, otherwise empty string"
+  "article_no": 1
 }}"""
 
   import llm_client
@@ -303,14 +332,18 @@ Return ONLY a JSON object with these exact keys:
   if not result.get("topic"):
     raise ValueError("Grok response did not include a 'topic' field.")
 
+  number = int(result.get("article_no", 0))
+  if not 1 <= number <= len(articles):
+    raise ValueError("Model did not choose a listed article.")
+
   return {
       "id": len(existing_topics) + 1,
       "topic": str(result["topic"]).strip(),
       "category": str(result.get("category", "Indian Mythology")).strip(),
       "summary": str(result.get("summary", "")).strip(),
       "hook": str(result.get("hook", "")).strip(),
-      "source": str(result.get("source", "grok")).strip(),
-      "source_url": str(result.get("source_url", "")).strip(),
+      "source": "wikipedia",
+      "source_url": articles[number - 1]["url"],
       "created_at": datetime.now(timezone.utc).isoformat(),
   }
 

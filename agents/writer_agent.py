@@ -161,7 +161,8 @@ def fetch_research(topic_item: dict[str, Any]) -> str:
       body = next(iter(pages.values())).get("extract", "")
       if body:
         print(f"[research] {title} ({len(body)} chars)")
-        texts.append(f"## {title}\n{body[:RESEARCH_CHARS // 2]}")
+        limit = RESEARCH_CHARS * 3 // 4 if not texts else RESEARCH_CHARS // 4
+        texts.append(f"## {title}\n{body[:limit]}")
       if len(texts) == 2:
         break
   except (requests.RequestException, KeyError, ValueError) as exc:
