@@ -218,5 +218,15 @@
     "source": "wikipedia",
     "source_url": "https://en.wikipedia.org/wiki/Hanuman",
     "created_at": "2026-12-17T12:29:21.717862+00:00"
+  },
+  {
+    "id": 23,
+    "topic": "Amshuman’s Quest to Find the Lost Sons",
+    "category": "Puranas",
+    "summary": "After King Sagara’s ashvamedha yajna is sabotaged by Indra, his 60,000 sons are burned to ashes by Sage Kapila. The grieving grandson Amshuman ventures into Patala, respectfully meets Kapila, learns of his ancestors’ fate, and discovers the consequences for the cosmic order.",
+    "hook": "Amshuman follows the path that his father and uncles took to Patala.",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Amshuman",
+    "created_at": "2026-12-17T15:00:22.493716+00:00"
   }
 ]
