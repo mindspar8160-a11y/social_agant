@@ -36,8 +36,6 @@ def _provider_chain() -> list[tuple[str, str, str, str]]:
         or "openai/gpt-oss-120b"
     ).strip()
     chain.append(("groq-primary", GROQ_API_URL, groq_key, primary_groq))
-    if primary_groq != "llama-3.1-8b-instant":
-      chain.append(("groq-fast", GROQ_API_URL, groq_key, "llama-3.1-8b-instant"))
 
   mistral_key = os.getenv("MISTRAL_API_KEY", "").strip()
   if mistral_key:
@@ -65,7 +63,7 @@ def chat_completion(
 
   last_err: Exception | None = None
   for name, url, key, model in chain:
-    for attempt in range(1, 4):
+    for attempt in range(1, 6):
       try:
         resp = requests.post(
             url,
@@ -83,8 +81,8 @@ def chat_completion(
             timeout=timeout,
         )
         if resp.status_code == 429:
-          wait_sec = min(45, int(resp.headers.get("Retry-After") or (10 * attempt)))
-          print(f"[llm:{name}] 429 rate-limit on attempt {attempt}/3; waiting {wait_sec}s...")
+          wait_sec = min(65, max(float(resp.headers.get("Retry-After") or 0), 20 * attempt))
+          print(f"[llm:{name}] 429 rate-limit on attempt {attempt}/5; waiting {wait_sec}s...")
           time.sleep(wait_sec)
           continue
         if resp.status_code in (404, 500, 502, 503):

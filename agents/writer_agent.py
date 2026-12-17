@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import time
 from typing import Any
 from urllib.parse import unquote
 
@@ -169,7 +170,7 @@ def fetch_research(topic_item: dict[str, Any]) -> str:
         print(f"[research] {title} ({len(body)} chars)")
         limit = RESEARCH_CHARS * 3 // 4 if not texts else RESEARCH_CHARS // 4
         texts.append(f"## {title}\n{body[:limit]}")
-      if len(texts) == 2:
+      if len(texts) == 2 or (texts and len(body) >= RESEARCH_CHARS):
         break
   except (requests.RequestException, KeyError, ValueError) as exc:
     print(f"[warn] Research fetch failed: {exc}")
@@ -434,15 +435,20 @@ def run(
         story=story,
     )
     print("[info] Running Story Architect self-check & polish...")
-    polished = review_script_with_architect(
-        api_url=api_url,
-        api_key=api_key,
-        model=model,
-        topic_item=topic_item,
-        draft=draft,
-        mythology_skill=mythology_skill,
-        architect_skill=architect_skill,
-    )
+    time.sleep(60)  # let the free per-minute token limit reset
+    try:
+      polished = review_script_with_architect(
+          api_url=api_url,
+          api_key=api_key,
+          model=model,
+          topic_item=topic_item,
+          draft=draft,
+          mythology_skill=mythology_skill,
+          architect_skill=architect_skill,
+      )
+    except (RuntimeError, ValueError) as exc:
+      print(f"[warn] Review skipped, keeping the draft: {exc}")
+      polished = draft
     validated = validate_script_schema(repair_lines(polished, story))
 
     tid = int(topic_item.get("id", 1))
