@@ -272,8 +272,12 @@ def generate_topic_with_grok(
 Already-used topics (DO NOT repeat or closely rephrase any of these):
 {existing_lines}
 
-Fresh candidate leads from Wikipedia / Reddit (use one of these if strong and relevant to Indian mythology, or invent another great Indian mythology topic if candidates are noisy/off-topic):
+Fresh candidate leads from Wikipedia / Reddit (use one of these if strong and relevant to Indian mythology, or choose another well-known Indian mythology story if candidates are noisy/off-topic):
 {candidate_lines if candidate_lines else "(no external candidates available — generate a great Indian mythology topic directly)"}
+
+Accuracy rules: use only well-known stories found in the epics or Puranas. Never
+invent events, "hidden verses" or secret versions. The title and hook must match
+the real story.
 
 Return ONLY a JSON object with these exact keys:
 {{
@@ -291,7 +295,7 @@ Return ONLY a JSON object with these exact keys:
           {"role": "system", "content": system_prompt},
           {"role": "user", "content": user_prompt},
       ],
-      temperature=0.8,
+      temperature=0.4,
       timeout=30,
   )
   result = extract_json_object(content)

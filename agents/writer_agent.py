@@ -20,6 +20,7 @@ from pathlib import Path
 import re
 import sys
 from typing import Any
+from urllib.parse import unquote
 
 from dotenv import load_dotenv
 import requests
@@ -125,27 +126,48 @@ RESEARCH_CHARS = 4000
 WIKI_HEADERS = {"User-Agent": "SocialAutomationWriterBot/1.0 (IndianMythology)"}
 
 
+def search_query(topic_item: dict[str, Any]) -> str:
+  """Turn a catchy title into a short encyclopedia search term."""
+  result = call_grok(
+      "", "", "", "Respond with valid JSON only.",
+      f"""Topic: {topic_item.get("topic", "")}
+Give the 1 to 3 word Wikipedia search term for the main story or character.
+Return: {{"query": ""}}""",
+      temperature=0.0,
+  )
+  return str(result.get("query", "")).strip()
+
+
 def fetch_research(topic_item: dict[str, Any]) -> str:
   """Collect real source text about the topic from Wikipedia."""
-  topic = str(topic_item.get("topic", ""))
   api = "https://en.wikipedia.org/w/api.php"
+
+  def get(**params: Any) -> dict[str, Any]:
+    resp = requests.get(api, params={"action": "query", "format": "json", **params},
+                        headers=WIKI_HEADERS, timeout=15)
+    resp.raise_for_status()
+    return resp.json()["query"]
+
+  titles: list[str] = []
+  url = str(topic_item.get("source_url", ""))
+  if "wikipedia.org/wiki/" in url:
+    titles.append(unquote(url.split("/wiki/")[1]).replace("_", " "))
   texts: list[str] = []
   try:
-    found = requests.get(api, params={
-        "action": "query", "list": "search", "srsearch": topic,
-        "srlimit": 2, "format": "json"}, headers=WIKI_HEADERS, timeout=15)
-    found.raise_for_status()
-    for hit in found.json()["query"]["search"]:
-      page = requests.get(api, params={
-          "action": "query", "prop": "extracts", "explaintext": 1,
-          "pageids": hit["pageid"], "format": "json"},
-          headers=WIKI_HEADERS, timeout=15)
-      page.raise_for_status()
-      body = page.json()["query"]["pages"][str(hit["pageid"])].get("extract", "")
+    query = search_query(topic_item)
+    titles += [h["title"] for h in get(list="search", srsearch=query, srlimit=3)["search"]]
+    for title in dict.fromkeys(titles):
+      pages = get(prop="extracts", explaintext=1, redirects=1, titles=title)["pages"]
+      body = next(iter(pages.values())).get("extract", "")
       if body:
-        texts.append(f"## {hit['title']}\n{body[:RESEARCH_CHARS // 2]}")
+        print(f"[research] {title} ({len(body)} chars)")
+        texts.append(f"## {title}\n{body[:RESEARCH_CHARS // 2]}")
+      if len(texts) == 2:
+        break
   except (requests.RequestException, KeyError, ValueError) as exc:
     print(f"[warn] Research fetch failed: {exc}")
+  if not texts:
+    raise ValueError("Research found no source text for this topic.")
   return "\n\n".join(texts)
 
 
@@ -161,7 +183,10 @@ Research:
 
 Return: {{"understood": true, "characters": [], "conflict": "",
 "events": ["5 to 8 events in order"], "ending": "", "meaning": "", "missing": ""}}
-Set "understood" to false if the research does not contain this story.""",
+The topic title may exaggerate or contain made-up claims. Drop those and lay out
+the real story about the same subject from the research.
+Set "understood" to false only if the research has no story about this subject,
+and say why in "missing".""",
       temperature=0.2,
   )
   if not story.get("understood") or not story.get("events"):
@@ -264,7 +289,7 @@ Reference URL: {topic_item.get("source_url", "")}
 Story (cover every event, in order):
 {json.dumps(story, ensure_ascii=False)}
 
-Research (do not contradict it):
+Research (this is the authority; ignore any topic, summary or hook claim it does not support):
 {research}
 
 Every narration must be a complete sentence of at most {MAX_WORDS_PER_LINE} words.
