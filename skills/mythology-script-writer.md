@@ -18,6 +18,11 @@ description: Indian mythology (Ramayana, Mahabharata, Puranas, Shiv/Vishnu/Devi 
 4. PAYOFF / SEEKH (38-48 sec): Hook me uthaye sawal ka emotional aur surprising jawab, jisse kahani poori aur meaningful lage.
 5. CTA (last 4 sec): Story ke motive se juda ek sharp sawal jo comment invite kare.
 
+## Poori script (zaroori)
+- Story sheet ki har ghatna script me aaye; kahani adhoori na chhodo.
+- Har scene me ek poora vakya, max 15 shabd, ant me । ? ya !
+- Lambi baat ko do scenes me baanto, kaato mat.
+
 ## Style
 - Bhasha: Natural, flowing bolchaal wali Hindi/Hinglish (jaise ek achha storyteller kisi dost ko kahani sunata hai).
 - Dry Wikipedia summary ya bullet-point lines mat likho — har line me emotion, tension, aur continuity honi chahiye.
