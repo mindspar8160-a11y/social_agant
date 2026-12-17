@@ -110,15 +110,21 @@ def call_grok(
 ) -> dict[str, Any]:
   """Send a chat completion request via resilient Groq -> Mistral client."""
   import llm_client
-  content = llm_client.chat_completion(
-      messages=[
-          {"role": "system", "content": system_prompt},
-          {"role": "user", "content": user_prompt},
-      ],
-      temperature=temperature,
-      timeout=45,
-  )
-  return extract_json_object(content)
+  for attempt in range(1, 4):
+    content = llm_client.chat_completion(
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        temperature=temperature,
+        timeout=90,
+        max_tokens=3000,
+    )
+    try:
+      return extract_json_object(content)
+    except json.JSONDecodeError as exc:
+      print(f"[warn] Incomplete JSON (attempt {attempt}/3): {exc}")
+  raise ValueError("Model returned incomplete JSON 3 times.")
 
 
 MAX_WORDS_PER_LINE = 15

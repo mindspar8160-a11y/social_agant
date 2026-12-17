@@ -56,6 +56,7 @@ def chat_completion(
     messages: list[dict[str, str]],
     temperature: float = 0.7,
     timeout: int = 45,
+    max_tokens: int | None = None,
 ) -> str:
   """Call LLM with automatic 429 retry and Groq -> Mistral fallback."""
   chain = _provider_chain()
@@ -76,6 +77,8 @@ def chat_completion(
                 "model": model,
                 "messages": messages,
                 "temperature": temperature,
+                **({"max_tokens": max_tokens} if max_tokens else {}),
+                **({"reasoning_effort": "low"} if max_tokens and "gpt-oss" in model else {}),
             },
             timeout=timeout,
         )
@@ -89,7 +92,10 @@ def chat_completion(
           last_err = requests.HTTPError(f"{resp.status_code}: {resp.text[:200]}", response=resp)
           break
         resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+        choice = resp.json()["choices"][0]
+        if choice.get("finish_reason") == "length":
+          print(f"[llm:{name}] reply was cut off (token limit).")
+        return choice["message"]["content"]
       except requests.RequestException as exc:
         last_err = exc
         time.sleep(4 * attempt)
