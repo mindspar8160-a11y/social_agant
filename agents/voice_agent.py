@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
 from typing import Any
 
 from dotenv import load_dotenv
@@ -53,62 +54,67 @@ def load_json_array(path: Path) -> list[dict[str, Any]]:
   return data
 
 
+def _needs_hindi(line: str) -> bool:
+  """True when a line is still mostly Roman letters (Hinglish)."""
+  latin = len(re.findall(r"[A-Za-z]", line))
+  hindi = len(re.findall(r"[\u0900-\u097F]", line))
+  return latin > hindi * 0.2
+
+
 def transliterate_to_devanagari(lines: list[str]) -> list[str]:
-  """Convert Hinglish lines to natural Devanagari Hindi for cleaner TTS."""
+  """Convert Hinglish lines to Devanagari; stop the run rather than voice Hinglish."""
+  todo = [i for i, line in enumerate(lines) if _needs_hindi(line)]
+  if not todo:
+    return lines
   load_dotenv(BASE_DIR / ".env")
   api_key = os.getenv("GROQ_API_KEY", "").strip()
   if not api_key:
-    return lines
-
+    raise RuntimeError("GROQ_API_KEY is needed to convert the script to Hindi.")
   model = (
       os.getenv("GROQ_MODEL")
       or os.getenv("DEFAULT_MODEL")
       or DEFAULT_GROQ_MODEL
   ).strip()
 
-  prompt = (
-      "Convert each Hinglish line below into natural, easy-to-pronounce "
-      "Devanagari Hindi for a Hindi Text-to-Speech narrator. Keep the exact "
-      "meaning, tone, and punctuation. Do NOT add or remove lines. Return "
-      "ONLY a JSON object: {\"lines\": [\"...\"]}.\n\n"
-      f"Input lines:\n{json.dumps(lines, ensure_ascii=False, indent=2)}"
-  )
-
-  try:
-    resp = requests.post(
-        GROQ_API_URL,
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        json={
-            "model": model,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You convert Hinglish narration lines into clean "
-                        "Devanagari Hindi. Respond with valid JSON only."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            "temperature": 0.2,
-        },
-        timeout=30,
+  result = list(lines)
+  for start in range(0, len(todo), 4):  # small batches stay under token limits
+    idx = todo[start:start + 4]
+    prompt = (
+        "Convert each Hinglish line into natural Devanagari Hindi for a Hindi "
+        "narrator. Write English words in Devanagari too. Keep meaning, tone and "
+        "punctuation. Return ONLY a JSON object {\"lines\": [\"...\"]} with "
+        f"exactly {len(idx)} lines.\n\n"
+        f"{json.dumps([lines[i] for i in idx], ensure_ascii=False)}"
     )
-    resp.raise_for_status()
-    content = resp.json()["choices"][0]["message"]["content"].strip()
-    if content.startswith("```"):
-      content = re.sub(r"^```(?:json)?\s*", "", content)
-      content = re.sub(r"\s*```$", "", content)
-    parsed = json.loads(content)
-    converted = parsed.get("lines", [])
-    if isinstance(converted, list) and len(converted) == len(lines):
-      return [str(x).strip() for x in converted]
-  except Exception as exc:
-    print(f"[warn] Devanagari transliteration skipped ({exc}); using raw text.")
-  return lines
+    error = ""
+    for attempt in range(5):
+      try:
+        resp = requests.post(
+            GROQ_API_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}],
+                "temperature": 0.2,
+            },
+            timeout=90,
+        )
+        resp.raise_for_status()
+        content = resp.json()["choices"][0]["message"]["content"]
+        found = re.search(r"\{.*\}", content, re.DOTALL)
+        converted = json.loads(found.group(0))["lines"]
+        if len(converted) != len(idx) or any(_needs_hindi(str(x)) for x in converted):
+          raise ValueError("reply was not complete Devanagari Hindi")
+        for i, text in zip(idx, converted):
+          result[i] = str(text).strip()
+        break
+      except Exception as exc:
+        error = str(exc)
+        print(f"[warn] Hindi conversion attempt {attempt + 1}/5 failed: {error}")
+        time.sleep(20 * (attempt + 1))  # wait out the per-minute rate limit
+    else:
+      raise RuntimeError(f"Could not convert script to Hindi: {error}")
+  return result
 
 
 def get_audio_duration(path: Path) -> float:

@@ -228,7 +228,15 @@ def run(
     )
 
     print(f"[kaggle_h3] Attempt {attempt}/{max_attempts}: Pushing {slug} for Topic #{topic_id} (voice={include_voice}, shots={len(batch_shots)})...")
-    subprocess.run(["kaggle", "kernels", "push", "-p", str(stage)], env=env, check=True)
+    # The CLI can exit 0 even when Kaggle rejects the push, so read what it says
+    push = subprocess.run(
+        ["kaggle", "kernels", "push", "-p", str(stage)], env=env, capture_output=True, text=True
+    )
+    push_log = f"{push.stdout}\n{push.stderr}".strip()
+    print(push_log)
+    if push.returncode != 0 or "push error" in push_log.lower():
+      raise RuntimeError(f"Kaggle push failed: {push_log}")
+    status_errors = 0
 
     t0 = time.time()
     queued_since: float | None = None
@@ -239,6 +247,11 @@ def run(
       out = kaggle_status_agent.get_kernel_status(slug, env)
       mins, secs = divmod(int(time.time() - t0), 60)
       print(f"  [{mins}m {secs}s] {out}")
+      status_errors = status_errors + 1 if out.startswith("TRANSIENT") else 0
+      if status_errors >= 20:  # about 10 minutes in a row
+        raise RuntimeError(
+            f"Cannot read status of {slug}. Check the push message above and the Kaggle username/token."
+        )
       if "COMPLETE" in out:
         completed = True
         break

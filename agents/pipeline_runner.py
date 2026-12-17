@@ -140,10 +140,11 @@ def _publish_and_notify(topic_id: int, mp4: Path, seo: dict, skip_upload: bool =
     print(f"[warn] Telegram notify failed: {exc}")
 
 
-def run_produce_batch(channel_url: str = "", dry_run: bool = False) -> int:
-  """Produce 2 videos (morning + evening) in 1 off-peak run and queue on GitHub Release."""
+def run_produce_batch(channel_url: str = "", dry_run: bool = False, slot: str = "auto") -> int:
+  """Produce one slot (or both when slot is auto) and queue it on GitHub Release."""
   date_str = _ist_now().strftime("%Y-%m-%d")
-  for slot in ("morning", "evening"):
+  slots = (slot,) if slot in ("morning", "evening") else ("morning", "evening")
+  for slot in slots:
     print(f"\n================ PRODUCING {slot.upper()} SLOT ({date_str}) ================")
     topic_id, mp4, seo = _produce_one_video(channel_url=channel_url, dry_run=dry_run)
     if dry_run:
@@ -209,7 +210,7 @@ def run_pipeline(
     dry_run: bool = False,
 ) -> int:
   if mode == "produce-batch":
-    return run_produce_batch(channel_url=channel_url, dry_run=dry_run)
+    return run_produce_batch(channel_url=channel_url, dry_run=dry_run, slot=slot)
   if mode == "publish-slot":
     return run_publish_slot(slot=slot, skip_upload=skip_upload)
 
