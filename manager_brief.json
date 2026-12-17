@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Mystery‑driven opening question that sparks instant curiosity",
-    "Bold ‘dark secret’ or ‘forbidden origin’ phrasing",
-    "High‑impact visual cue (e.g., celestial battle, glowing symbols) in the first 2‑3 seconds",
-    "Promise of a mind‑blowing reveal that ties to everyday astrology"
+    "Dark secret/origin reveal that flips a beloved myth",
+    "Visually dramatic power or weapon transformation",
+    "Hidden curse or cost attached to the ability",
+    "Quick myth‑busting fact that sparks curiosity"
   ],
-  "recommended_category": "Puranas",
-  "recommended_topic": "The Dark Origin of the Navagrahas – How the 9 Planets Became Cosmic Enemies",
-  "growth_hook": "क्या आप जानते हैं कि हमारे 9 ग्रहों की असली कहानी एक दुष्ट युद्ध है?",
+  "recommended_category": "Ramayana",
+  "recommended_topic": "The Forbidden Origin and Dark Power of Hanuman’s Mighty Tail in the Ramayana",
+  "growth_hook": "क्या आप जानते हैं कि हनुमान जी की पूँछ ने लंका का युद्ध ही बदल दिया?",
   "target_duration_sec": 60,
-  "research_directive": "Gather the ancient scriptures and folklore that describe the birth, curse, and battles of the Navagrahas, emphasizing any hidden motives or dark powers. Highlight visual elements (celestial weapons, eclipse battles) that can be dramatized in a 60‑second short.",
-  "generated_at": "2026-12-17T10:41:31.010467+00:00",
+  "research_directive": "Dive into the lesser‑known Puranic and regional versions that explain how Hanuman’s tail was gifted, its secret destructive power, and the hidden curse attached to it. Gather vivid descriptions of the tail’s use during the Lanka war and any surprising consequences that aren’t in mainstream retellings.",
+  "generated_at": "2026-12-17T12:29:20.612267+00:00",
   "analyzed_videos_count": 0,
   "analyzed_trends_count": 0
 }
