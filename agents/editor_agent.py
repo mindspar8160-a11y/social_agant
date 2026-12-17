@@ -37,7 +37,7 @@ XFADE_TRANSITIONS = [
     "wipeup",
     "circleopen",
 ]
-XFADE_SEC = 0.35
+XFADE_SEC = 0.08  # almost a hard cut
 
 
 def load_json(path: Path) -> Any:
@@ -198,106 +198,26 @@ def render_shot_segment(
   else:
     raise FileNotFoundError(f"Neither video nor image found for {shot_id}.")
 
-  if pad_for_xfade > 0:
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loglevel",
-        "error",
-        *in_args,
-        "-vf",
-        vf,
-        "-t",
-        f"{target_dur:.3f}",
-        "-an",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "fast",
-        "-crf",
-        "17",
-        str(out_segment),
-    ]
-  else:
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loglevel",
-        "error",
-        *in_args,
-        "-i",
-        str(audio_path),
-        "-vf",
-        vf,
-        "-t",
-        f"{duration_sec:.2f}",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "fast",
-        "-crf",
-        "18",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "192k",
-        "-shortest",
-        str(out_segment),
-    ]
-  subprocess.run(cmd, check=True)
-
-
-def join_with_xfade(
-    video_parts: list[Path],
-    durations: list[float],
-    out_video: Path,
-    xfade_sec: float = XFADE_SEC,
-) -> None:
-  """Concatenate video-only clips with varied cinematic xfade transitions."""
-  if len(video_parts) == 1:
-    subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video_parts[0]), "-c", "copy", str(out_video)],
-        check=True,
-    )
-    return
-
-  inputs: list[str] = []
-  for p in video_parts:
-    inputs.extend(["-i", str(p)])
-
-  filters: list[str] = []
-  prev_label = "[0:v]"
-  offset = 0.0
-  for i in range(1, len(video_parts)):
-    offset += durations[i - 1]
-    trans = XFADE_TRANSITIONS[(i - 1) % len(XFADE_TRANSITIONS)]
-    out_label = "[vout]" if i == len(video_parts) - 1 else f"[vx{i}]"
-    filters.append(
-        f"{prev_label}[{i}:v]xfade=transition={trans}:duration={xfade_sec:.2f}:offset={offset:.3f}{out_label}"
-    )
-    prev_label = out_label
-
   cmd = [
-      "ffmpeg",
-      "-y",
-      "-loglevel",
-      "error",
-      *inputs,
-      "-filter_complex",
-      ";".join(filters),
-      "-map",
-      "[vout]",
-      "-c:v",
-      "libx264",
-      "-preset",
-      "fast",
-      "-crf",
-      "17",
-      "-pix_fmt",
-      "yuv420p",
-      str(out_video),
+      "ffmpeg", "-y", "-loglevel", "error", *in_args, "-vf", vf,
+      "-frames:v", str(max(1, round(target_dur * 24))), "-an",
+      "-c:v", "libx264", "-preset", "fast", "-crf", "17", str(out_segment),
   ]
   subprocess.run(cmd, check=True)
+
+
+def join_hard_cuts(video_parts: list[Path], out_video: Path) -> None:
+  """Concatenate video-only clips with hard cuts (no re-encode)."""
+  listing = out_video.with_suffix(".txt")
+  listing.write_text(
+      "".join(f"file '{p.resolve().as_posix()}'\n" for p in video_parts),
+      encoding="utf-8",
+  )
+  subprocess.run(
+      ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+       "-i", str(listing), "-c", "copy", str(out_video)],
+      check=True,
+  )
 
 
 def build_soundtrack_mix(
@@ -489,7 +409,7 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
   shots = prompts_data.get("shots", [])
 
   for idx, shot in enumerate(shots):
-    label = shot["label"]
+    label = shot.get("parent_label", shot["label"])
     shot_id = shot["shot_id"]
     audio_seg = audio_by_label.get(label)
     if not audio_seg:
@@ -497,10 +417,12 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
       continue
 
     audio_path = Path(audio_seg["audio_file"])
-    dur = float(audio_seg["duration_sec"])
+    dur = float(audio_seg["duration_sec"]) * float(shot.get("frac", 1.0))
     vid_path, img_path = _resolve_shot_media(tdir, shot_id)
     part_path = work_dir / f"{shot_id}_vfx.mp4"
-    pad = XFADE_SEC if idx < len(shots) - 1 else 0.0
+    # Round on the running total so 30 short shots do not drift from the voice
+    start = sum(durations)
+    frames = round((start + dur) * 24) - round(start * 24)
 
     print(f"[edit] Rendering VFX shot {shot_id} ({dur}s)...")
     render_shot_segment(
@@ -508,22 +430,22 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
         video_path=vid_path,
         image_path=img_path,
         audio_path=audio_path,
-        duration_sec=dur,
+        duration_sec=frames / 24,
         out_segment=part_path,
         is_hook=(idx == 0),
-        pad_for_xfade=pad,
     )
     video_parts.append(part_path)
     durations.append(dur)
-    used_audio_segments.append(audio_seg)
+    if audio_seg not in used_audio_segments:
+      used_audio_segments.append(audio_seg)
 
   if not video_parts:
     print("[error] No matching video+audio segments to assemble.")
     return 1
 
   raw_mp4 = work_dir / f"topic_{topic_id}_xfade.mp4"
-  print(f"[edit] Joining {len(video_parts)} shots with xfade transitions...")
-  join_with_xfade(video_parts, durations, raw_mp4, xfade_sec=XFADE_SEC)
+  print(f"[edit] Joining {len(video_parts)} shots with hard cuts...")
+  join_hard_cuts(video_parts, raw_mp4)
 
   # Build master voiceover track if not already present
   full_wav = tdir / "audio" / "full_narration.wav"
@@ -545,10 +467,10 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
 
   # Compute cut timestamps for transition whooshes
   cut_times: list[float] = []
-  acc = 0.0
-  for d in durations[:-1]:
-    acc += d
-    cut_times.append(acc)
+  ends = 0.0
+  for seg in used_audio_segments[:-1]:
+    ends += float(seg["duration_sec"])
+    cut_times.append(ends)  # whoosh only when the dialogue line changes
 
   mixed_audio = work_dir / f"topic_{topic_id}_mix.m4a"
   print("[edit] Mixing ambient devotional bed + transition whooshes (-14 LUFS)...")

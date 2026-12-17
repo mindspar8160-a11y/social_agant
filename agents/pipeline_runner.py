@@ -67,7 +67,7 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
   if _script_path.exists():
     scene_splitter.split_script_file(_script_path)
 
-  print("\n=== [4/8] Director Agent: 2D Anime Shot Prompts ===")
+  print("\n=== [4/8] Director Agent: Realistic Shot Prompts ===")
   if director_agent.run(topic_id=topic_id) != 0:
     raise RuntimeError("Director Agent failed")
 

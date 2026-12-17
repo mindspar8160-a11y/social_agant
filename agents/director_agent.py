@@ -77,6 +77,27 @@ def read_skill_excerpt(rel_path: str, max_lines: int = 150) -> str:
   return "\n".join(lines[:max_lines])
 
 
+def read_skill_sections(rel_path: str, headings: list[str]) -> str:
+  """Return only the named sections of a skill file (keeps token use small)."""
+  target = DIRECTOR_SKILL_DIR / rel_path
+  if not target.exists():
+    raise FileNotFoundError(f"Missing DirectorSKILL file: {target}")
+  out: list[str] = []
+  level = 0  # heading depth of the section being copied
+  for line in target.read_text(encoding="utf-8").splitlines():
+    marks = len(line) - len(line.lstrip("#"))
+    if marks and line[marks:].startswith(" "):
+      if line[marks:].strip() in headings:
+        level = marks
+      elif level and marks <= level:
+        level = 0
+    if level:
+      out.append(line)
+  if not out:
+    raise ValueError(f"No matching sections in {target}: {headings}")
+  return "\n".join(out)
+
+
 def extract_json_object(text: str) -> dict[str, Any]:
   """Parse a JSON object from LLM output, handling markdown or surrounding prose."""
   cleaned = text.strip()
@@ -248,129 +269,154 @@ def build_scene_prompts(
     api_url: str,
     api_key: str,
     model: str,
-    script_item: dict[str, Any],
     bible: dict[str, Any],
     shots: list[dict[str, Any]],
-    keyframe_template: str,
-    video_template: str,
-    aspect_ratio: str,
+    style: str,
+    skill_video: str,
 ) -> dict[str, Any]:
-  """Stage 2: Generate keyframe image_prompt + video_prompt per shot."""
+  """Stage 2: one LLM call per clip; each clip holds 1-3 timed shots."""
   system_prompt = (
-      "You are a previs director generating production-ready keyframe image "
-      "prompts (Mode E) and image-to-video motion prompts (Mode F) in English.\n"
-      "Hard rules:\n"
-      "- Never use banned hype words: 8K, masterpiece, hyperrealistic, epic, dramatic.\n"
-      "- Image prompts: static pose/composition, lens focal length in mm, camera height, frozen invariants verbatim, vertical 9:16 safe-zone framing, medium/palette.\n"
-      "- Video prompts: 40-80 words, 1 camera move (or locked), 1 primary physical action with pace & explicit end state, 1 environmental motion, compressed continuity lock. Match 2D anime cel-shaded animation motion (fluid wind-blown hair/robes, glowing aura particles, crisp ink lineart, dynamic anime camera sweeps).\n"
+      "You are a film director writing shots for the MiniMax H3 TEXT-TO-VIDEO "
+      "model. One clip holds several shots joined by hard cuts. The model has no "
+      "images and no memory of other clips.\n"
+      "Rules for every shot description (English, 25-45 words):\n"
+      "- Show exactly what that beat's words talk about.\n"
+      "- Start with the shot size and angle given for the beat.\n"
+      "- Describe each visible character or object fully, copying the Continuity "
+      "Bible wording, so it looks the same everywhere.\n"
+      "- One action and one camera move that fit in 2-3 seconds.\n"
+      "- Every cut must show a new subject, place or viewpoint.\n"
+      "- No on-screen text, no double quotes, no talking to camera.\n"
       "Respond with valid JSON only.\n\n"
-      f"=== KEYFRAME TEMPLATE (MODE E) ===\n{keyframe_template}\n\n"
-      f"=== VIDEO PROMPT TEMPLATE (MODE F) ===\n{video_template}"
+      "Follow this director skill for craft. Where it conflicts with the rules "
+      "above (length, format, image-to-video), the rules above win.\n"
+      f"=== DIRECTOR SKILL ===\n{skill_video}"
   )
 
-  generated_shots: list[dict[str, Any]] = []
   failed = 0
-  for idx, shot in enumerate(shots, start=1):
-    print(f"    [{idx}/{len(shots)}] Directing {shot['shot_id']} ({shot['label']})...")
-    user_prompt = f"""Generate 1 keyframe image prompt and 1 image-to-video motion prompt for this shot.
-
-Aspect Ratio: {aspect_ratio}
-Continuity Bible (copy invariants verbatim):
-{json.dumps(bible, ensure_ascii=False, separators=(",", ":"))}
-
-Shot to direct:
-{json.dumps(shot, indent=2, ensure_ascii=False)}
-
-Return ONLY a JSON object:
-{{
-  "shot_id": "{shot['shot_id']}",
-  "label": "{shot['label']}",
-  "duration_sec": {shot['duration_sec']},
-  "shot_size_and_lens": "e.g. medium close-up, eye level, 50mm",
-  "camera_move": "e.g. slow push-in | locked | gentle tilt-up",
-  "image_prompt": "full 9-slot keyframe prompt in English",
-  "negative_prompt": "NEG_BASE + shot-specific named exclusions",
-  "video_prompt": "40-80 word image-to-video motion prompt with explicit end state"
-}}"""
+  previous = ""
+  for n, clip in enumerate(shots, start=1):
+    beats = clip["beats"]
+    print(f"    [{n}/{len(shots)}] Directing {clip['label']}: {len(beats)} shot(s)...")
+    user_prompt = (
+        f"Continuity Bible:\n{json.dumps(bible, ensure_ascii=False)}\n\n"
+        f"Full dialogue line: {clip['narration']}\n"
+        f"Scene idea: {clip['visual_hint']}\n"
+        f"Previous shot (do not repeat it): {previous}\n\n"
+        f"Beats:\n{json.dumps(beats, ensure_ascii=False)}\n\n"
+        'Return {"shots": [{"beat": 1, "description": "..."}]} with one entry per beat.'
+    )
+    by_beat: dict[str, str] = {}
     try:
-      shot_result = call_llm(
-          api_url, api_key, model, system_prompt, user_prompt, 0.5
-      )
-      if not shot_result.get("image_prompt") or not shot_result.get("video_prompt"):
-        raise LLMError("missing image_prompt / video_prompt")
+      result = call_llm(api_url, api_key, model, system_prompt, user_prompt, 0.6)
+      for item in result.get("shots", []):
+        if isinstance(item, dict) and item.get("description"):
+          by_beat[str(item.get("beat"))] = str(item["description"]).strip()
     except LLMError as exc:
-      failed += 1
-      if failed > len(shots) // 3:
-        raise
-      print(f"[warn] {shot['shot_id']} failed, using fallback prompt: {exc}")
-      shot_result = fallback_shot(shot, bible)
+      print(f"[warn] {clip['label']} failed: {exc}")
 
-    # Never trust the LLM for identifiers or timing.
-    shot_result["shot_id"] = shot["shot_id"]
-    shot_result["label"] = shot["label"]
-    shot_result["duration_sec"] = shot["duration_sec"]
-    generated_shots.append(shot_result)
+    parts = []
+    for i, beat in enumerate(beats):
+      text = by_beat.get(str(beat["beat"]))
+      if not text:
+        failed += 1
+        text = fallback_prompt(beat["shot_size"], clip["visual_hint"], bible)
+      # Quotes would break the notebook's script string
+      text = text.replace('"', "'").replace("\\", " ").rstrip(". ") + "."
+      previous = text
+      if i == 0:
+        parts.append(f"[Shot 1] {style}. {text}")
+      else:
+        # <CUTn> becomes a real timestamp on Kaggle, once the voice length is known
+        parts.append(f"[Shot {i + 1}] At <CUT{i - 1}>, the camera cuts to {text}")
+    clip["video_prompt"] = " ".join(parts)
 
-  return {"shots": generated_shots}
+  total = sum(len(c["beats"]) for c in shots)
+  if failed > total // 3:
+    raise LLMError(f"{failed}/{total} shots got no description")
+  return {"shots": shots}
 
 
-def fallback_shot(shot: dict[str, Any], bible: dict[str, Any]) -> dict[str, Any]:
-  """Build a basic prompt locally when the LLM fails for one shot."""
-  scene = shot.get("visual_hint") or shot.get("narration", "")
-  medium = bible.get("visual_medium", "mythological cinematic painting")
-  return {
-      "shot_size_and_lens": "medium shot, eye level, 50mm",
-      "camera_move": "slow push-in",
-      "image_prompt": f"Vertical 9:16, medium shot, eye level, 50mm. {scene} {medium}",
-      "negative_prompt": bible.get("neg_base", "no rendered text, no watermark"),
-      "video_prompt": (
-          f"Slow push-in on the scene: {scene} Gentle natural movement in the "
-          "background, subjects stay consistent, ending on a steady held frame."
-      ),
-      "is_fallback": True,
-  }
+def fallback_prompt(shot_size: str, hint: str, bible: dict[str, Any]) -> str:
+  """Basic description when the LLM misses a shot."""
+  subjects = " ".join(str(v) for v in bible.get("subject_invariants", {}).values())
+  return f"{shot_size}. {hint} {subjects} Slow camera move"
+
+
+BEAT_SEC = float(os.getenv("BEAT_SEC", "2.5"))  # lower = more scene changes
+
+SHOT_SIZES = (
+    "Wide establishing shot",
+    "Extreme close-up",
+    "Low angle medium shot",
+    "Top-down aerial shot",
+    "Over-the-shoulder shot",
+    "Side profile close-up",
+)
+
+
+def split_beats(text: str, duration: float) -> list[str]:
+  """Split one dialogue line into short chunks, one per shot."""
+  words = text.split()
+  if not words:
+    return [text]
+  count = max(1, min(round(duration / BEAT_SEC), len(words) // 2))
+  base, extra = divmod(len(words), count)
+  chunks, pos = [], 0
+  for i in range(count):
+    size = base + (1 if i < extra else 0)
+    chunks.append(" ".join(words[pos : pos + size]))
+    pos += size
+  return chunks
 
 
 def collect_shots(
     script_item: dict[str, Any], audio_manifest: dict[str, Any] | None
 ) -> list[dict[str, Any]]:
-  """Combine script scenes with exact audio durations if available."""
+  """One clip per dialogue line, split into 2-3 second shots."""
   dur_map: dict[str, float] = {}
   if audio_manifest:
     for seg in audio_manifest.get("segments", []):
       dur_map[str(seg.get("label", ""))] = float(seg.get("duration_sec", 5.0))
 
-  shots: list[dict[str, Any]] = []
+  scenes = script_item.get("scenes", [])
+  lines: list[tuple[str, str, str, float]] = []
   if script_item.get("hook"):
-    shots.append({
-        "shot_id": "SH00_HOOK",
-        "label": "hook",
-        "narration": script_item["hook"],
-        "visual_hint": script_item["scenes"][0].get("visual", "") if script_item.get("scenes") else "",
-        "duration_sec": dur_map.get("hook", 3.5),
-    })
-
-  for scene in script_item.get("scenes", []):
-    sid = int(scene.get("id", len(shots) + 1))
-    label = f"scene_{sid}"
-    shots.append({
-        "shot_id": f"SH{sid:02d}",
-        "label": label,
-        "narration": scene.get("narration", ""),
-        "visual_hint": scene.get("visual", ""),
-        "duration_sec": dur_map.get(label, float(scene.get("duration_sec", 7.0))),
-    })
-
+    hint = scenes[0].get("visual", "") if scenes else ""
+    lines.append(("hook", script_item["hook"], hint, len(script_item["hook"].split()) / 3.05))
+  for i, scene in enumerate(scenes, start=1):
+    lines.append((
+        f"scene_{int(scene.get('id', i))}",
+        scene.get("narration", ""),
+        scene.get("visual", ""),
+        float(scene.get("duration_sec", 7.0)),
+    ))
   if script_item.get("cta"):
-    shots.append({
-        "shot_id": "SH99_CTA",
-        "label": "cta",
-        "narration": script_item["cta"],
-        "visual_hint": "Calm closing frame inviting viewers to reflect and comment.",
-        "duration_sec": dur_map.get("cta", 5.0),
-    })
+    lines.append(("cta", script_item["cta"], "Calm closing image.", len(script_item["cta"].split()) / 3.05))
 
-  return shots
+  clips: list[dict[str, Any]] = []
+  count = 0
+  for label, text, hint, estimate in lines:
+    total = dur_map.get(label, estimate)
+    chunks = split_beats(text, total)
+    words = sum(len(c.split()) for c in chunks) or 1
+    beats, cuts, done = [], [], 0
+    for k, chunk in enumerate(chunks, start=1):
+      if k > 1:
+        cuts.append(round(done / words, 3))
+      done += len(chunk.split())
+      beats.append({"beat": k, "words": chunk, "shot_size": SHOT_SIZES[count % len(SHOT_SIZES)]})
+      count += 1
+    clips.append({
+        "shot_id": label.upper(),
+        "label": label,
+        "duration_sec": round(total, 2),
+        "narration": text,
+        "visual_hint": hint,
+        "beats": beats,
+        "cuts": cuts,
+    })
+  return clips
 
 
 def select_target_script(
@@ -394,7 +440,7 @@ def select_target_script(
 def run(
     topic_id: int | None = None,
     aspect_ratio: str = "9:16",
-    visual_style: str = "anime",
+    visual_style: str = "realistic",
     dry_run: bool = False,
 ) -> int:
   """Main execution flow for Step 4 (director_agent.py)."""
@@ -421,10 +467,15 @@ def run(
       f"({len(shots)} shots, {aspect_ratio})"
   )
 
-  skill_core = read_skill_excerpt("SKILL.md", max_lines=45)
-  keyframe_tpl = read_skill_excerpt("assets/keyframe-prompt-template.md", max_lines=35)
-  video_tpl = read_skill_excerpt("assets/video-prompt-template.md", max_lines=35)
-
+  skill_core = read_skill_sections("SKILL.md", ["Operating stance", "Hard rules"])
+  skill_video = "\n\n".join([
+      read_skill_sections(
+          "SKILL.md", ["Hard rules", "10. AI video prompt construction"]
+      ),
+      read_skill_sections(
+          "assets/video-prompt-template.md", ["Template 3 — text-to-video"]
+      ),
+  ])
   print("[info] Stage 1: Building Continuity Bible...")
   bible = build_continuity_bible(
       api_url=api_url,
@@ -438,15 +489,7 @@ def run(
 
   print("[info] Stage 2: Generating per-shot image & video prompts...")
   directed = build_scene_prompts(
-      api_url=api_url,
-      api_key=api_key,
-      model=model,
-      script_item=script_item,
-      bible=bible,
-      shots=shots,
-      keyframe_template=keyframe_tpl,
-      video_template=video_tpl,
-      aspect_ratio=aspect_ratio,
+      api_url, api_key, model, bible, shots, visual_style, skill_video
   )
 
   output = {
@@ -475,6 +518,10 @@ def run(
 
 
 ANIMATED_STYLES = {
+    "realistic": (
+        "Photorealistic live-action Indian mythology film, real skin and scale texture, "
+        "volumetric light rays, mist, deep contrast, vertical 9:16"
+    ),
     "3d": (
         "Stylized 3D Pixar-inspired mythological animation, expressive 3D sculpted characters, "
         "soft global illumination, vibrant volumetric golden light, cinematic depth of field"
@@ -519,7 +566,7 @@ def parse_args() -> argparse.Namespace:
   )
   parser.add_argument(
       "--style",
-      default="anime",
+      default="realistic",
       help="Visual style preset ('3d', 'anime', 'painterly', 'auto' rotation) or custom text.",
   )
   parser.add_argument(

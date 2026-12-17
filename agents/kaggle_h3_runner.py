@@ -45,13 +45,17 @@ def build_batch_shots(topic_id: int) -> list[dict]:
 
   shots = []
   for idx, sh in enumerate(prompts.get("shots", [])):
-    dur = dur_by_label.get(sh["label"], float(sh.get("duration_sec", 8.0)))
+    parent = sh.get("parent_label", sh["label"])
+    frac = float(sh.get("frac", 1.0))
+    dur = dur_by_label[parent] * frac if parent in dur_by_label else float(sh.get("duration_sec", 8.0))
     shots.append({
         "idx": idx,
         "shot_id": sh["shot_id"],
-        "label": sh["label"],
+        "label": parent,
+        "frac": frac,
+        "cuts": sh.get("cuts", []),
         "duration_sec": round(dur, 2),
-        "prompt": f"{sh.get('video_prompt', '')} {sh.get('image_prompt', '')[:180]}".strip(),
+        "prompt": sh.get("video_prompt", "").strip(),
     })
   return shots
 
@@ -148,17 +152,8 @@ def run(
   nb = json.loads(base_nb.read_text(encoding="utf-8"))
 
   cell_src = "".join(nb["cells"][5]["source"])
-  # base64 keeps quotes, newlines, backslashes and unicode in prompts from breaking the script
-  _shots_b64 = base64.b64encode(
-      json.dumps(batch_shots, ensure_ascii=False).encode("utf-8")
-  ).decode("ascii")
-  new_shots_line = (
-      "import json as _bj, base64 as _bb\n"
-      f'BATCH_SHOTS = _bj.loads(_bb.b64decode("{_shots_b64}").decode("utf-8"))'
-  )
-  updated_src, count = re.subn(
-      r"^BATCH_SHOTS\s*=.*$", lambda _m: new_shots_line, cell_src, count=1, flags=re.M
-  )
+  new_shots_line = f"BATCH_SHOTS = {json.dumps(batch_shots, ensure_ascii=False)}"
+  updated_src, count = re.subn(r"BATCH_SHOTS\s*=\s*\[.*?\]", lambda _: new_shots_line, cell_src, count=1)
   if count != 1:
     raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
 
@@ -167,8 +162,12 @@ def run(
       '    tdur = float(item["duration_sec"])',
       '    import json\n'
       '    _vd = json.load(open("/kaggle/working/voice_durations.json")) if os.path.exists("/kaggle/working/voice_durations.json") else {}\n'
-      '    tdur = float(_vd.get(item["label"], item["duration_sec"]))',
+      '    tdur = float(_vd[item["label"]]) * item["frac"] if item["label"] in _vd else float(item["duration_sec"])\n'
+      '    for _i, _f in enumerate(item.get("cuts", [])):\n'
+      '        item["prompt"] = item["prompt"].replace("<CUT%d>" % _i, "00:%06.3f" % (_f * tdur))',
   )
+  # Keep clips slightly longer than the beat so the editor never loops them
+  updated_src = updated_src.replace('"-t", f"{tdur:.2f}"', '"-t", f"{tdur + 0.2:.2f}"')
   nb["cells"][5]["source"] = [updated_src]
 
   voice_segments: list[dict[str, Any]] = []
@@ -303,15 +302,17 @@ def run(
   api = KaggleApi()
   api.authenticate()
   pattern = r"(h3_clips/.*\.mp4|audio_out/.*\.wav)$" if include_voice else r"h3_clips/.*\.mp4$"
-  files, _ = api.kernels_output(slug, str(dl_dir), file_pattern=pattern, quiet=False, page_size=100)
+  # 30+ clips can span several result pages, so follow the page token
+  files: list[str] = []
+  token = None
+  while True:
+    page, token = api.kernels_output(
+        slug, str(dl_dir), file_pattern=pattern, quiet=False, page_token=token, page_size=100
+    )
+    files += page
+    if not token:
+      break
   print(f"[kaggle_h3] Downloaded {len(files)} file(s) into {dl_dir}")
-
-  _missing_clips = [
-      sh["shot_id"] for sh in build_batch_shots(topic_id)
-      if not (dl_dir / "h3_clips" / f"{sh['shot_id']}.mp4").exists()
-  ]
-  if _missing_clips:
-    raise RuntimeError(f"Kaggle finished but these video clips were not downloaded: {_missing_clips}")
 
   if include_voice:
     audio_dir = tdir / "audio"
