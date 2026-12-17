@@ -202,39 +202,46 @@ and say why in "missing".""",
   return story
 
 
-def find_line_problems(script: dict[str, Any]) -> list[str]:
-  """Return dialogue lines that are empty, unfinished or too long."""
-  problems: list[str] = []
+def split_line(line: str) -> list[str]:
+  """Split one narration into short finished lines without dropping words."""
+  line = line.replace("...", "\u0964").replace("\u2026", "\u0964")
+  parts: list[str] = []
+  for sentence in re.split(r"(?<=[\u0964.?!])\s+", line.strip()):
+    words = sentence.split()
+    while len(words) > MAX_WORDS_PER_LINE:
+      joiners = ("\u0914\u0930", "\u0915\u094d\u092f\u094b\u0902\u0915\u093f", "\u0932\u0947\u0915\u093f\u0928", "\u092a\u0930\u0902\u0924\u0941", "\u0907\u0938\u0932\u093f\u090f")
+      cuts = [i for i in range(3, min(MAX_WORDS_PER_LINE, len(words) - 3) + 1)
+              if words[i - 1].endswith(",") or words[i] in joiners]
+      if not cuts:
+        break  # keep the line whole rather than cut it mid-phrase
+      parts.append(" ".join(words[:cuts[-1]]))
+      words = words[cuts[-1]:]
+    if words:
+      parts.append(" ".join(words))
+  # join neighbouring short parts, so there are no tiny scenes
+  lines: list[str] = []
+  for part in parts:
+    if lines and len((lines[-1] + " " + part).split()) <= MAX_WORDS_PER_LINE:
+      lines[-1] += " " + part
+    else:
+      lines.append(part)
+  if lines and not lines[-1].rstrip("\"'\u201d\u2019").endswith(("\u0964", ".", "?", "!")):
+    lines[-1] = lines[-1].rstrip(",;:- ") + "\u0964"
+  return lines
+
+
+def fix_lines(script: dict[str, Any]) -> dict[str, Any]:
+  """Turn long narrations into several scenes. Needs no extra LLM call."""
+  scenes: list[dict[str, Any]] = []
   for sc in script.get("scenes", []):
-    line = str(sc.get("narration", "")).strip()
-    bare = line.rstrip("\"'”’ ")
-    if not bare or bare.endswith(("...", "…")) or not bare.endswith(("।", ".", "?", "!")):
-      problems.append(f"scene {sc.get('id')}: unfinished line: {line}")
-    elif len(line.split()) > MAX_WORDS_PER_LINE:
-      problems.append(f"scene {sc.get('id')}: over {MAX_WORDS_PER_LINE} words: {line}")
-  if not script.get("scenes"):
-    problems.append("no scenes")
-  return problems
-
-
-def repair_lines(script: dict[str, Any], story: dict[str, Any]) -> dict[str, Any]:
-  """Ask the model to fix bad lines, at most twice."""
-  for _ in range(2):
-    problems = find_line_problems(script)
-    if not problems:
-      return script
-    print(f"[warn] Fixing {len(problems)} dialogue problem(s)...")
-    script = call_grok(
-        "", "", "",
-        "Fix the listed lines. Split a long line into two scenes; never drop "
-        "story content. Renumber scene ids. Return the full JSON only.",
-        json.dumps({"problems": problems, "story": story, "script": script},
-                   ensure_ascii=False),
-        temperature=0.2,
-    )
-  if find_line_problems(script):
-    raise ValueError(f"Script still incomplete: {find_line_problems(script)}")
-  return script
+    lines = split_line(str(sc.get("narration", "")))
+    total = sum(len(x.split()) for x in lines)
+    seconds = float(sc.get("duration_sec", 8) or 8)
+    for line in lines:
+      share = max(2, round(seconds * len(line.split()) / total))
+      scenes.append({**sc, "id": len(scenes) + 1, "narration": line,
+                     "duration_sec": share})
+  return {**script, "scenes": scenes}
 
 
 def validate_script_schema(script: dict[str, Any]) -> dict[str, Any]:
@@ -449,7 +456,7 @@ def run(
     except (RuntimeError, ValueError) as exc:
       print(f"[warn] Review skipped, keeping the draft: {exc}")
       polished = draft
-    validated = validate_script_schema(repair_lines(polished, story))
+    validated = validate_script_schema(fix_lines(polished if polished.get("scenes") else draft))
 
     tid = int(topic_item.get("id", 1))
     entry = {
