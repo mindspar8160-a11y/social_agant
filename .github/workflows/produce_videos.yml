@@ -1,11 +1,18 @@
-name: 1. Off-Peak Video Factory (04:30 AM IST)
+name: 1. Video Factory (one video per run)
 
 on:
   schedule:
     # 04:30 AM IST = 23:00 UTC (off-peak Kaggle GPU window)
     - cron: "0 23 * * *"
+    # 12:30 PM IST = 07:00 UTC (evening video)
+    - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
+      slot:
+        description: "Which video to make"
+        type: choice
+        options: [morning, evening]
+        default: evening
       channel_url:
         description: "Optional YouTube channel/Shorts URL for Manager Agent"
         required: false
@@ -37,7 +44,7 @@ jobs:
           pip install -r requirements.txt
           pip install kaggle yt-dlp google-api-python-client google-auth-oauthlib
 
-      - name: Produce Morning & Evening Videos (2D Anime + OmniVoice + MiniMax H3)
+      - name: Produce one video (OmniVoice + MiniMax H3)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
@@ -54,7 +61,11 @@ jobs:
           INSTAGRAM: ${{ secrets.INSTAGRAM }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ARGS="--mode produce-batch"
+          SLOT="${{ github.event.inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            if [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then SLOT=evening; else SLOT=morning; fi
+          fi
+          ARGS="--mode produce-batch --slot $SLOT"
           if [ -n "${{ github.event.inputs.channel_url }}" ]; then
             ARGS="$ARGS --channel '${{ github.event.inputs.channel_url }}'"
           fi
