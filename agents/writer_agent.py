@@ -120,6 +120,90 @@ def call_grok(
   return extract_json_object(content)
 
 
+MAX_WORDS_PER_LINE = 15
+RESEARCH_CHARS = 4000
+WIKI_HEADERS = {"User-Agent": "SocialAutomationWriterBot/1.0 (IndianMythology)"}
+
+
+def fetch_research(topic_item: dict[str, Any]) -> str:
+  """Collect real source text about the topic from Wikipedia."""
+  topic = str(topic_item.get("topic", ""))
+  api = "https://en.wikipedia.org/w/api.php"
+  texts: list[str] = []
+  try:
+    found = requests.get(api, params={
+        "action": "query", "list": "search", "srsearch": topic,
+        "srlimit": 2, "format": "json"}, headers=WIKI_HEADERS, timeout=15)
+    found.raise_for_status()
+    for hit in found.json()["query"]["search"]:
+      page = requests.get(api, params={
+          "action": "query", "prop": "extracts", "explaintext": 1,
+          "pageids": hit["pageid"], "format": "json"},
+          headers=WIKI_HEADERS, timeout=15)
+      page.raise_for_status()
+      body = page.json()["query"]["pages"][str(hit["pageid"])].get("extract", "")
+      if body:
+        texts.append(f"## {hit['title']}\n{body[:RESEARCH_CHARS // 2]}")
+  except (requests.RequestException, KeyError, ValueError) as exc:
+    print(f"[warn] Research fetch failed: {exc}")
+  return "\n\n".join(texts)
+
+
+def understand_story(topic_item: dict[str, Any], research: str) -> dict[str, Any]:
+  """Make the model lay out the story before any script is written."""
+  story = call_grok(
+      "", "", "",
+      "You are an Indian mythology researcher. Use the research text. "
+      "Never invent events. Respond with valid JSON only.",
+      f"""Topic: {topic_item.get("topic", "")}
+Research:
+{research}
+
+Return: {{"understood": true, "characters": [], "conflict": "",
+"events": ["5 to 8 events in order"], "ending": "", "meaning": "", "missing": ""}}
+Set "understood" to false if the research does not contain this story.""",
+      temperature=0.2,
+  )
+  if not story.get("understood") or not story.get("events"):
+    raise ValueError(f"Story not clear, no script written: {story.get('missing', '')}")
+  return story
+
+
+def find_line_problems(script: dict[str, Any]) -> list[str]:
+  """Return dialogue lines that are empty, unfinished or too long."""
+  problems: list[str] = []
+  for sc in script.get("scenes", []):
+    line = str(sc.get("narration", "")).strip()
+    bare = line.rstrip("\"'”’ ")
+    if not bare or bare.endswith(("...", "…")) or not bare.endswith(("।", ".", "?", "!")):
+      problems.append(f"scene {sc.get('id')}: unfinished line: {line}")
+    elif len(line.split()) > MAX_WORDS_PER_LINE:
+      problems.append(f"scene {sc.get('id')}: over {MAX_WORDS_PER_LINE} words: {line}")
+  if not script.get("scenes"):
+    problems.append("no scenes")
+  return problems
+
+
+def repair_lines(script: dict[str, Any], story: dict[str, Any]) -> dict[str, Any]:
+  """Ask the model to fix bad lines, at most twice."""
+  for _ in range(2):
+    problems = find_line_problems(script)
+    if not problems:
+      return script
+    print(f"[warn] Fixing {len(problems)} dialogue problem(s)...")
+    script = call_grok(
+        "", "", "",
+        "Fix the listed lines. Split a long line into two scenes; never drop "
+        "story content. Renumber scene ids. Return the full JSON only.",
+        json.dumps({"problems": problems, "story": story, "script": script},
+                   ensure_ascii=False),
+        temperature=0.2,
+    )
+  if find_line_problems(script):
+    raise ValueError(f"Script still incomplete: {find_line_problems(script)}")
+  return script
+
+
 def validate_script_schema(script: dict[str, Any]) -> dict[str, Any]:
   """Ensure the script matches the mythology-script-writer JSON schema."""
   scenes = script.get("scenes", [])
@@ -156,6 +240,8 @@ def draft_script(
     topic_item: dict[str, Any],
     social_skill: str,
     mythology_skill: str,
+    research: str,
+    story: dict[str, Any],
 ) -> dict[str, Any]:
   """Stage 1: Draft script using mythology-script-writer + social-media-skills."""
   system_prompt = (
@@ -174,6 +260,14 @@ Category: {topic_item.get("category", "")}
 Summary: {topic_item.get("summary", "")}
 Hook Idea: {topic_item.get("hook", "")}
 Reference URL: {topic_item.get("source_url", "")}
+
+Story (cover every event, in order):
+{json.dumps(story, ensure_ascii=False)}
+
+Research (do not contradict it):
+{research}
+
+Every narration must be a complete sentence of at most {MAX_WORDS_PER_LINE} words.
 
 Follow the exact JSON output format from mythology-script-writer:
 {{
@@ -295,6 +389,8 @@ def run(
         f"\n[info] Drafting script for topic #{topic_item.get('id')}: "
         f"{topic_item.get('topic')}"
     )
+    research = fetch_research(topic_item)
+    story = understand_story(topic_item, research)
     draft = draft_script(
         api_url=api_url,
         api_key=api_key,
@@ -302,6 +398,8 @@ def run(
         topic_item=topic_item,
         social_skill=social_skill,
         mythology_skill=mythology_skill,
+        research=research,
+        story=story,
     )
     print("[info] Running Story Architect self-check & polish...")
     polished = review_script_with_architect(
@@ -313,7 +411,7 @@ def run(
         mythology_skill=mythology_skill,
         architect_skill=architect_skill,
     )
-    validated = validate_script_schema(polished)
+    validated = validate_script_schema(repair_lines(polished, story))
 
     tid = int(topic_item.get("id", 1))
     entry = {
