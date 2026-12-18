@@ -150,10 +150,15 @@ def fetch_research(topic_item: dict[str, Any]) -> str:
   api = "https://en.wikipedia.org/w/api.php"
 
   def get(**params: Any) -> dict[str, Any]:
-    resp = requests.get(api, params={"action": "query", "format": "json", **params},
-                        headers=WIKI_HEADERS, timeout=15)
-    resp.raise_for_status()
-    return resp.json()["query"]
+    for attempt in range(1, 5):
+      resp = requests.get(api, params={"action": "query", "format": "json", **params},
+                          headers=WIKI_HEADERS, timeout=20)
+      if resp.status_code == 429:
+        time.sleep(min(30, 5 * attempt))
+        continue
+      resp.raise_for_status()
+      return resp.json()["query"]
+    raise requests.RequestException("Wikipedia busy (429)")
 
   titles: list[str] = []
   url = str(topic_item.get("source_url", ""))

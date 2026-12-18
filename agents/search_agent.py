@@ -16,7 +16,9 @@ from pathlib import Path
 import random
 import re
 import sys
+import time
 from typing import Any
+from urllib.parse import quote
 
 from dotenv import load_dotenv
 import requests
@@ -223,26 +225,63 @@ def extract_json_object(text: str) -> dict[str, Any]:
   return json.loads(cleaned)
 
 
-def load_articles(candidates: list[dict[str, str]]) -> list[dict[str, str]]:
-  """Keep up to 5 Wikipedia candidates that have enough text to tell a story."""
-  articles: list[dict[str, str]] = []
-  for c in candidates:
-    if c["source"] != "wikipedia":
-      continue
+ARTICLE_CACHE: dict[tuple[str, ...], list[dict[str, str]]] = {}
+
+
+def wiki_get(**params: Any) -> dict[str, Any]:
+  """One Wikipedia API call. Waits and retries when Wikipedia says 429."""
+  last: Exception | None = None
+  for attempt in range(1, 5):
     try:
-      resp = requests.get(WIKIPEDIA_API_URL, params={
-          "action": "query", "prop": "extracts", "explaintext": 1,
-          "titles": c["title"], "format": "json"},
-          headers=HTTP_HEADERS, timeout=15)
+      resp = requests.get(
+          WIKIPEDIA_API_URL, params={"action": "query", "format": "json", **params},
+          headers=HTTP_HEADERS, timeout=20)
+      if resp.status_code == 429:
+        time.sleep(min(30, float(resp.headers.get("Retry-After") or 0) or 5 * attempt))
+        continue
       resp.raise_for_status()
-      body = next(iter(resp.json()["query"]["pages"].values())).get("extract", "")
+      return resp.json()["query"]
     except (requests.RequestException, KeyError, ValueError) as exc:
-      print(f"[warn] Article fetch failed for {c['title']}: {exc}")
-      continue
-    if len(body) >= 1500:
-      articles.append({**c, "text": body[:1200]})
-    if len(articles) == 5:
-      break
+      last = exc
+      time.sleep(2 * attempt)
+  raise requests.RequestException(f"Wikipedia failed: {last}")
+
+
+def wiki_url(title: str) -> str:
+  return "https://en.wikipedia.org/wiki/" + quote(title.replace(" ", "_"), safe="_()")
+
+
+def load_articles(candidates: list[dict[str, str]], wanted: str = "") -> list[dict[str, str]]:
+  """Get the intro text of up to 5 articles using ONE Wikipedia request.
+
+  `wanted` is the manager's recommended topic; its article goes first."""
+  titles = [c["title"] for c in candidates if c["source"] == "wikipedia"][:19]
+  key = (wanted, *titles)
+  if key in ARTICLE_CACHE:
+    return ARTICLE_CACHE[key]
+  urls = {c["title"]: c["url"] for c in candidates if c["source"] == "wikipedia"}
+  try:
+    if wanted:
+      hits = wiki_get(list="search", srsearch=wanted, srlimit=1)["search"]
+      if hits and hits[0]["title"] not in titles:
+        titles.insert(0, hits[0]["title"])
+        urls[hits[0]["title"]] = wiki_url(hits[0]["title"])
+      elif hits:
+        titles.insert(0, titles.pop(titles.index(hits[0]["title"])))
+    if not titles:
+      return []
+    pages = wiki_get(prop="extracts", exintro=1, explaintext=1, exlimit="max",
+                     titles="|".join(titles))["pages"]
+  except requests.RequestException as exc:
+    print(f"[warn] Article fetch failed: {exc}")
+    return []
+  by_title = {pg.get("title"): pg.get("extract", "") for pg in pages.values()}
+  articles = [
+      {"title": t, "url": urls[t], "source": "wikipedia", "text": by_title[t][:1200]}
+      for t in titles if len(by_title.get(t, "")) >= 400
+  ][:5]
+  if articles:
+    ARTICLE_CACHE[key] = articles
   return articles
 
 
@@ -259,13 +298,6 @@ def generate_topic_with_grok(
   ]
   recent_existing = existing_titles[-100:]
 
-  articles = load_articles(candidates)
-  if not articles:
-    raise ValueError("No Wikipedia article with enough story text. Run again.")
-  candidate_lines = "\n\n".join(
-      f"ARTICLE {i}: {c['title']}\n{c['text']}"
-      for i, c in enumerate(articles, start=1)
-  )
   existing_lines = (
       "\n".join(f"- {t}" for t in recent_existing)
       if recent_existing
@@ -274,9 +306,11 @@ def generate_topic_with_grok(
 
   brief_path = BASE_DIR / "manager_brief.json"
   manager_section = ""
+  wanted = ""
   if brief_path.exists():
     try:
       brief = json.loads(brief_path.read_text(encoding="utf-8"))
+      wanted = str(brief.get("recommended_topic", "")).strip()
       manager_section = (
           f"\nManager Agent Growth Directive (PRIORITIZE THIS):\n"
           f"- Recommended Category: {brief.get('recommended_category', '')}\n"
@@ -286,6 +320,14 @@ def generate_topic_with_grok(
       )
     except Exception:
       manager_section = ""
+
+  articles = load_articles(candidates, wanted)
+  if not articles:
+    raise ValueError("No Wikipedia article with enough story text. Run again.")
+  candidate_lines = "\n\n".join(
+      f"ARTICLE {i}: {c['title']}\n{c['text']}"
+      for i, c in enumerate(articles, start=1)
+  )
 
   system_prompt = (
       "You are an expert researcher in Indian mythology (Hindu epics like "
@@ -332,7 +374,10 @@ Return ONLY a JSON object with these exact keys:
   if not result.get("topic"):
     raise ValueError("Grok response did not include a 'topic' field.")
 
-  number = int(result.get("article_no", 0))
+  try:
+    number = int(result.get("article_no") or 0)
+  except (TypeError, ValueError):
+    number = 0
   if not 1 <= number <= len(articles):
     raise ValueError("Model did not choose a listed article.")
 
@@ -371,13 +416,17 @@ def run(count: int = 1, source_mode: str = "all", dry_run: bool = False) -> int:
   for _ in range(count):
     new_topic = None
     for attempt in range(1, 4):
-      candidate_entry = generate_topic_with_grok(
-          api_url=api_url,
-          api_key=api_key,
-          model=model,
-          existing_topics=existing_topics,
-          candidates=candidates,
-      )
+      try:
+        candidate_entry = generate_topic_with_grok(
+            api_url=api_url,
+            api_key=api_key,
+            model=model,
+            existing_topics=existing_topics,
+            candidates=candidates,
+        )
+      except ValueError as exc:
+        print(f"[warn] Attempt {attempt}: {exc} Retrying...")
+        continue
       if not is_duplicate(candidate_entry["topic"], existing_topics):
         new_topic = candidate_entry
         break
