@@ -298,7 +298,7 @@ def draft_script(
       f"=== SKILL 2: MYTHOLOGY SCRIPT WRITER ===\n{mythology_skill}"
   )
 
-  user_prompt = f"""Write a 45-60 second Hindi/Hinglish YouTube Shorts / Instagram Reels script for this topic from search_agent:
+  user_prompt = f"""Write a 50-70 second Hindi YouTube Shorts / Instagram Reels script in a warm, high-retention storytelling voice (direct dilemma/question hook, real scripture/temple facts, mid-story curiosity reset, emotional payoff, and bhakti/share CTA):
 
 Topic: {topic_item.get("topic", "")}
 Category: {topic_item.get("category", "")}
