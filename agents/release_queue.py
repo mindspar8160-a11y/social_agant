@@ -111,7 +111,8 @@ def fetch_slot(slot: str, date_str: str, dest_dir: Path) -> dict[str, Any] | Non
 
   dest_dir.mkdir(parents=True, exist_ok=True)
   mp4_local = dest_dir / mp4_asset["name"]
-  with requests.get(mp4_asset["browser_download_url"], stream=True, timeout=300) as r:
+  dl_headers = {**headers, "Accept": "application/octet-stream"}
+  with requests.get(mp4_asset["url"], headers=dl_headers, stream=True, timeout=300) as r:
     r.raise_for_status()
     with open(mp4_local, "wb") as f:
       for chunk in r.iter_content(chunk_size=1024 * 1024):
@@ -120,7 +121,7 @@ def fetch_slot(slot: str, date_str: str, dest_dir: Path) -> dict[str, Any] | Non
 
   seo_data: dict[str, Any] = {}
   if seo_asset:
-    sr = requests.get(seo_asset["browser_download_url"], timeout=30)
+    sr = requests.get(seo_asset["url"], headers=dl_headers, timeout=30)
     sr.raise_for_status()
     seo_data = sr.json()
 

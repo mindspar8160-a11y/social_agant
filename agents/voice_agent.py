@@ -66,15 +66,7 @@ def transliterate_to_devanagari(lines: list[str]) -> list[str]:
   todo = [i for i, line in enumerate(lines) if _needs_hindi(line)]
   if not todo:
     return lines
-  load_dotenv(BASE_DIR / ".env")
-  api_key = os.getenv("GROQ_API_KEY", "").strip()
-  if not api_key:
-    raise RuntimeError("GROQ_API_KEY is needed to convert the script to Hindi.")
-  model = (
-      os.getenv("GROQ_MODEL")
-      or os.getenv("DEFAULT_MODEL")
-      or DEFAULT_GROQ_MODEL
-  ).strip()
+  import llm_client
 
   result = list(lines)
   for start in range(0, len(todo), 4):  # small batches stay under token limits
@@ -87,21 +79,16 @@ def transliterate_to_devanagari(lines: list[str]) -> list[str]:
         f"{json.dumps([lines[i] for i in idx], ensure_ascii=False)}"
     )
     error = ""
-    for attempt in range(5):
+    for attempt in range(3):
       try:
-        resp = requests.post(
-            GROQ_API_URL,
-            headers={"Authorization": f"Bearer {api_key}"},
-            json={
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": 0.2,
-            },
+        content = llm_client.chat_completion(
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.2,
             timeout=90,
         )
-        resp.raise_for_status()
-        content = resp.json()["choices"][0]["message"]["content"]
         found = re.search(r"\{.*\}", content, re.DOTALL)
+        if not found:
+          raise ValueError("no JSON object in reply")
         converted = json.loads(found.group(0))["lines"]
         if len(converted) != len(idx) or any(_needs_hindi(str(x)) for x in converted):
           raise ValueError("reply was not complete Devanagari Hindi")
@@ -110,8 +97,8 @@ def transliterate_to_devanagari(lines: list[str]) -> list[str]:
         break
       except Exception as exc:
         error = str(exc)
-        print(f"[warn] Hindi conversion attempt {attempt + 1}/5 failed: {error}")
-        time.sleep(20 * (attempt + 1))  # wait out the per-minute rate limit
+        print(f"[warn] Hindi conversion attempt {attempt + 1}/3 failed: {error}")
+        time.sleep(5 * (attempt + 1))
     else:
       raise RuntimeError(f"Could not convert script to Hindi: {error}")
   return result

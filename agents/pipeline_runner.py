@@ -73,9 +73,9 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
 
   has_local_torch = False
   try:
-    import torch  # noqa: F401
-    has_local_torch = True
-  except ImportError:
+    import torch
+    has_local_torch = bool(torch.cuda.is_available())
+  except Exception:
     has_local_torch = False
 
   if has_local_torch:
@@ -103,20 +103,25 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
   return topic_id, mp4, seo
 
 
-def _publish_and_notify(topic_id: int, mp4: Path, seo: dict, skip_upload: bool = False) -> None:
-  """Upload to YouTube/Instagram (if secrets configured) and send video to Telegram."""
+def _publish_and_notify(topic_id: int, mp4: Path, seo: dict, skip_upload: bool = False) -> bool:
+  """Upload to YouTube/Instagram (if secrets configured) and send video to Telegram.
+
+  Returns True if all configured platform uploads succeeded (or were skipped).
+  """
   tdir = get_topic_dir(topic_id)
   if seo:
     (tdir / "seo_meta.json").write_text(__import__("json").dumps(seo, indent=2, ensure_ascii=False), encoding="utf-8")
 
   yt_msg = "not configured (skipped)"
   ig_msg = "not configured (skipped)"
+  all_uploads_ok = True
 
   if not skip_upload and os.environ.get("YT_REFRESH_TOKEN") and os.environ.get("YT_CLIENT_ID"):
     try:
       yt_res = youtube_agent.upload_video(topic_id=topic_id, video_path=str(mp4))
       yt_msg = yt_res.get("url") or yt_res.get("video_id") or "uploaded"
     except Exception as exc:
+      all_uploads_ok = False
       yt_msg = f"ERROR: {exc}"
       print(f"[warn] YouTube upload failed: {exc}")
 
@@ -125,6 +130,7 @@ def _publish_and_notify(topic_id: int, mp4: Path, seo: dict, skip_upload: bool =
       ig_res = instagram_agent.publish_reel(topic_id=topic_id, video_path=str(mp4))
       ig_msg = str(ig_res.get("post") or ig_res.get("status"))
     except Exception as exc:
+      all_uploads_ok = False
       ig_msg = f"ERROR: {exc}"
       print(f"[warn] Instagram upload failed: {exc}")
 
@@ -138,6 +144,7 @@ def _publish_and_notify(topic_id: int, mp4: Path, seo: dict, skip_upload: bool =
     )
   except Exception as exc:
     print(f"[warn] Telegram notify failed: {exc}")
+  return all_uploads_ok
 
 
 def run_produce_batch(channel_url: str = "", dry_run: bool = False, slot: str = "auto") -> int:
@@ -193,13 +200,16 @@ def run_publish_slot(slot: str = "auto", skip_upload: bool = False) -> int:
   final_local = tdir / f"topic_{topic_id}_final.mp4"
   shutil.copy2(mp4_path, final_local)
 
-  _publish_and_notify(topic_id=topic_id, mp4=final_local, seo=seo, skip_upload=skip_upload)
+  upload_ok = _publish_and_notify(topic_id=topic_id, mp4=final_local, seo=seo, skip_upload=skip_upload)
 
-  print(f"[publish] Cleaning up {target_slot} assets from scheduled-queue Release...")
-  release_queue.delete_assets(item["asset_ids"])
+  if upload_ok:
+    print(f"[publish] Cleaning up {target_slot} assets from scheduled-queue Release...")
+    release_queue.delete_assets(item["asset_ids"])
+  else:
+    print(f"[publish warn] Keeping {target_slot} assets in scheduled-queue Release because one or more uploads failed.")
   shutil.rmtree(tmp_dir, ignore_errors=True)
   shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
-  return 0
+  return 0 if upload_ok else 1
 
 
 def run_pipeline(

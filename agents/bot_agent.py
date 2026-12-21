@@ -42,7 +42,13 @@ def send_message(text: str, reply_markup: dict[str, Any] | None = None, chat_id:
   if reply_markup:
     data["reply_markup"] = json.dumps(reply_markup)
   r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20)
-  return r.json().get("result", {})
+  payload = r.json()
+  if not payload.get("ok"):
+    # Retry as plain text if Markdown entity parsing fails on dynamic titles/errors
+    data.pop("parse_mode", None)
+    r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", data=data, timeout=20)
+    payload = r.json()
+  return payload.get("result", {})
 
 
 def send_topic_for_approval(topic_id: int) -> dict[str, Any]:

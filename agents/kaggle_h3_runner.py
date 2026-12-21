@@ -157,18 +157,8 @@ def run(
   if count != 1:
     raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
 
-  # Make Cell 5 dynamically read /kaggle/working/voice_durations.json if Phase 1 ran
-  updated_src = updated_src.replace(
-      '    tdur = float(item["duration_sec"])',
-      '    import json\n'
-      '    _vd = json.load(open("/kaggle/working/voice_durations.json")) if os.path.exists("/kaggle/working/voice_durations.json") else {}\n'
-      '    tdur = float(_vd[item["label"]]) * item["frac"] if item["label"] in _vd else float(item["duration_sec"])\n'
-      '    for _i, _f in enumerate(item.get("cuts", [])):\n'
-      '        item["prompt"] = item["prompt"].replace("<CUT%d>" % _i, "00:%06.3f" % (_f * tdur))',
-  )
-  # Keep clips slightly longer than the beat so the editor never loops them
-  updated_src = updated_src.replace('"-t", f"{tdur:.2f}"', '"-t", f"{tdur + 0.2:.2f}"')
-  nb["cells"][5]["source"] = [updated_src]
+  # Cell 5's _dur(item) natively reads /kaggle/working/voice_durations.json and applies item["frac"].
+  nb["cells"][5]["source"] = [cell_src]
 
   voice_segments: list[dict[str, Any]] = []
   script_item: dict[str, Any] = {}
@@ -235,7 +225,11 @@ def run(
     push_log = f"{push.stdout}\n{push.stderr}".strip()
     print(push_log)
     if push.returncode != 0 or "push error" in push_log.lower():
-      raise RuntimeError(f"Kaggle push failed: {push_log}")
+      print(f"[kaggle_h3 warn] Push failed on @{acc['tag']}: {push_log[:300]}")
+      if attempt < max_attempts:
+        time.sleep(5)
+        continue
+      raise RuntimeError(f"Kaggle push failed after {max_attempts} attempts: {push_log}")
     status_errors = 0
 
     t0 = time.time()
@@ -326,6 +320,27 @@ def run(
     if not token:
       break
   print(f"[kaggle_h3] Downloaded {len(files)} file(s) into {dl_dir}")
+
+  clips_dir = dl_dir / "h3_clips"
+  missing_or_bad: list[str] = []
+  for item in batch_shots:
+    sid = item["shot_id"]
+    mp4_file = clips_dir / f"{sid}.mp4"
+    if not mp4_file.exists() or mp4_file.stat().st_size < 10_000:
+      missing_or_bad.append(f"{sid} (missing or <10KB)")
+      continue
+    if shutil.which("ffprobe"):
+      probe = subprocess.run(
+          ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(mp4_file)],
+          capture_output=True, text=True,
+      )
+      try:
+        if probe.returncode != 0 or float(probe.stdout.strip() or 0) <= 0.1:
+          missing_or_bad.append(f"{sid} (invalid mp4)")
+      except ValueError:
+        missing_or_bad.append(f"{sid} (unreadable duration)")
+  if missing_or_bad:
+    raise RuntimeError(f"Incomplete/corrupt Kaggle H3 output clips: {', '.join(missing_or_bad)}")
 
   if include_voice:
     audio_dir = tdir / "audio"

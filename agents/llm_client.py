@@ -85,7 +85,7 @@ def chat_completion(
           print(f"[llm:{name}] 429 rate-limit on attempt {attempt}/5; waiting {wait_sec}s...")
           time.sleep(wait_sec)
           continue
-        if resp.status_code in (404, 500, 502, 503):
+        if resp.status_code in (400, 401, 403, 404, 500, 502, 503):
           print(f"[llm:{name}] HTTP {resp.status_code}; switching/retrying...")
           last_err = requests.HTTPError(f"{resp.status_code}: {resp.text[:200]}", response=resp)
           break
@@ -93,7 +93,11 @@ def chat_completion(
         choice = resp.json()["choices"][0]
         if choice.get("finish_reason") == "length":
           print(f"[llm:{name}] reply was cut off (token limit).")
-        return choice["message"]["content"]
+        content = choice.get("message", {}).get("content")
+        if not content:
+          last_err = ValueError(f"Empty content from {name}")
+          continue
+        return content
       except requests.RequestException as exc:
         last_err = exc
         time.sleep(4 * attempt)

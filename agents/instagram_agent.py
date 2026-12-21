@@ -95,7 +95,7 @@ def _upload_github_release(video_path: Path) -> str:
   """Upload MP4 as a GitHub Release asset (no Cloudflare blocks)."""
   import time
   token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-  repo = (os.environ.get("GITHUB_REPOSITORY") or "ITvALA/youtube_autometion").strip()
+  repo = (os.environ.get("GITHUB_REPOSITORY") or "mindspar8160-a11y/social_agant").strip()
   if not token or "/" not in repo:
     raise RuntimeError("GITHUB_TOKEN or GITHUB_REPOSITORY not available")
 

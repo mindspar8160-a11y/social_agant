@@ -92,10 +92,7 @@ def build_manager_brief(
     existing_topics: list[dict[str, Any]],
     focus_note: str = "",
 ) -> dict[str, Any]:
-  """Ask the LLM (Groq/xAI) to act as Growth Manager and create a brief for Research Agent."""
-  api_url, api_key, model = search_agent.resolve_llm_config()
-  if not api_key:
-    raise RuntimeError("Missing GROQ_API_KEY or XAI_API_KEY in .env")
+  """Ask the LLM (Groq/Mistral/xAI) to act as Growth Manager and create a brief for Research Agent."""
 
   used_titles = [str(t.get("topic", "")).strip() for t in existing_topics if t.get("topic")]
   top_videos = channel_videos[:10]
@@ -210,7 +207,6 @@ def run(
 
 def generate_seo_metadata(topic_id: int) -> dict[str, Any]:
   """Generate viral YouTube Shorts & Instagram Reels title, description, and hashtags."""
-  api_url, api_key, model = search_agent.resolve_llm_config()
   tdir = get_topic_dir(topic_id)
   rec = get_topic_record(topic_id) or {}
   script = load_json_safe(tdir / "script.json", default={}) or {}
@@ -222,8 +218,7 @@ def generate_seo_metadata(topic_id: int) -> dict[str, Any]:
   cat = str(rec.get("category") or "Mythology").strip()
 
   seo: dict[str, Any] = {}
-  if api_key:
-    prompt = f"""Create high-CTR YouTube Shorts and Instagram Reels metadata for this Indian Mythology video.
+  prompt = f"""Create high-CTR YouTube Shorts and Instagram Reels metadata for this Indian Mythology video.
 Topic: {topic_title}
 Category: {cat}
 Hook: {hook}
@@ -237,24 +232,19 @@ Return ONLY valid JSON with these exact keys:
   "youtube_tags": ["Shorts", "IndianMythology", "SanatanDharma", "Hindi", "{cat}"],
   "instagram_caption": "Punchy hook + 2 short lines + 8-12 viral Hindi/mythology hashtags"
 }}"""
-    try:
-      resp = requests.post(
-          api_url,
-          headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-          json={
-              "model": model,
-              "messages": [
-                  {"role": "system", "content": "You are a YouTube Shorts & Instagram Reels growth SEO expert. Return JSON only."},
-                  {"role": "user", "content": prompt},
-              ],
-              "temperature": 0.7,
-          },
-          timeout=30,
-      )
-      resp.raise_for_status()
-      seo = search_agent.extract_json_object(resp.json()["choices"][0]["message"]["content"])
-    except Exception as exc:
-      print(f"[warn] Manager SEO LLM fallback: {exc}")
+  try:
+    import llm_client
+    content = llm_client.chat_completion(
+        messages=[
+            {"role": "system", "content": "You are a YouTube Shorts & Instagram Reels growth SEO expert. Return JSON only."},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.7,
+        timeout=30,
+    )
+    seo = search_agent.extract_json_object(content)
+  except Exception as exc:
+    print(f"[warn] Manager SEO LLM fallback: {exc}")
 
   if not seo.get("youtube_title"):
     seo["youtube_title"] = f"{topic_title[:85]} #Shorts"
