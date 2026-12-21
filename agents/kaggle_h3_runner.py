@@ -60,6 +60,43 @@ def build_batch_shots(topic_id: int) -> list[dict]:
   return shots
 
 
+def _replace_batch_shots(src: str, shots: list[dict]) -> str:
+  """Replace the `BATCH_SHOTS = [...]` literal in notebook source (handles nested brackets, multi-line)."""
+  m = re.search(r"BATCH_SHOTS\s*=\s*\[", src)
+  if not m:
+    raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
+  start = m.start()
+  i = m.end() - 1  # at the opening '['
+  depth, in_str, quote, esc = 0, False, "", False
+  end = -1
+  while i < len(src):
+    ch = src[i]
+    if in_str:
+      if esc:
+        esc = False
+      elif ch == "\\":
+        esc = True
+      elif ch == quote:
+        in_str = False
+    elif ch in ("'", '"'):
+      in_str, quote = True, ch
+    elif ch == "[":
+      depth += 1
+    elif ch == "]":
+      depth -= 1
+      if depth == 0:
+        end = i + 1
+        break
+    i += 1
+  if end == -1:
+    raise RuntimeError("Unbalanced BATCH_SHOTS list in notebook Cell 5.")
+  new_line = f"BATCH_SHOTS = {json.dumps(shots, ensure_ascii=False)}"
+  out = src[:start] + new_line + src[end:]
+  if "BATCH_SHOTS" not in out or shots[0]["shot_id"] not in out:
+    raise RuntimeError("BATCH_SHOTS replacement did not apply.")
+  return out
+
+
 def _prepare_voice_payload(topic_id: int) -> tuple[list[dict[str, Any]], Path, str, dict[str, Any]]:
   """Prepare Devanagari segments + 8s clone reference purely via Python/Groq (no torch)."""
   tdir = get_topic_dir(topic_id)
@@ -152,13 +189,10 @@ def run(
   nb = json.loads(base_nb.read_text(encoding="utf-8"))
 
   cell_src = "".join(nb["cells"][5]["source"])
-  new_shots_line = f"BATCH_SHOTS = {json.dumps(batch_shots, ensure_ascii=False)}"
-  updated_src, count = re.subn(r"BATCH_SHOTS\s*=\s*\[.*?\]", lambda _: new_shots_line, cell_src, count=1)
-  if count != 1:
-    raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
+  updated_src = _replace_batch_shots(cell_src, batch_shots)
 
   # Cell 5's _dur(item) natively reads /kaggle/working/voice_durations.json and applies item["frac"].
-  nb["cells"][5]["source"] = [cell_src]
+  nb["cells"][5]["source"] = [updated_src]
 
   voice_segments: list[dict[str, Any]] = []
   script_item: dict[str, Any] = {}
