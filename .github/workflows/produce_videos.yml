@@ -42,13 +42,16 @@ jobs:
           sudo apt-get install -y -qq ffmpeg
           pip install --upgrade pip
           pip install -r requirements.txt
-          pip install kaggle yt-dlp google-api-python-client google-auth-oauthlib
+          pip install kaggle modal yt-dlp google-api-python-client google-auth-oauthlib
 
       - name: Produce one video (OmniVoice + MiniMax H3)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL || 'openai/gpt-oss-120b' }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_GPU: ${{ secrets.MODAL_GPU || 'T4:2' }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_API: ${{ secrets.KAGGLE_API }}
           KAGGLE_USERNAME_N: ${{ secrets.KAGGLE_USERNAME_N }}

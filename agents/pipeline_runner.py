@@ -26,6 +26,7 @@ import editor_agent
 import instagram_agent
 import kaggle_h3_runner
 import manager_agent
+import modal_h3_runner
 from paths import OUTPUT_ROOT, PROJECT_ROOT, TOPIC_FILE, get_topic_dir, load_json_safe
 import release_queue
 import scene_splitter
@@ -78,17 +79,26 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
   except Exception:
     has_local_torch = False
 
+  def _run_remote_gpu(include_voice: bool) -> None:
+    """Try Modal first when configured, then fall back to 3-account Kaggle rotation."""
+    if modal_h3_runner.is_configured():
+      try:
+        if modal_h3_runner.run(topic_id=topic_id, include_voice=include_voice, dry_run=dry_run) == 0:
+          return
+      except Exception as exc:
+        print(f"[warn] Modal GPU failed ({exc}); falling back to Kaggle (3 accounts)...")
+    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=include_voice, dry_run=dry_run) != 0:
+      raise RuntimeError("Both Modal and Kaggle GPU runs failed.")
+
   if has_local_torch:
     print("\n=== [5/8] Voice Agent: Local OmniVoice ===")
     if voice_agent.run(topic_id=topic_id) != 0:
       raise RuntimeError("Voice Agent failed")
-    print("\n=== [6/8] Kaggle MiniMax H3: Video Generation ===")
-    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=False, dry_run=dry_run) != 0:
-      raise RuntimeError("Kaggle H3 failed")
+    print("\n=== [6/8] Remote GPU MiniMax H3 (Modal -> Kaggle 3x): Video Generation ===")
+    _run_remote_gpu(include_voice=False)
   else:
-    print("\n=== [5-6/8] Single Kaggle GPU Run: OmniVoice -> MiniMax H3 ===")
-    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=True, dry_run=dry_run) != 0:
-      raise RuntimeError("Kaggle Combined Run failed")
+    print("\n=== [5-6/8] Single Remote GPU Run (Modal -> Kaggle 3x): OmniVoice -> MiniMax H3 ===")
+    _run_remote_gpu(include_voice=True)
 
   if dry_run:
     return topic_id, Path(), {}
