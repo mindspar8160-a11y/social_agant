@@ -238,5 +238,65 @@
     "source": "wikipedia",
     "source_url": "https://en.wikipedia.org/wiki/Ahalya",
     "created_at": "2026-12-18T04:14:17.932977+00:00"
+  },
+  {
+    "id": 25,
+    "topic": "Banaasura and the Ravana‑Banaasura Dialogue at Sita’s Swayamvara",
+    "category": "Ramayana",
+    "summary": "Banaasura, the chief courtier of King Janaka, engages in a sharp philosophical debate with the Asura king Ravana during the grand assembly of Sita’s swayamvara. Their exchange, known as the Ravana‑Banaasura Samvada, showcases wit, moral reasoning, and the underlying tensions that foreshadow the epic’s later conflicts.",
+    "hook": "क्या आप जानते हैं कि रावण और बनासुर ने सीता स्वयंवर में किया था वह अद्भुत संवाद?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Banaasura",
+    "created_at": "2026-12-18T07:55:55.305233+00:00"
+  },
+  {
+    "id": 26,
+    "topic": "Krishna – The Divine Statesman and Savior of Dharma",
+    "category": "Mahabharata",
+    "summary": "Krishna, the eighth avatar of Vishnu, is celebrated as a divine statesman, teacher, and savior of dharma. He appears as Arjuna’s charioteer in the Mahabharata, while his lilas span roles as a cowherd, lover, and universal supreme being across the epics.",
+    "hook": "Did you know the playful cowherd of Vrindavan also guided a warrior on the battlefield of Kurukshetra?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Krishna",
+    "created_at": "2026-12-18T23:25:36.650862+00:00"
+  },
+  {
+    "id": 27,
+    "topic": "Matsya – Vishnu’s Fish Avatar and the Great Deluge",
+    "category": "Puranas",
+    "summary": "Matsya, the fish incarnation of Vishnu, rescued the first man Manu from a cataclysmic flood, guiding him to safety and preserving the future of humanity. In later versions, Matsya also defeated the demon Hayagriva who had stolen the Vedas, restoring divine knowledge to the world.",
+    "hook": "Did you know the first avatar of Vishnu was a colossal fish that saved the world from a cosmic flood?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Matsya",
+    "created_at": "2026-12-19T07:42:53.499004+00:00"
+  },
+  {
+    "id": 28,
+    "topic": "Vamana – The Dwarf Avatar Who Measured the Three Worlds",
+    "category": "Puranas | Legends",
+    "summary": "Vamana, the dwarf incarnation of Vishnu, appears to the mighty demon king Mahabali and asks for just three steps of land. With a single bound, he expands to a gigantic form, Trivikrama, covering heaven, earth, and the netherworld in three strides, reclaiming the cosmos for the gods. This act restores cosmic order and humbles even the most powerful beings.",
+    "hook": "क्या आप जानते हैं कि एक बौना देवता ने तीन कदमों में सम्पूर्ण ब्रह्मांड को अपनी पैरों में समेट लिया?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Vamana",
+    "created_at": "2026-12-19T23:24:18.231217+00:00"
+  },
+  {
+    "id": 29,
+    "topic": "Baanganga Legends – Divine Arrows that Birthed Sacred Rivers",
+    "category": "Legends",
+    "summary": "In Hindu folklore, certain deities are said to have shot divine arrows into the earth, causing water to gush forth and form sacred ponds or rivers known as Baanganga, revered as holy as the Ganges.",
+    "hook": "क्या आप जानते हैं कि एक तीर ने कैसे पवित्र नदियों को जन्म दिया?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Baanganga",
+    "created_at": "2026-12-20T02:29:41.586908+00:00"
+  },
+  {
+    "id": 30,
+    "topic": "Surya’s Radiant Saga in the Brahma Purana",
+    "category": "Puranas",
+    "summary": "The Brahma Purana, the first Mahapurana, dedicates extensive chapters to Surya, the sun god, recounting his divine origins, his battles against darkness, and his role as the cosmic sustainer. These verses highlight Surya’s pivotal influence on rituals, cosmology, and the moral order within the Purana’s vast tapestry.",
+    "hook": "क्या आप जानते हैं कि सूर्य देव की छुपी महाकाव्य कहानी सबसे पहले ब्रह्मा पुराण में लिखी गई है? 🌞",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Brahma_Purana",
+    "created_at": "2026-12-20T07:45:35.131328+00:00"
   }
 ]
