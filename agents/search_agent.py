@@ -415,24 +415,32 @@ def run(count: int = 1, source_mode: str = "all", dry_run: bool = False) -> int:
   added = 0
   for _ in range(count):
     new_topic = None
-    for attempt in range(1, 4):
+    attempt_candidates = list(candidates)
+    for attempt in range(1, 6):
       try:
         candidate_entry = generate_topic_with_grok(
             api_url=api_url,
             api_key=api_key,
             model=model,
             existing_topics=existing_topics,
-            candidates=candidates,
+            candidates=attempt_candidates,
         )
       except ValueError as exc:
         print(f"[warn] Attempt {attempt}: {exc} Retrying...")
+        random.shuffle(attempt_candidates)
         continue
       if not is_duplicate(candidate_entry["topic"], existing_topics):
         new_topic = candidate_entry
         break
+      dup_norm = normalize_title(candidate_entry["topic"])
+      attempt_candidates = [
+          c for c in attempt_candidates
+          if normalize_title(c.get("title", "")) not in dup_norm
+      ]
+      random.shuffle(attempt_candidates)
       print(
           f"[warn] Attempt {attempt}: Grok returned duplicate topic "
-          f"'{candidate_entry['topic']}'. Retrying..."
+          f"'{candidate_entry['topic']}'. Retrying with fresh candidates..."
       )
 
     if new_topic is None:
