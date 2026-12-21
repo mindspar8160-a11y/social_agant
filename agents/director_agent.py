@@ -93,8 +93,10 @@ def read_skill_sections(rel_path: str, headings: list[str]) -> str:
         level = 0
     if level:
       out.append(line)
+  if not out and rel_path == "SKILL.md" and (DIRECTOR_SKILL_DIR / "skill.md").exists():
+    return read_skill_sections("skill.md", headings)
   if not out:
-    raise ValueError(f"No matching sections in {target}: {headings}")
+    return read_skill_excerpt(rel_path, max_lines=60)
   return "\n".join(out)
 
 
