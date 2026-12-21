@@ -163,23 +163,45 @@ def run_produce_batch(channel_url: str = "", dry_run: bool = False, slot: str = 
   slots = (slot,) if slot in ("morning", "evening") else ("morning", "evening")
   for slot in slots:
     print(f"\n================ PRODUCING {slot.upper()} SLOT ({date_str}) ================")
-    topic_id, mp4, seo = _produce_one_video(channel_url=channel_url, dry_run=dry_run)
+    try:
+      topic_id, mp4, seo = _produce_one_video(channel_url=channel_url, dry_run=dry_run)
+    except Exception as exc:
+      print(f"[error] {slot} slot production failed: {exc}")
+      try:
+        bot_agent.send_message(f"❌ {slot.upper()} slot ({date_str}) production FAILED:\n{str(exc)[:900]}")
+      except Exception as tg_exc:
+        print(f"[warn] Telegram failure alert also failed: {tg_exc}")
+      raise
     if dry_run:
       continue
 
-    rel_info = release_queue.upload_slot(slot=slot, date_str=date_str, topic_id=topic_id, mp4_path=mp4, seo_meta=seo)
-    print(f"[queue] Uploaded {slot} slot -> {rel_info['mp4_url']}")
+    # Queue upload must never block the Telegram preview
+    rel_info: dict = {}
+    queue_err = ""
+    try:
+      rel_info = release_queue.upload_slot(slot=slot, date_str=date_str, topic_id=topic_id, mp4_path=mp4, seo_meta=seo)
+      print(f"[queue] Uploaded {slot} slot -> {rel_info['mp4_url']}")
+    except Exception as exc:
+      queue_err = str(exc)
+      print(f"[warn] Release queue upload failed: {exc}")
 
     try:
       bot_agent.send_topic_for_approval(topic_id)
+    except Exception as exc:
+      print(f"[warn] Telegram video send failed: {exc}")
+    try:
+      link = rel_info.get("mp4_url") or f"queue upload FAILED: {queue_err[:200]}"
       bot_agent.send_message(
-          f"🎬 *Preview Ready: {slot.upper()} Slot ({date_str})*\n"
-          f"📌 *Topic #{topic_id}:* {seo.get('youtube_title', '')}\n"
-          f"🔗 *Download:* {rel_info['mp4_url']}\n"
+          f"🎬 Preview Ready: {slot.upper()} Slot ({date_str})\n"
+          f"📌 Topic #{topic_id}: {seo.get('youtube_title', '')}\n"
+          f"🔗 Download: {link}\n"
           f"⏰ Auto-publish scheduled for {'09:00 AM' if slot == 'morning' else '06:00 PM'} IST."
       )
     except Exception as exc:
       print(f"[warn] Telegram preview failed: {exc}")
+
+    if queue_err:
+      raise RuntimeError(f"Release queue upload failed: {queue_err}")
 
     # Clean local output immediately after queueing so disk stays light
     shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
