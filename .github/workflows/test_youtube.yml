@@ -1,14 +1,15 @@
-name: Test YouTube Upload
+name: 3. Test YouTube Only
 
 on:
   workflow_dispatch:
     inputs:
       asset:
-        description: "scheduled-queue release me video file ka exact naam (.mp4)"
-        required: true
+        description: "Video ka naam (khali = latest mp4)"
+        required: false
       topic_id:
-        description: "Topic ID"
-        required: true
+        description: "Topic ID (title/description ke liye)"
+        required: false
+        default: "1"
       privacy:
         description: "Privacy"
         type: choice
@@ -21,6 +22,7 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
       YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -31,11 +33,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install packages
         run: |
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install python-dotenv google-auth google-api-python-client
+          pip install python-dotenv google-api-python-client google-auth-oauthlib
 
       - name: Check YouTube token
         run: |
@@ -55,15 +58,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ASSET: ${{ inputs.asset }}
-        run: gh release download scheduled-queue --pattern "$ASSET" --dir test_video
+        run: |
+          if [ -z "$ASSET" ]; then
+            ASSET=$(gh release view scheduled-queue --json assets \
+              --jq '[.assets[] | select(.name | endswith(".mp4"))] | sort_by(.updatedAt) | last | .name // empty')
+          fi
+          if [ -z "$ASSET" ]; then echo "Queue me koi mp4 nahi mila"; exit 1; fi
+          gh release download scheduled-queue --pattern "$ASSET" --dir test_video
+          echo "VIDEO=test_video/$ASSET" >> "$GITHUB_ENV"
 
       - name: Upload to YouTube only
         env:
-          ASSET: ${{ inputs.asset }}
           TOPIC_ID: ${{ inputs.topic_id }}
           PRIVACY: ${{ inputs.privacy }}
         run: |
           python agents/youtube_agent.py \
             --topic-id "$TOPIC_ID" \
-            --video "test_video/$ASSET" \
+            --video "$VIDEO" \
             --privacy "$PRIVACY"
+
+      - name: Clean runner workspace
+        if: always()
+        run: rm -rf test_video
