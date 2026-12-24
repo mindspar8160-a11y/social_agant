@@ -22,6 +22,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paths import PROJECT_ROOT, TOPIC_FILE, get_topic_dir, get_topic_record, load_json_safe
+import analytics
 import search_agent
 
 MANAGER_BRIEF_FILE = PROJECT_ROOT / "manager_brief.json"
@@ -91,14 +92,17 @@ def build_manager_brief(
     trend_signals: list[dict[str, str]],
     existing_topics: list[dict[str, Any]],
     focus_note: str = "",
+    instagram_lines: str = "",
 ) -> dict[str, Any]:
   """Ask the LLM (Groq/Mistral/xAI) to act as Growth Manager and create a brief for Research Agent."""
 
   used_titles = [str(t.get("topic", "")).strip() for t in existing_topics if t.get("topic")]
-  top_videos = channel_videos[:10]
+  top_videos = sorted(channel_videos, key=lambda v: v.get("views", 0), reverse=True)
+  if len(top_videos) > 10:
+    top_videos = top_videos[:7] + top_videos[-3:]
   video_lines = (
       "\n".join(
-          f"- {v['title']} (views={v['views']}, dur={v['duration_sec']}s)"
+          f"- {v['title']} (" + ", ".join(f"{k}={x}" for k, x in v.items() if k != "title") + ")"
           for v in top_videos
       )
       if top_videos
@@ -117,11 +121,17 @@ def build_manager_brief(
       "views, watch-time, and shares, then write a crisp directive for the Research Agent. "
       "Always respond with valid JSON only."
   )
+  skill_file = PROJECT_ROOT / "skills" / "manager-growth.md"
+  if skill_file.exists():
+    system_prompt += "\n\n" + skill_file.read_text(encoding="utf-8")
 
   user_prompt = f"""Analyze the channel data and trend signals below and output a growth brief for the Research Agent.
 
 Top / Recent Channel Videos:
 {video_lines}
+
+Instagram Posts (from Buffer):
+{instagram_lines or "(no data)"}
 
 Live Mythology Trend Signals:
 {trend_lines}
@@ -173,8 +183,9 @@ def run(
     urls.append(env_yt)
   env_ig = os.environ.get("INSTAGRAM", "").strip()
 
-  channel_videos: list[dict[str, Any]] = []
-  for u in urls:
+  channel_videos: list[dict[str, Any]] = analytics.youtube_videos()
+  # yt-dlp is only the fallback when the YouTube API gave nothing
+  for u in ([] if channel_videos else urls):
     print(f"[manager] Fetching channel metrics via yt-dlp: {u}")
     channel_videos.extend(fetch_youtube_channel_stats(u))
 
@@ -191,6 +202,7 @@ def run(
       trend_signals=trends,
       existing_topics=existing_topics,
       focus_note=combined_focus,
+      instagram_lines=analytics.instagram_summary(),
   )
   MANAGER_BRIEF_FILE.write_text(
       json.dumps(brief, indent=2, ensure_ascii=False) + "\n",

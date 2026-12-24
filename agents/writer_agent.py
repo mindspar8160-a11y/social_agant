@@ -425,7 +425,7 @@ def run(
     return 0
 
   social_skill = load_skill("social-media-skills.md")
-  mythology_skill = load_skill("mythology-script-writer.md")
+  mythology_skill = load_skill("mythology-script-writer.md") + "\n\n" + load_skill("script-retention.md") + "\n\n" + load_skill("fact-check.md")
   architect_skill = load_skill("story-architect.md")
 
   written = 0

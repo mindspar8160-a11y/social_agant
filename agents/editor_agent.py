@@ -88,7 +88,14 @@ def write_srt(segments: list[dict[str, Any]], srt_path: Path) -> None:
   srt_path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_ass_captions(segments: list[dict[str, Any]], ass_path: Path) -> None:
+def load_edit_style(topic_id: int) -> dict[str, Any]:
+  """Pick this video's look from skills/editor-styles.md (rotates by topic id)."""
+  text = (SKILLS_DIR / "editor-styles.md").read_text(encoding="utf-8")
+  styles = json.loads(text.split("```json", 1)[1].split("```", 1)[0])
+  return styles[topic_id % len(styles)]
+
+
+def write_ass_captions(segments: list[dict[str, Any]], ass_path: Path, style: dict[str, Any]) -> None:
   """Generate punchy chunked ASS subtitles styled with Noto Sans Devanagari."""
   header = """[Script Info]
 ScriptType: v4.00+
@@ -105,6 +112,8 @@ Style: Hook,Noto Sans Devanagari,72,&H0077D2F7,&H00FFFFFF,&H00120E0A,&H96000000,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+  header = header.replace("&H00FFFFFF,&H0066D9FF", style["caption"] + ",&H0066D9FF")
+  header = header.replace("&H0077D2F7", style["hook"])
   events: list[str] = []
   cursor = 0.0
   for seg_idx, seg in enumerate(segments):
@@ -159,16 +168,20 @@ def render_shot_segment(
     out_segment: Path,
     is_hook: bool = False,
     pad_for_xfade: float = 0.0,
+    style: dict[str, Any] | None = None,
 ) -> None:
   """Render one 1080x1920 VFX-graded video segment (video-only if pad_for_xfade > 0)."""
   target_dur = duration_sec + pad_for_xfade
   frames_total = max(24, int(round(target_dur * 24)))
 
   # Cinematic mythological color grade + vignette + subtle push-in motion
+  style = style or {}
+  warm = float(style.get("warm", 0.03))
+  zoom = float(style.get("zoom", 0.0008))
   grade_vf = (
       "cas=0.35,unsharp=5:5:0.35:5:5:0.0,"
-      "eq=contrast=1.06:saturation=1.14:brightness=0.01,"
-      "colorbalance=rs=0.03:gs=0.01:bs=-0.02,"
+      f"eq=contrast={style.get('contrast', 1.06)}:saturation={style.get('saturation', 1.14)}:brightness=0.01,"
+      f"colorbalance=rs={warm}:gs=0.01:bs={-warm},"
       "vignette=PI/5"
   )
   hook_vf = ",fade=t=in:st=0:d=0.35:color=#FFD580" if is_hook else ""
@@ -192,7 +205,7 @@ def render_shot_segment(
     vf = (
         f"scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,"
         f"crop=1080:1920,"
-        f"zoompan=z='min(zoom+0.0008,1.08)':d={frames_total}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=24,"
+        f"zoompan=z='min(zoom+{zoom},1.08)':d={frames_total}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=24,"
         f"{grade_vf}{hook_vf},format=yuv420p"
     )
   else:
@@ -268,6 +281,8 @@ def build_soundtrack_mix(
       "aac",
       "-b:a",
       "192k",
+      "-ar",
+      "48000",
       str(out_audio),
   ]
   subprocess.run(cmd, check=True)
@@ -407,6 +422,8 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
   durations: list[float] = []
   used_audio_segments: list[dict[str, Any]] = []
   shots = prompts_data.get("shots", [])
+  style = load_edit_style(topic_id)
+  print(f"[edit] Style: {style['name']}")
 
   for idx, shot in enumerate(shots):
     label = shot.get("parent_label", shot["label"])
@@ -433,6 +450,7 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
         duration_sec=frames / 24,
         out_segment=part_path,
         is_hook=(idx == 0),
+        style=style,
     )
     video_parts.append(part_path)
     durations.append(dur)
@@ -479,7 +497,7 @@ def run(topic_id: int = 1, burn_captions: bool = False) -> int:
   srt_path = tdir / f"topic_{topic_id}.srt"
   ass_path = tdir / f"topic_{topic_id}.ass"
   write_srt(used_audio_segments, srt_path)
-  write_ass_captions(used_audio_segments, ass_path)
+  write_ass_captions(used_audio_segments, ass_path, style)
 
   final_mp4 = tdir / f"topic_{topic_id}_final.mp4"
   print("[edit] Burning Devanagari captions & finalizing MP4...")
