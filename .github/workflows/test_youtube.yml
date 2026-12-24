@@ -1,0 +1,69 @@
+name: Test YouTube Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset:
+        description: "scheduled-queue release me video file ka exact naam (.mp4)"
+        required: true
+      topic_id:
+        description: "Topic ID"
+        required: true
+      privacy:
+        description: "Privacy"
+        type: choice
+        options: [private, unlisted, public]
+        default: private
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install python-dotenv google-auth google-api-python-client
+
+      - name: Check YouTube token
+        run: |
+          code=$(curl -s -o /tmp/token.json -w "%{http_code}" https://oauth2.googleapis.com/token \
+            --data-urlencode "client_id=$YT_CLIENT_ID" \
+            --data-urlencode "client_secret=$YT_CLIENT_SECRET" \
+            --data-urlencode "refresh_token=$YT_REFRESH_TOKEN" \
+            --data-urlencode "grant_type=refresh_token")
+          if [ "$code" != "200" ]; then
+            cat /tmp/token.json
+            exit 1
+          fi
+          rm /tmp/token.json
+          echo "Token OK"
+
+      - name: Download video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.asset }}
+        run: gh release download scheduled-queue --pattern "$ASSET" --dir test_video
+
+      - name: Upload to YouTube only
+        env:
+          ASSET: ${{ inputs.asset }}
+          TOPIC_ID: ${{ inputs.topic_id }}
+          PRIVACY: ${{ inputs.privacy }}
+        run: |
+          python agents/youtube_agent.py \
+            --topic-id "$TOPIC_ID" \
+            --video "test_video/$ASSET" \
+            --privacy "$PRIVACY"
