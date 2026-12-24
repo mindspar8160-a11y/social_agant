@@ -1,4 +1,4 @@
-name: 2. Scheduled Publisher & Cleaner (9 AM & 6 PM IST)
+name: 2. Scheduled Publisher & Cleaner
 
 on:
   schedule:
