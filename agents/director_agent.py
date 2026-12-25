@@ -289,6 +289,9 @@ def build_scene_prompts(
       "- One action and one camera move that fit in 2-3 seconds.\n"
       "- Every cut must show a new subject, place or viewpoint.\n"
       "- No on-screen text, no double quotes, no talking to camera.\n"
+      "- Keep faces large in frame, at most two main people, simple hand poses.\n"
+      "- Wrists carry only traditional bangles or rudraksha beads.\n"
+      "- Never show two copies of the same character unless the story needs it.\n"
       "Respond with valid JSON only.\n\n"
       "Follow this director skill for craft. Where it conflicts with the rules "
       "above (length, format, image-to-video), the rules above win.\n"
@@ -331,7 +334,7 @@ def build_scene_prompts(
       else:
         # <CUTn> becomes a real timestamp on Kaggle, once the voice length is known
         parts.append(f"[Shot {i + 1}] At <CUT{i - 1}>, the camera cuts to {text}")
-    clip["video_prompt"] = " ".join(parts)
+    clip["video_prompt"] = " ".join(parts) + " " + HUMAN_DETAIL
 
   total = sum(len(c["beats"]) for c in shots)
   if failed > total // 3:
@@ -345,13 +348,21 @@ def fallback_prompt(shot_size: str, hint: str, bible: dict[str, Any]) -> str:
   return f"{shot_size}. {hint} {subjects} Slow camera move"
 
 
+# Added to every clip: the video model sees only this text, not our rules
+HUMAN_DETAIL = (
+    "Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, "
+    "anatomically correct hands with five fingers, each character keeps the same "
+    "face, tilak, costume and jewellery."
+)
+
+
 BEAT_SEC = float(os.getenv("BEAT_SEC", "2.5"))  # lower = more scene changes
 
 SHOT_SIZES = (
     "Wide establishing shot",
     "Extreme close-up",
     "Low angle medium shot",
-    "Top-down aerial shot",
+    "Medium close-up",
     "Over-the-shoulder shot",
     "Side profile close-up",
 )
