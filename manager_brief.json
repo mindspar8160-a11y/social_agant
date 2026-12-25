@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "पहले 3 सेकंड में सवाल/शॉकिंग क्लेम से curiosity gap बनाओ",
-    "एक ही नाटकीय क्षण या रहस्यमयी वचन पर फोकस करो",
-    "भक्तों/वीरों की छिपी हुई शक्ति या कसम को उजागर करो",
-    "तेज़‑तेज़ विजुअल्स (युद्ध, रक्त, देवता का रूप) से ड्रामा बढ़ाओ"
+    "Action‑packed transformation or battle scenes that promise a visual spectacle.",
+    "Immediate curiosity gap using \"क्या आप जानते हैं...\" or \"Did you know...\" in the first 3 seconds.",
+    "Highlight a secret/forbidden detail (e.g., hidden mantra, unseen power) that viewers feel compelled to learn.",
+    "Use bold, contrasting visuals (half‑lion/half‑man, fiery aura) to hook retention."
   ],
-  "recommended_category": "Mahabharata",
-  "recommended_topic": "द्रौपदी की छुपी शपथ जिसने महायुद्ध की दिशा बदल दी",
-  "growth_hook": "क्या आप जानते हैं कि द्रौपदी ने एक ऐसी शपथ ली थी जो कुरुक्षेत्र की जीत तय कर देगी?",
+  "recommended_category": "Mahabharata | Ramayana | Puranas | Legends | Vedic",
+  "recommended_topic": "Narasimha – The Hidden Fury Behind the Man‑Lion Avatar and the Secret Mantra that Defeated Hiranyakashipu",
+  "growth_hook": "क्या आप जानते हैं कि नारसिंह ने दानव को मारते समय कौन सा रहस्यमय मंत्र फुसफुसाया?",
   "target_duration_sec": 60,
-  "research_directive": "द्रौपदी की शपथ (दुशासन को मारने की कसम) के स्रोत, घटनाक्रम और उसके बाद के महायुद्ध पर प्रभाव के तथ्य इकट्ठा करो, साथ ही दृश्य‑संकल्पना के लिए तीव्र भावनात्मक क्षण और संवाद चुनो।",
-  "generated_at": "2026-12-25T08:00:43.948437+00:00",
-  "analyzed_videos_count": 2,
+  "research_directive": "Gather obscure details about Narasimha’s half‑lion, half‑human form, the secret mantra he whispered, and the symbolic significance of his fiery aura; prioritize vivid, visual‑rich facts that can be dramatized in a 60‑second short.",
+  "generated_at": "2026-12-25T23:30:28.776485+00:00",
+  "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
