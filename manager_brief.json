@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Curiosity‑gap opening (e.g., \"क्या आप जानते हैं...\" or \"Did you know...\") within the first 3 seconds",
-    "Focus on a single deity or hero’s secret weapon/ability that promises high‑stakes drama",
-    "Use vivid, fast‑cut visuals of the weapon in action (glowing bow, arrow impact, divine aura)",
-    "End with a punchy reveal or question that encourages shares and comments"
+    "Curiosity‑gap opening (e.g., “क्या आप जानते हैं…?”) within the first 2‑3 seconds",
+    "High‑drama visuals: battles, transformations, divine weapons",
+    "Blend Hindi & English for wider appeal and quick comprehension",
+    "Mention a secret/origin that’s “untold” to spark shares"
   ],
-  "recommended_category": "Deities | Mahabharata | Ramayana | Puranas | Legends | Vedic",
-  "recommended_topic": "The hidden origin and dark power of Lord Vishnu’s celestial bow Sharanga",
-  "growth_hook": "क्या आप जानते हैं कि भगवान विष्णु की शरंगा धनुष में छिपा है ऐसा रहस्य जो युद्ध का रुख बदल देता है?",
+  "recommended_category": "Mahabharata",
+  "recommended_topic": "The Secret Origin of Sage Vishwamitra’s Brahmastra – How He Stole the Divine Weapon from the Gods",
+  "growth_hook": "⚡️क्या आप जानते हैं कि वैराग्य‑सिंह विष्णु ने कौन‑सी हथियार चुराई थी? सुनिए वो कहानी जो सभी को चौंका देगी!",
   "target_duration_sec": 60,
-  "research_directive": "Gather concise mythological details on the creation, powers, and key battles involving Vishnu’s bow Sharanga, and pinpoint a visually striking moment (e.g., Rama’s arrow to Ravana) to dramatize in the short.",
-  "generated_at": "2026-12-26T03:21:26.180800+00:00",
+  "research_directive": "Gather concise, visually‑rich details on Vishwamitra’s clash with the Devas over the Brahmastra, focusing on the secret theft, the weapon’s powers, and any dramatic fallout; include striking imagery cues (celestial battle, glowing weapon) for the short.",
+  "generated_at": "2026-12-26T07:48:58.472017+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
