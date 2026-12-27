@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "तीव्र युद्ध/शक्ति दृश्य जो तुरंत ध्यान खींचे",
-    "‘क्या आप जानते हैं…’ या ‘सच में ऐसा हुआ?’ जैसी जिज्ञासा‑गैप वाली शुरुआती पंक्तियाँ",
-    "हिरो की अज्ञात या छुपी शक्ति/रहस्य पर फोकस",
-    "सभी में तेज़ कट, चमकीले विज़ुअल इफ़ेक्ट और तेज़ संगीत"
+    "Curiosity‑gap opener with a question (e.g., \"क्या आप जानते हैं...?\") in the first 3 seconds.",
+    "Highlight a dramatic visual or supernatural ability (cosmic form, giant lift, fire, divine weapon).",
+    "Blend a well‑known hero with a lesser‑known secret or boon to spark intrigue.",
+    "Use emojis and punchy Hindi‑English mix to boost scroll‑stopping power."
   ],
   "recommended_category": "Mahabharata",
-  "recommended_topic": "भीम और दैत्य हिडिंबा का अनकहा रहस्य: शक्ति, प्रेम और दैत्य का अंत",
-  "growth_hook": "क्या आप जानते हैं कि भीम ने हिडिंबा को सिर्फ एक झटके में क्यों मारा?",
+  "recommended_topic": "भिम की गुप्त ट्रेनिंग: कैसे हनुमान ने उसे अजेय शक्ति दी",
+  "growth_hook": "क्या आप जानते हैं कि महाभारत के सबसे ताकतवर योद्धा भिम ने अपनी शक्ति हनुमान से ली?",
   "target_duration_sec": 60,
-  "research_directive": "भिम और हिडिंबा के मूल कथा के साथ उस अनकहे रहस्य को उजागर करें जो भीम की छुपी शक्ति और प्रेम कहानी को जोड़ता है। 5‑सेकंड के भीतर दृश्य‑प्रभावी लड़ाई, रहस्य‑प्रश्न और भावनात्मक क्लाइमेक्स को प्राथमिकता दें।",
-  "generated_at": "2026-12-27T02:17:24.044856+00:00",
+  "research_directive": "Gather concise mythological sources on Bhima’s encounter with Hanuman, focusing on the boon of immense strength and the symbolic visuals (Bhima lifting a mountain, Hanuman’s tail). Summarize key facts for a 60‑second, high‑drama Shorts script.",
+  "generated_at": "2026-12-27T04:04:51.109432+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
