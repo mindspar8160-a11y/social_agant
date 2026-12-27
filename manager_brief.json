@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Curiosity‑gap opener with a question (e.g., \"क्या आप जानते हैं...?\") in the first 3 seconds.",
-    "Highlight a dramatic visual or supernatural ability (cosmic form, giant lift, fire, divine weapon).",
-    "Blend a well‑known hero with a lesser‑known secret or boon to spark intrigue.",
-    "Use emojis and punchy Hindi‑English mix to boost scroll‑stopping power."
+    "Start with a curiosity‑driven Hindi/Eng question (e.g., “Kya aap jaante hain…?”)",
+    "Highlight a dramatic visual element or hidden power that sparks intrigue",
+    "Use emojis and bold phrasing in the first 3 seconds to boost click‑bait",
+    "Promise a secret reveal within 60 seconds to keep retention high"
   ],
-  "recommended_category": "Mahabharata",
-  "recommended_topic": "भिम की गुप्त ट्रेनिंग: कैसे हनुमान ने उसे अजेय शक्ति दी",
-  "growth_hook": "क्या आप जानते हैं कि महाभारत के सबसे ताकतवर योद्धा भिम ने अपनी शक्ति हनुमान से ली?",
+  "recommended_category": "Puranas",
+  "recommended_topic": "The Secret Origin of Lord Vishnu’s Divine Bow Sharanga and Its Dark Power",
+  "growth_hook": "क्या आप जानते हैं कि विष्णु का शरंग धनुष किस अंधेरे रहस्य से बना?",
   "target_duration_sec": 60,
-  "research_directive": "Gather concise mythological sources on Bhima’s encounter with Hanuman, focusing on the boon of immense strength and the symbolic visuals (Bhima lifting a mountain, Hanuman’s tail). Summarize key facts for a 60‑second, high‑drama Shorts script.",
-  "generated_at": "2026-12-27T04:04:51.109432+00:00",
+  "research_directive": "Gather mythological sources describing the creation of Sharanga, focusing on any hidden curses or dark powers associated with it. Prioritize vivid visual details of the bow and its role in key battles for a dramatic short narrative.",
+  "generated_at": "2026-12-27T14:17:49.331143+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
