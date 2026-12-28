@@ -406,6 +406,7 @@ def run(
         "[error] Neither GROQ_API_KEY, MISTRAL_API_KEY, nor XAI_API_KEY is set in .env."
     )
     return 1
+  api_url, api_key, model = resolve_llm_config()
 
   topics = load_json_array(TOPIC_FILE)
   if not topics:
