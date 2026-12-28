@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Start with a curiosity‑driven Hindi/Eng question (e.g., “Kya aap jaante hain…?”)",
-    "Highlight a dramatic visual element or hidden power that sparks intrigue",
-    "Use emojis and bold phrasing in the first 3 seconds to boost click‑bait",
-    "Promise a secret reveal within 60 seconds to keep retention high"
+    "High‑drama conflict (hero vs. powerful villain or broken divine weapon) that promises a visual climax.",
+    "Curiosity‑gap phrasing like “क्या आप जानते हैं…?” combined with a secret or forbidden detail.",
+    "Immediate visual cue in the first 3 seconds (glimmering weapon, shattered bow, epic battle stance).",
+    "Short, punchy narration that mixes Hindi and English to boost shareability."
   ],
-  "recommended_category": "Puranas",
-  "recommended_topic": "The Secret Origin of Lord Vishnu’s Divine Bow Sharanga and Its Dark Power",
-  "growth_hook": "क्या आप जानते हैं कि विष्णु का शरंग धनुष किस अंधेरे रहस्य से बना?",
+  "recommended_category": "Mahabharata | Ramayana | Puranas | Legends | Vedic",
+  "recommended_topic": "The forbidden tale of Lord Shiva’s celestial bow Pinaka – how it was shattered and later reclaimed by Lord Rama",
+  "growth_hook": "क्या आप जानते हैं कि शिव का पिनाक धनुष कैसे टूट गया, और राम ने उसे फिर से कैसे उठाया?",
   "target_duration_sec": 60,
-  "research_directive": "Gather mythological sources describing the creation of Sharanga, focusing on any hidden curses or dark powers associated with it. Prioritize vivid visual details of the bow and its role in key battles for a dramatic short narrative.",
-  "generated_at": "2026-12-27T14:17:49.331143+00:00",
+  "research_directive": "Find concise, authoritative versions of the Pinaka‑bow story highlighting Shiva’s anger, the bow’s break during the Sita‑Swayamvara, and Rama’s daring retrieval; prioritize vivid, visual details and a surprising secret about the bow’s hidden power.",
+  "generated_at": "2026-12-28T02:43:47.065762+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
