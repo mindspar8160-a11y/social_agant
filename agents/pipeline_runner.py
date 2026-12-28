@@ -80,24 +80,25 @@ def _produce_one_video(channel_url: str = "", dry_run: bool = False) -> tuple[in
     has_local_torch = False
 
   def _run_remote_gpu(include_voice: bool) -> None:
-    """Try Modal first when configured, then fall back to 3-account Kaggle rotation."""
-    if modal_h3_runner.is_configured():
-      try:
+    """Try Kaggle accounts [0..N-1] first, then fall back to Modal [N] if all fail/queue out."""
+    try:
+      if kaggle_h3_runner.run(topic_id=topic_id, include_voice=include_voice, dry_run=dry_run) == 0:
+        return
+    except Exception as exc:
+      print(f"[warn] All Kaggle accounts failed/queued ({exc}); falling back to Modal GPU...")
+      if modal_h3_runner.is_configured():
         if modal_h3_runner.run(topic_id=topic_id, include_voice=include_voice, dry_run=dry_run) == 0:
           return
-      except Exception as exc:
-        print(f"[warn] Modal GPU failed ({exc}); falling back to Kaggle (3 accounts)...")
-    if kaggle_h3_runner.run(topic_id=topic_id, include_voice=include_voice, dry_run=dry_run) != 0:
-      raise RuntimeError("Both Modal and Kaggle GPU runs failed.")
+      raise RuntimeError(f"All Kaggle accounts failed and Modal fallback failed/not configured: {exc}")
 
   if has_local_torch:
     print("\n=== [5/8] Voice Agent: Local OmniVoice ===")
     if voice_agent.run(topic_id=topic_id) != 0:
       raise RuntimeError("Voice Agent failed")
-    print("\n=== [6/8] Remote GPU MiniMax H3 (Modal -> Kaggle 3x): Video Generation ===")
+    print("\n=== [6/8] Remote GPU MiniMax H3 (Kaggle 3x -> Modal): Video Generation ===")
     _run_remote_gpu(include_voice=False)
   else:
-    print("\n=== [5-6/8] Single Remote GPU Run (Modal -> Kaggle 3x): OmniVoice -> MiniMax H3 ===")
+    print("\n=== [5-6/8] Single Remote GPU Run (Kaggle 3x -> Modal): OmniVoice -> MiniMax H3 ===")
     _run_remote_gpu(include_voice=True)
 
   if dry_run:

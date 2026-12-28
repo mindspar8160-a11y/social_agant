@@ -213,7 +213,7 @@ def run(
     print(f"[kaggle_h3 dry-run] Prepared {slug} (voice={include_voice}, shots={len(batch_shots)})")
     return 0
 
-  max_attempts = 4
+  max_attempts = len(ordered_accs)
   final_acc = ordered_accs[0]
   final_env = kp.build_kaggle_env(final_acc)
   final_slug = f"{final_acc['username']}/social-auto-minimax-h3"
