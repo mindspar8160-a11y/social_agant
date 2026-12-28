@@ -50,40 +50,54 @@ def _provider_chain() -> list[tuple[str, str, str, str]]:
   return chain
 
 
+def has_any_provider() -> bool:
+  """Return True if at least one LLM provider key (Groq, Mistral, or xAI) is configured."""
+  return bool(_provider_chain())
+
+
 def chat_completion(
     messages: list[dict[str, str]],
     temperature: float = 0.7,
     timeout: int = 45,
     max_tokens: int | None = None,
+    json_mode: bool = False,
 ) -> str:
-  """Call LLM with automatic 429 retry and Groq -> Mistral fallback."""
+  """Call LLM with automatic 429 retry and Groq -> Mistral -> xAI fallback."""
   chain = _provider_chain()
   if not chain:
     raise RuntimeError("Missing GROQ_API_KEY, MISTRAL_API_KEY, or XAI_API_KEY in environment/.env")
 
   last_err: Exception | None = None
   for name, url, key, model in chain:
+    use_json_mode = json_mode
     for attempt in range(1, 6):
       try:
+        payload: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": temperature,
+            **({"max_tokens": max_tokens} if max_tokens else {}),
+            **({"reasoning_effort": "low"} if max_tokens and "gpt-oss" in model else {}),
+        }
+        if use_json_mode:
+          payload["response_format"] = {"type": "json_object"}
         resp = requests.post(
             url,
             headers={
                 "Authorization": f"Bearer {key}",
                 "Content-Type": "application/json",
             },
-            json={
-                "model": model,
-                "messages": messages,
-                "temperature": temperature,
-                **({"max_tokens": max_tokens} if max_tokens else {}),
-                **({"reasoning_effort": "low"} if max_tokens and "gpt-oss" in model else {}),
-            },
+            json=payload,
             timeout=timeout,
         )
         if resp.status_code == 429:
           wait_sec = min(65, max(float(resp.headers.get("Retry-After") or 0), 20 * attempt))
           print(f"[llm:{name}] 429 rate-limit on attempt {attempt}/5; waiting {wait_sec}s...")
           time.sleep(wait_sec)
+          continue
+        if resp.status_code == 400 and use_json_mode:
+          print(f"[llm:{name}] HTTP 400 with json_mode; retrying without json_mode...")
+          use_json_mode = False
           continue
         if resp.status_code in (400, 401, 403, 404, 500, 502, 503):
           print(f"[llm:{name}] HTTP {resp.status_code}; switching/retrying...")

@@ -217,9 +217,9 @@ def run(
   final_acc = ordered_accs[0]
   final_env = kp.build_kaggle_env(final_acc)
   final_slug = f"{final_acc['username']}/social-auto-minimax-h3"
+  last_fail_reason = ""
 
-  for attempt in range(1, max_attempts + 1):
-    acc = ordered_accs[(attempt - 1) % len(ordered_accs)]
+  for attempt, acc in enumerate(ordered_accs, start=1):
     slug = f"{acc['username']}/social-auto-minimax-h3"
     env = kp.build_kaggle_env(acc)
 
@@ -251,7 +251,11 @@ def run(
         encoding="utf-8",
     )
 
-    print(f"[kaggle_h3] Attempt {attempt}/{max_attempts}: Pushing {slug} for Topic #{topic_id} (voice={include_voice}, shots={len(batch_shots)})...")
+    print(
+        f"[kaggle_h3] Attempt {attempt}/{max_attempts}: account={acc['username']} "
+        f"(tag={acc['tag']}) -> Pushing {slug} for Topic #{topic_id} "
+        f"(voice={include_voice}, shots={len(batch_shots)})..."
+    )
     # The CLI can exit 0 even when Kaggle rejects the push, so read what it says
     push = subprocess.run(
         ["kaggle", "kernels", "push", "-p", str(stage)], env=env, capture_output=True, text=True
@@ -259,11 +263,12 @@ def run(
     push_log = f"{push.stdout}\n{push.stderr}".strip()
     print(push_log)
     if push.returncode != 0 or "push error" in push_log.lower():
-      print(f"[kaggle_h3 warn] Push failed on @{acc['tag']}: {push_log[:300]}")
+      last_fail_reason = f"push failed on {acc['username']} ({acc['tag']}): {push_log[:300]}"
+      print(f"[kaggle_h3 warn] {last_fail_reason}")
       if attempt < max_attempts:
         time.sleep(5)
         continue
-      raise RuntimeError(f"Kaggle push failed after {max_attempts} attempts: {push_log}")
+      raise RuntimeError(f"Kaggle push failed on all {max_attempts} account(s): {last_fail_reason}")
     status_errors = 0
 
     t0 = time.time()
@@ -277,6 +282,11 @@ def run(
       print(f"  [{mins}m {secs}s] {out}")
       status_errors = status_errors + 1 if out.startswith("TRANSIENT") else 0
       if status_errors >= 20:  # about 10 minutes in a row
+        last_fail_reason = f"cannot read status of {slug}"
+        if attempt < max_attempts:
+          print(f"[kaggle_h3 warn] {last_fail_reason}; switching to next Kaggle account...")
+          retry_needed = True
+          break
         raise RuntimeError(
             f"Cannot read status of {slug}. Check the push message above and the Kaggle username/token."
         )
@@ -284,37 +294,43 @@ def run(
         completed = True
         break
       if "ERROR" in out or "CANCEL" in out:
-        print(f"[kaggle_h3 warn] Kernel ended with {out}; fetching tail log...")
-        os.environ.update(env)
-        from kaggle.api.kaggle_api_extended import KaggleApi
-        for _wait in (45, 90, 180, 360):
-          time.sleep(_wait)
-          try:
-            _api = KaggleApi()
-            _api.authenticate()
-            _tmp_l = PROJECT_ROOT / "_kaggle_stage" / "_err_log"
-            shutil.rmtree(_tmp_l, ignore_errors=True)
-            _api.kernels_output(slug, str(_tmp_l), file_pattern=r"\.log$", quiet=True)
-            _found = False
-            for _lf in _tmp_l.glob("*.log"):
-              _lines = _lf.read_text(encoding="utf-8", errors="ignore").splitlines()
-              _found = True
-              print("=== KAGGLE LOG: error/failed lines ===")
-              _keys = ("Error", "error", "Traceback", "[FAILED]", "[error]", "PASS ", "still missing", "Shots", "OutOfMemory", "Killed")
-              print("\n".join(l[:300] for l in _lines if any(k in l for k in _keys))[-6000:])
-              print("=== KAGGLE LOG TAIL (60) ===")
-              print("\n".join(l[:300] for l in _lines[-60:]))
-            shutil.rmtree(_tmp_l, ignore_errors=True)
-            if _found:
-              break
-          except Exception as _le:
-            print(f"[kaggle_h3 warn] log fetch failed ({_le}); retrying...")
-        raise RuntimeError(f"Kaggle kernel {slug} ended with {out}. Check its Logs on Kaggle.")
+        last_fail_reason = f"Kaggle kernel {slug} ended with {out}"
+        print(f"[kaggle_h3 warn] {last_fail_reason}; fetching tail log...")
+        with kp.kaggle_env_context(env):
+          from kaggle.api.kaggle_api_extended import KaggleApi
+          for _wait in (45, 90, 180, 360):
+            time.sleep(_wait)
+            try:
+              _api = KaggleApi()
+              _api.authenticate()
+              _tmp_l = PROJECT_ROOT / "_kaggle_stage" / "_err_log"
+              shutil.rmtree(_tmp_l, ignore_errors=True)
+              _api.kernels_output(slug, str(_tmp_l), file_pattern=r"\.log$", quiet=True)
+              _found = False
+              for _lf in _tmp_l.glob("*.log"):
+                _lines = _lf.read_text(encoding="utf-8", errors="ignore").splitlines()
+                _found = True
+                print("=== KAGGLE LOG: error/failed lines ===")
+                _keys = ("Error", "error", "Traceback", "[FAILED]", "[error]", "PASS ", "still missing", "Shots", "OutOfMemory", "Killed")
+                print("\n".join(l[:300] for l in _lines if any(k in l for k in _keys))[-6000:])
+                print("=== KAGGLE LOG TAIL (60) ===")
+                print("\n".join(l[:300] for l in _lines[-60:]))
+              shutil.rmtree(_tmp_l, ignore_errors=True)
+              if _found:
+                break
+            except Exception as _le:
+              print(f"[kaggle_h3 warn] log fetch failed ({_le}); retrying...")
+        if attempt < max_attempts:
+          print(f"[kaggle_h3] Switching to next Kaggle account after {out} on {acc['username']}...")
+          retry_needed = True
+          break
+        raise RuntimeError(f"{last_fail_reason}. Check its Logs on Kaggle.")
       if "QUEUED" in out:
         if queued_since is None:
           queued_since = time.time()
         elif (time.time() - queued_since) > MAX_QUEUE_SEC:
-          print(f"[kaggle_h3] Stuck in QUEUED > {MAX_QUEUE_SEC}s! Deleting stuck Kaggle notebook and re-pushing...")
+          last_fail_reason = f"stuck in QUEUED > {MAX_QUEUE_SEC}s on {acc['username']}"
+          print(f"[kaggle_h3] {last_fail_reason}! Deleting stuck Kaggle notebook and switching account...")
           kaggle_status_agent.clear_queued_and_running_sessions(account_tag=acc["tag"], target_slug=slug)
           retry_needed = True
           break
@@ -328,7 +344,7 @@ def run(
     if retry_needed and attempt < max_attempts:
       time.sleep(10)
       continue
-    raise RuntimeError(f"Kaggle kernel {slug} failed after {max_attempts} attempts.")
+    raise RuntimeError(f"All {max_attempts} Kaggle account(s) failed. Last reason: {last_fail_reason}")
 
   slug, env = final_slug, final_env
   stage = PROJECT_ROOT / "_kaggle_stage" / f"nb8_t{topic_id}"
@@ -337,22 +353,22 @@ def run(
   dl_dir = tdir / "videos_h3"
   dl_dir.mkdir(parents=True, exist_ok=True)
 
-  os.environ.update(env)
-  from kaggle.api.kaggle_api_extended import KaggleApi
-
-  api = KaggleApi()
-  api.authenticate()
   pattern = r"(h3_clips/.*\.mp4|audio_out/.*\.wav)$" if include_voice else r"h3_clips/.*\.mp4$"
   # 30+ clips can span several result pages, so follow the page token
   files: list[str] = []
-  token = None
-  while True:
-    page, token = api.kernels_output(
-        slug, str(dl_dir), file_pattern=pattern, quiet=False, page_token=token, page_size=100
-    )
-    files += page
-    if not token:
-      break
+  with kp.kaggle_env_context(env):
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    api = KaggleApi()
+    api.authenticate()
+    token = None
+    while True:
+      page, token = api.kernels_output(
+          slug, str(dl_dir), file_pattern=pattern, quiet=False, page_token=token, page_size=100
+      )
+      files += page
+      if not token:
+        break
   print(f"[kaggle_h3] Downloaded {len(files)} file(s) into {dl_dir}")
 
   clips_dir = dl_dir / "h3_clips"

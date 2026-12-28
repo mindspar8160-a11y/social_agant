@@ -399,11 +399,11 @@ def run(
     dry_run: bool = False,
 ) -> int:
   """Main execution flow for Step 2 (writer_agent.py)."""
-  api_url, api_key, model = resolve_llm_config()
+  import llm_client
 
-  if not api_key:
+  if not llm_client.has_any_provider():
     print(
-        "[error] Neither GROQ_API_KEY nor XAI_API_KEY is set in .env."
+        "[error] Neither GROQ_API_KEY, MISTRAL_API_KEY, nor XAI_API_KEY is set in .env."
     )
     return 1
 

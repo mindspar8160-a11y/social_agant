@@ -36,14 +36,12 @@ def clear_queued_and_running_sessions(account_tag: str = "main", target_slug: st
   if not acc:
     raise RuntimeError(f"Kaggle account tag '{account_tag}' not found.")
   env = kp.build_kaggle_env(acc)
-  os.environ.update(env)
-
-  from kaggle.api.kaggle_api_extended import KaggleApi
-  api = KaggleApi()
-  api.authenticate()
-
+  with kp.kaggle_env_context(env):
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    kernels = api.kernels_list(mine=True, page_size=20) or []
   cleared: list[str] = []
-  kernels = api.kernels_list(mine=True, page_size=20) or []
   slugs = [getattr(k, "ref", "") for k in kernels if getattr(k, "ref", "")]
   if target_slug and target_slug not in slugs:
     slugs.insert(0, target_slug)

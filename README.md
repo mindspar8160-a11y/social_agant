@@ -40,8 +40,9 @@ flowchart LR
 | **Instagram Agent** | `agents/instagram_agent.py` | Uploads Reel via GitHub Release temp hosting + Buffer GraphQL API |
 | **Telegram Bot** | `agents/bot_agent.py` | Sends upload notifications, previews, and interactive approval buttons |
 | **Kaggle Notebook** | `kaggle_notebooks/08_minimax_h3_topic3_batch.ipynb` | Headless MiniMax H3 + Open-H3 batch video generator |
-| **Daily Workflow** | `.github/workflows/daily_shorts.yml` | Runs **2x daily** (`09:00 AM IST` & `07:00 PM IST`), `360m` timeout, post-upload cleanup |
-| **Peak Loop** | `.github/workflows/hourly-loop.yml` | Optional daytime Peak Viral Hours trigger loop (`LOOP_OFF` kill-switch) |
+| **Video Factory** | `.github/workflows/produce_videos.yml` | Runs **2x daily** (`04:30 AM IST` & `12:30 PM IST`), `360m` timeout, renders video & queues to GitHub Release |
+| **Publisher** | `.github/workflows/publish_videos.yml` | Publishes queued slots to YouTube Shorts, Instagram Reels, and Telegram, then cleans up |
+| **Peak Loop** | `.github/workflows/hourly-loop.yml` | Manual Peak Viral Hours trigger loop (`LOOP_OFF` kill-switch) |
 
 ---
 
@@ -51,15 +52,18 @@ Add the following secrets under **Settings → Secrets and variables → Actions
 
 | Secret | Description |
 |---|---|
-| `GROQ_API_KEY` | Groq API key for Manager, Research, Writer, and Director agents |
-| `KAGGLE_USERNAME` / `KAGGLE_API` | Primary Kaggle account credentials (`T4 x2` GPU) |
-| `KAGGLE_USERNAME_N` / `KAGGLE_API_N` | *(Optional)* Backup Kaggle account |
+| `GROQ_API_KEY` | Primary Groq API key for Manager, Research, Writer, and Director agents |
+| `MISTRAL_API_KEY` | *(Optional)* Fallback Mistral API key |
+| `KAGGLE_USERNAME` / `KAGGLE_API` | Kaggle account #1 (`main`) |
+| `KAGGLE_USERNAME_N` / `KAGGLE_API_N` | *(Optional)* Kaggle account #2 (`N`) |
+| `KAGGLE_USERNAME_J` / `KAGGLE_API_J` | *(Optional)* Kaggle account #3 (`J`) |
+| `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` | *(Optional)* Modal GPU fallback when all Kaggle accounts fail/queue out |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | YouTube Data API v3 OAuth credentials |
 | `BUFFER_API_KEY` | Buffer API key for Instagram Reels publishing |
 | `BUFFER_CHANNEL_ID` | *(Optional)* Specific Buffer Instagram channel ID |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Telegram bot notifications & approval controls |
 
-> **Note:** `daily_shorts.yml` automatically cleans up `output/` and `_kaggle_stage/` after publishing so the repository stays lightweight (`<100 MB` safe), while committing updated `topic.json` and `manager_brief.json` to prevent duplicate topics.
+> **Note:** `produce_videos.yml` automatically cleans up `output/` and `_kaggle_stage/` after queueing so the repository stays lightweight (`<100 MB` safe), while committing updated `topic.json` and `manager_brief.json` to prevent duplicate topics.
 
 ---
 

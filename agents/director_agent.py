@@ -139,87 +139,45 @@ def call_llm(
     user_prompt: str,
     temperature: float = 0.5,
 ) -> dict[str, Any]:
-  """Call Groq / xAI chat completions with throttling and retries."""
+  """Call shared resilient LLM client (Groq -> Mistral -> xAI) and parse JSON."""
   global _last_call_at
+  import llm_client
+
   max_tokens = 3000
-  use_json_mode = True
   last_error = "unknown error"
+  messages = [
+      {"role": "system", "content": system_prompt},
+      {"role": "user", "content": user_prompt},
+  ]
 
   for attempt in range(1, MAX_ATTEMPTS + 1):
     gap = MIN_CALL_GAP - (time.monotonic() - _last_call_at)
     if gap > 0:
       time.sleep(gap)
-
-    payload: dict[str, Any] = {
-        "model": model,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
-    if use_json_mode:
-      payload["response_format"] = {"type": "json_object"}
-    if api_url == GROQ_API_URL and "gpt-oss" in model:
-      # Reasoning tokens count against max_tokens; keep them small.
-      payload["reasoning_effort"] = "low"
-      payload["include_reasoning"] = False
-
-    backoff = min(90, 5 * 2 ** (attempt - 1))
     _last_call_at = time.monotonic()
     try:
-      resp = requests.post(
-          api_url,
-          headers={
-              "Authorization": f"Bearer {api_key}",
-              "Content-Type": "application/json",
-          },
-          json=payload,
+      content = llm_client.chat_completion(
+          messages=messages,
+          temperature=temperature,
           timeout=120,
+          max_tokens=max_tokens,
+          json_mode=True,
       )
-    except (requests.ConnectionError, requests.Timeout) as exc:
-      last_error = f"network error: {exc}"
-      print(f"[warn] {last_error}; retrying in {backoff}s...")
-      time.sleep(backoff)
-      continue
-
-    if resp.status_code == 429 or resp.status_code >= 500:
-      wait_s = _retry_after(resp, backoff)
-      last_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
-      if wait_s > 300:
-        raise RuntimeError(f"Quota exhausted (wait {wait_s:.0f}s). {last_error}")
-      print(f"[warn] HTTP {resp.status_code}; retrying in {wait_s + 1:.0f}s...")
-      time.sleep(wait_s + 1)
-      continue
-
-    if resp.status_code == 400 and use_json_mode:
-      # Strict JSON mode can reject output; retry without it.
-      last_error = f"HTTP 400: {resp.text[:300]}"
-      print(f"[warn] {last_error}; retrying without JSON mode...")
-      use_json_mode = False
-      continue
-
-    if not resp.ok:
-      raise RuntimeError(f"LLM API error {resp.status_code}: {resp.text[:500]}")
-
-    try:
-      choice = resp.json()["choices"][0]
-      content = (choice["message"].get("content") or "").strip()
       result = extract_json_object(content)
       if not isinstance(result, dict):
         raise ValueError("response is not a JSON object")
       return result
     except (ValueError, KeyError, IndexError, TypeError) as exc:
-      finish = None
-      try:
-        finish = resp.json()["choices"][0].get("finish_reason")
-      except (ValueError, KeyError, IndexError, TypeError):
-        pass
-      last_error = f"invalid JSON ({exc}), finish_reason={finish}"
-      if finish == "length":
-        max_tokens = min(max_tokens + 1000, 5000)
-      print(f"[warn] {last_error}; retrying...")
+      last_error = f"invalid JSON ({exc})"
+      max_tokens = min(max_tokens + 1000, 5000)
+      print(f"[warn] {last_error}; retrying ({attempt}/{MAX_ATTEMPTS})...")
+    except Exception as exc:
+      last_error = str(exc)
+      if attempt >= 3:
+        break
+      wait_s = min(60, 5 * attempt)
+      print(f"[warn] director LLM call error ({last_error[:200]}); retrying in {wait_s}s...")
+      time.sleep(wait_s)
 
   raise LLMError(f"LLM call failed after {MAX_ATTEMPTS} attempts: {last_error}")
 
@@ -457,10 +415,12 @@ def run(
     dry_run: bool = False,
 ) -> int:
   """Main execution flow for Step 4 (director_agent.py)."""
-  api_url, api_key, model = resolve_llm_config()
-  if not api_key:
-    print("[error] Neither GROQ_API_KEY nor XAI_API_KEY is set in .env.")
+  import llm_client
+
+  if not llm_client.has_any_provider():
+    print("[error] Neither GROQ_API_KEY, MISTRAL_API_KEY, nor XAI_API_KEY is set in .env.")
     return 1
+  api_url, api_key, model = resolve_llm_config()
 
   scripts = load_all_scripts()
   if not scripts:

@@ -41,15 +41,25 @@ def fmt_duration(seconds: float) -> str:
 
 
 def load_kaggle_accounts() -> list[dict[str, str]]:
-  """Load all configured Kaggle accounts (main + any _N, _J, _4, etc.) from .env."""
+  """Load Kaggle accounts into paired ordered lists (usernames[i] <-> apis[i]).
+
+  Order: primary (''), '_N', '_J', then any additional KAGGLE_USERNAME_* suffixes
+  sorted alphabetically. Deduplicates identical (username, api) pairs so each
+  retry attempt always uses a distinct Kaggle account.
+  """
   load_dotenv(BASE_DIR / ".env")
-  accounts: list[dict[str, str]] = []
-  suffixes = [""]
-  for k in os.environ:
-    if k.startswith("KAGGLE_USERNAME_"):
-      suf = k[len("KAGGLE_USERNAME"):]
-      if suf not in suffixes:
-        suffixes.append(suf)
+  priority = ["", "_N", "_J"]
+  extras = sorted(
+      k[len("KAGGLE_USERNAME"):]
+      for k in os.environ
+      if k.startswith("KAGGLE_USERNAME_") and k[len("KAGGLE_USERNAME"):] not in priority
+  )
+  suffixes = priority + extras
+
+  usernames: list[str] = []
+  apis: list[str] = []
+  tags: list[str] = []
+  seen_pairs: set[tuple[str, str]] = set()
 
   for suf in suffixes:
     user = os.getenv(f"KAGGLE_USERNAME{suf}", "").strip()
@@ -60,22 +70,45 @@ def load_kaggle_accounts() -> list[dict[str, str]]:
       tok_file = Path.home() / ".kaggle" / "access_token"
       if tok_file.exists():
         token = tok_file.read_text(encoding="utf-8").strip()
-    if token:
-      accounts.append({
-          "tag": suf.lstrip("_") or "main",
-          "username": user,
-          "token": token,
-      })
+    if not token:
+      print(f"[kaggle warn] Skipping account suffix '{suf or 'main'}' ({user}): missing API token.")
+      continue
+    pair = (user, token)
+    if pair in seen_pairs:
+      print(f"[kaggle warn] Skipping duplicate Kaggle account '{user}' (suffix '{suf or 'main'}').")
+      continue
+    seen_pairs.add(pair)
+    usernames.append(user)
+    apis.append(token)
+    tags.append(suf.lstrip("_") or "main")
+
+  accounts = [
+      {"tag": tags[i], "username": usernames[i], "token": apis[i]}
+      for i in range(min(len(usernames), len(apis)))
+  ]
+  if accounts:
+    summary = ", ".join(f"[{i + 1}] {a['username']} ({a['tag']})" for i, a in enumerate(accounts))
+    print(f"[kaggle] Loaded {len(accounts)} distinct account(s): {summary}")
   return accounts
 
 
 def build_kaggle_env(account: dict[str, str] | None) -> dict[str, str]:
-  """Create isolated env with KAGGLE_CONFIG_DIR for a specific Kaggle account."""
+  """Create a strictly isolated env with KAGGLE_CONFIG_DIR for one Kaggle account."""
   env = os.environ.copy()
   if not account:
     return env
+
+  for stale_key in ("KAGGLE_API_TOKEN", "KAGGLE_KEY", "KAGGLE_USERNAME", "KAGGLE_CONFIG_DIR"):
+    env.pop(stale_key, None)
+
   cfg_dir = BASE_DIR / "_kaggle_stage" / f"_cfg_{account['tag']}"
   cfg_dir.mkdir(parents=True, exist_ok=True)
+  # Remove any stale auth file from the other credential format.
+  for old_file in ("access_token", "kaggle.json"):
+    old_path = cfg_dir / old_file
+    if old_path.exists():
+      old_path.unlink()
+
   token = account["token"]
   if token.startswith("KGAT_"):
     (cfg_dir / "access_token").write_text(token, encoding="utf-8")
@@ -85,9 +118,35 @@ def build_kaggle_env(account: dict[str, str] | None) -> dict[str, str]:
         json.dumps({"username": account["username"], "key": token}),
         encoding="utf-8",
     )
+    env["KAGGLE_KEY"] = token
   env["KAGGLE_CONFIG_DIR"] = str(cfg_dir)
   env["KAGGLE_USERNAME"] = account["username"]
   return env
+
+
+class kaggle_env_context:
+  """Temporarily apply an account env to os.environ without leaking across attempts."""
+
+  def __init__(self, env: dict[str, str]) -> None:
+    self._env = env
+    self._keys = ("KAGGLE_API_TOKEN", "KAGGLE_KEY", "KAGGLE_USERNAME", "KAGGLE_CONFIG_DIR")
+    self._backup: dict[str, str | None] = {}
+
+  def __enter__(self) -> dict[str, str]:
+    for k in self._keys:
+      self._backup[k] = os.environ.get(k)
+      if k in self._env:
+        os.environ[k] = self._env[k]
+      else:
+        os.environ.pop(k, None)
+    return self._env
+
+  def __exit__(self, exc_type, exc, tb) -> None:
+    for k, old_val in self._backup.items():
+      if old_val is None:
+        os.environ.pop(k, None)
+      else:
+        os.environ[k] = old_val
 
 
 def prepare_notebook_push(

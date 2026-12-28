@@ -44,15 +44,7 @@ def _load_notebook_scripts(
   nb = json.loads(base_nb.read_text(encoding="utf-8"))
   step1_code = "".join(nb["cells"][3]["source"])
   step2_raw = "".join(nb["cells"][5]["source"])
-  new_shots_line = f"BATCH_SHOTS = {json.dumps(batch_shots, ensure_ascii=False)}"
-  step2_code, count = re.subn(
-      r"BATCH_SHOTS\s*=\s*\[.*?\]",
-      lambda _: new_shots_line,
-      step2_raw,
-      count=1,
-  )
-  if count != 1:
-    raise RuntimeError("Could not locate BATCH_SHOTS in notebook Cell 5.")
+  step2_code = kaggle_h3_runner._replace_batch_shots(step2_raw, batch_shots)
   return voice_code, step1_code, step2_code
 
 
