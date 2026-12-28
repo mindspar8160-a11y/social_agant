@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "High‑drama battle or divine transformation in the first few seconds",
-    "Curiosity‑gap question that promises a secret or hidden fact",
-    "Focus on a single, recognizable character (hero or villain) with strong visual cues",
-    "Short, punchy Hindi‑English hook that teases a surprising outcome"
+    "High‑energy action verbs (killed, destroyed, revealed) that promise visual drama.",
+    "A curiosity‑gap question about a hidden motive or secret (e.g., “Kya tha Kamsa ki asli chaal?”).",
+    "Focus on lesser‑known heroic feats or taboo moments of popular characters.",
+    "Use of vivid, instantly recognizable visuals (divine weapons, transformations, blood‑spatter)."
   ],
-  "recommended_category": "Legends",
-  "recommended_topic": "Putana’s Poisoned Milk: How Baby Krishna Defeated the Demoness",
-  "growth_hook": "क्या आप जानते हैं कि नन्हा कृष्णा ने ज़हर वाले दूध से दानव पुतना को कैसे मार डाला?",
+  "recommended_category": "Mahabharata",
+  "recommended_topic": "Ekalavya’s Forbidden Bow – Why the tribal archer was forced to cut off his own legendary weapon for Karna",
+  "growth_hook": "क्या आप जानते हैं कि एकालव्या ने बिना गुरु के बना ली वो धनुष, जो उसे खुद काटना पड़ा?",
   "target_duration_sec": 60,
-  "research_directive": "Gather the core Bhagavata‑Purana story of Putana’s attempt to kill baby Krishna with poisoned milk, highlight the secret of Krishna’s divine protection, and list vivid visual moments (milk spilling, Putana’s death throes, Krishna’s radiant smile) that can be dramatized in a 60‑second short.",
-  "generated_at": "2026-12-28T19:57:28.619133+00:00",
+  "research_directive": "Gather the mythic details of Ekalavya’s self‑made bow, the promise he made to Dronacharya, and the exact moment Karna demanded its sacrifice. Highlight the emotional conflict and the visual of the bow being split, adding any obscure regional variations for extra intrigue.",
+  "generated_at": "2026-12-28T20:00:44.104095+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
