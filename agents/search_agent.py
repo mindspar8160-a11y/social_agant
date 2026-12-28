@@ -60,9 +60,7 @@ WIKIPEDIA_CATEGORIES = [
     "Category:Characters_in_the_Ramayana",
     "Category:Hindu_deities",
     "Category:Puranas",
-    "Category:Vedic_mythology",
     "Category:Avatars_of_Vishnu",
-    "Category:Hindu_mythological_creatures",
 ]
 
 REDDIT_SUBREDDITS = [
@@ -73,7 +71,11 @@ REDDIT_SUBREDDITS = [
 ]
 
 HTTP_HEADERS = {
-    "User-Agent": "SocialAutomationTopicBot/1.0 (IndianMythology Step1)"
+    "User-Agent": (
+        "SocialAutomationTopicBot/1.0 "
+        "(https://github.com/mindspar8160-a11y/social_agant; "
+        "IndianMythology Step1)"
+    )
 }
 
 
@@ -117,43 +119,47 @@ def is_duplicate(
   return norm_candidate in existing_normalized
 
 
-def fetch_wikipedia_candidates(limit: int = 15) -> list[dict[str, str]]:
+def fetch_wikipedia_candidates(
+    limit: int = 15, existing_topics: list[dict[str, Any]] | None = None
+) -> list[dict[str, str]]:
   """Fetch Indian mythology page titles from Wikipedia categories."""
-  categories = random.sample(
-      WIKIPEDIA_CATEGORIES, k=min(2, len(WIKIPEDIA_CATEGORIES))
-  )
+  categories = list(WIKIPEDIA_CATEGORIES)
+  random.shuffle(categories)
+  fetch_limit = max(30, limit * 2)
   candidates: list[dict[str, str]] = []
+  seen_titles: set[str] = set()
+  min_categories = min(2, len(categories))
 
-  for category in categories:
-    params = {
-        "action": "query",
-        "list": "categorymembers",
-        "cmtitle": category,
-        "cmlimit": str(limit),
-        "cmtype": "page",
-        "format": "json",
-    }
+  for idx, category in enumerate(categories):
     try:
-      resp = requests.get(
-          WIKIPEDIA_API_URL,
-          params=params,
-          headers=HTTP_HEADERS,
-          timeout=10,
+      query = wiki_get(
+          list="categorymembers",
+          cmtitle=category,
+          cmlimit=str(fetch_limit),
+          cmtype="page",
       )
-      resp.raise_for_status()
-      members = resp.json().get("query", {}).get("categorymembers", [])
+      members = query.get("categorymembers", [])
       for member in members:
         title = member.get("title", "").strip()
         if not title or title.startswith(("List of ", "Category:", "Template:")):
           continue
-        wiki_url = f"https://en.wikipedia.org/wiki/{title.replace(' ', '_')}"
+        norm = normalize_title(title)
+        if not norm or norm in seen_titles:
+          continue
+        if existing_topics and is_duplicate(title, existing_topics):
+          continue
+        seen_titles.add(norm)
+        wiki_page_url = wiki_url(title)
         candidates.append({
             "title": title,
             "source": "wikipedia",
-            "url": wiki_url,
+            "url": wiki_page_url,
         })
     except requests.RequestException as exc:
       print(f"[warn] Wikipedia fetch failed for {category}: {exc}")
+
+    if idx + 1 >= min_categories and len(candidates) >= limit:
+      break
 
   random.shuffle(candidates)
   return candidates[:limit]
@@ -198,7 +204,7 @@ def gather_fresh_candidates(
   """Collect candidate topics from selected sources, excluding existing ones."""
   raw_candidates: list[dict[str, str]] = []
   if source_mode in ("all", "wikipedia"):
-    raw_candidates.extend(fetch_wikipedia_candidates())
+    raw_candidates.extend(fetch_wikipedia_candidates(existing_topics=existing_topics))
   if source_mode in ("all", "reddit"):
     raw_candidates.extend(fetch_reddit_candidates())
 
@@ -251,6 +257,23 @@ def wiki_url(title: str) -> str:
   return "https://en.wikipedia.org/wiki/" + quote(title.replace(" ", "_"), safe="_()")
 
 
+def _wanted_search_queries(wanted: str) -> list[str]:
+  """Build fallback Wikipedia search queries from a decorative manager topic title."""
+  cleaned = re.sub(r"\s+", " ", wanted).strip()
+  if not cleaned:
+    return []
+  queries: list[str] = [cleaned]
+  prefix = re.split(r"\s*[–—:]\s*|\s+-\s+", cleaned, maxsplit=1)[0].strip()
+  if prefix and prefix not in queries:
+    queries.append(prefix)
+  words = prefix.split()
+  if len(words) > 3:
+    short = " ".join(words[:3])
+    if short not in queries:
+      queries.append(short)
+  return queries
+
+
 def load_articles(candidates: list[dict[str, str]], wanted: str = "") -> list[dict[str, str]]:
   """Get the intro text of up to 5 articles using ONE Wikipedia request.
 
@@ -261,13 +284,16 @@ def load_articles(candidates: list[dict[str, str]], wanted: str = "") -> list[di
     return ARTICLE_CACHE[key]
   urls = {c["title"]: c["url"] for c in candidates if c["source"] == "wikipedia"}
   try:
-    if wanted:
-      hits = wiki_get(list="search", srsearch=wanted, srlimit=1)["search"]
-      if hits and hits[0]["title"] not in titles:
-        titles.insert(0, hits[0]["title"])
-        urls[hits[0]["title"]] = wiki_url(hits[0]["title"])
-      elif hits:
-        titles.insert(0, titles.pop(titles.index(hits[0]["title"])))
+    for q in _wanted_search_queries(wanted):
+      hits = wiki_get(list="search", srsearch=q, srlimit=1)["search"]
+      if hits:
+        hit_title = hits[0]["title"]
+        if hit_title not in titles:
+          titles.insert(0, hit_title)
+          urls[hit_title] = wiki_url(hit_title)
+        else:
+          titles.insert(0, titles.pop(titles.index(hit_title)))
+        break
     if not titles:
       return []
     pages = wiki_get(prop="extracts", exintro=1, explaintext=1, exlimit="max",
@@ -414,10 +440,11 @@ def run(count: int = 1, source_mode: str = "all", dry_run: bool = False) -> int:
   print(f"[info] Found {len(candidates)} fresh candidate(s) from sources.")
 
   added = 0
+  max_attempts = 5
   for _ in range(count):
     new_topic = None
     attempt_candidates = list(candidates)
-    for attempt in range(1, 6):
+    for attempt in range(1, max_attempts + 1):
       try:
         candidate_entry = generate_topic_with_grok(
             api_url=api_url,
@@ -428,7 +455,12 @@ def run(count: int = 1, source_mode: str = "all", dry_run: bool = False) -> int:
         )
       except ValueError as exc:
         print(f"[warn] Attempt {attempt}: {exc} Retrying...")
-        random.shuffle(attempt_candidates)
+        if "No Wikipedia article" in str(exc) or not attempt_candidates:
+          attempt_candidates = fetch_wikipedia_candidates(
+              existing_topics=existing_topics
+          )
+        else:
+          random.shuffle(attempt_candidates)
         continue
       if not is_duplicate(candidate_entry["topic"], existing_topics):
         new_topic = candidate_entry
@@ -446,7 +478,7 @@ def run(count: int = 1, source_mode: str = "all", dry_run: bool = False) -> int:
 
     if new_topic is None:
       print(
-          "[error] Could not generate a unique topic after 3 attempts."
+          f"[error] Could not generate a unique topic after {max_attempts} attempts."
       )
       return 1
 
