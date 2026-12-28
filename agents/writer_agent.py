@@ -129,8 +129,66 @@ def call_grok(
 
 
 MAX_WORDS_PER_LINE = 15
-RESEARCH_CHARS = 4000
-WIKI_HEADERS = {"User-Agent": "SocialAutomationWriterBot/1.0 (IndianMythology)"}
+RESEARCH_CHARS = 6000
+WIKI_HEADERS = {
+    "User-Agent": (
+        "SocialAutomationWriterBot/1.0 "
+        "(https://github.com/mindspar8160-a11y/social_agant; "
+        "IndianMythology)"
+    )
+}
+_STOPWORDS = {
+    "the", "and", "for", "with", "from", "that", "this", "into", "about",
+    "how", "why", "what", "who", "when", "where", "was", "were", "are",
+    "his", "her", "their", "its", "not", "but", "all", "can", "will",
+    "did", "does", "story", "myth", "legend", "defeated", "secret",
+}
+
+
+def _relevant_excerpt(body: str, topic_text: str, limit: int) -> str:
+  """Return the most relevant excerpt of a long article for the given topic."""
+  if len(body) <= limit:
+    return body
+  keywords = {
+      w for w in re.findall(r"[a-z]{4,}", topic_text.lower())
+      if w not in _STOPWORDS
+  }
+  if not keywords:
+    return body[:limit]
+
+  head = body[:limit]
+  head_lower = head.lower()
+  if sum(1 for kw in keywords if kw in head_lower) >= max(1, len(keywords) // 2):
+    return head
+
+  paragraphs = [p.strip() for p in re.split(r"\n+", body) if p.strip()]
+  scored: list[tuple[int, int, str]] = []
+  for idx, para in enumerate(paragraphs):
+    p_low = para.lower()
+    score = sum(1 for kw in keywords if kw in p_low)
+    if score > 0:
+      scored.append((score, idx, para))
+
+  if not scored:
+    return head
+
+  # Keep a short intro plus the highest-scoring paragraphs in article order
+  intro = paragraphs[0][: max(400, limit // 4)]
+  chosen_indices: set[int] = set()
+  used = len(intro) + 2
+  for _, idx, para in sorted(scored, key=lambda x: (-x[0], x[1])):
+    if idx == 0:
+      continue
+    chunk_len = len(para) + 2
+    if used + chunk_len > limit and chosen_indices:
+      continue
+    chosen_indices.add(idx)
+    used += chunk_len
+    if used >= limit:
+      break
+
+  selected = [intro] + [paragraphs[i] for i in sorted(chosen_indices)]
+  return "\n\n".join(selected)[:limit]
 
 
 def search_query(topic_item: dict[str, Any]) -> str:
@@ -160,22 +218,30 @@ def fetch_research(topic_item: dict[str, Any]) -> str:
       return resp.json()["query"]
     raise requests.RequestException("Wikipedia busy (429)")
 
+  topic_text = f"{topic_item.get('topic', '')} {topic_item.get('summary', '')}"
   titles: list[str] = []
   url = str(topic_item.get("source_url", ""))
-  if "wikipedia.org/wiki/" in url:
-    titles.append(unquote(url.split("/wiki/")[1]).replace("_", " "))
+  source_title = (
+      unquote(url.split("/wiki/")[1]).replace("_", " ")
+      if "wikipedia.org/wiki/" in url
+      else ""
+  )
   texts: list[str] = []
   try:
     query = search_query(topic_item)
-    titles += [h["title"] for h in get(list="search", srsearch=query, srlimit=3)["search"]]
+    if query:
+      titles += [h["title"] for h in get(list="search", srsearch=query, srlimit=3)["search"]]
+    if source_title:
+      titles.append(source_title)
     for title in dict.fromkeys(titles):
       pages = get(prop="extracts", explaintext=1, redirects=1, titles=title)["pages"]
       body = next(iter(pages.values())).get("extract", "")
       if body:
         print(f"[research] {title} ({len(body)} chars)")
-        limit = RESEARCH_CHARS * 3 // 4 if not texts else RESEARCH_CHARS // 4
-        texts.append(f"## {title}\n{body[:limit]}")
-      if len(texts) == 2 or (texts and len(body) >= RESEARCH_CHARS):
+        limit = RESEARCH_CHARS * 2 // 3 if not texts else RESEARCH_CHARS // 3
+        excerpt = _relevant_excerpt(body, topic_text, limit)
+        texts.append(f"## {title}\n{excerpt}")
+      if len(texts) >= 2:
         break
   except (requests.RequestException, KeyError, ValueError) as exc:
     print(f"[warn] Research fetch failed: {exc}")
