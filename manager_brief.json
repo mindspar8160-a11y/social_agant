@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Start with a bold Hindi‑English question that creates an instant curiosity gap (e.g., “Kya aap jaante hain…?”).",
-    "Highlight a rare or ‘forbidden’ myth detail that viewers haven’t seen before.",
-    "Showcase vivid visual drama (cosmic destruction, divine form, blood‑red sky) within the first 3 seconds.",
-    "Tie the myth to a modern hook – a scientific, astrological or symbolic angle that feels relevant today."
+    "High‑drama battle or divine transformation in the first few seconds",
+    "Curiosity‑gap question that promises a secret or hidden fact",
+    "Focus on a single, recognizable character (hero or villain) with strong visual cues",
+    "Short, punchy Hindi‑English hook that teases a surprising outcome"
   ],
-  "recommended_category": "Puranas",
-  "recommended_topic": "Narasimha – The fierce half‑lion avatar who shattered the moon and created a cosmic rift",
-  "growth_hook": "Kya aap jaante hain kaise Narasimha ne chandrama ko tod diya aur poore brahmand ko hilaa diya?",
+  "recommended_category": "Legends",
+  "recommended_topic": "Putana’s Poisoned Milk: How Baby Krishna Defeated the Demoness",
+  "growth_hook": "क्या आप जानते हैं कि नन्हा कृष्णा ने ज़हर वाले दूध से दानव पुतना को कैसे मार डाला?",
   "target_duration_sec": 60,
-  "research_directive": "Gather concise mythological sources describing Narasimha’s moon‑shattering episode, focusing on visual details of his form and the cosmic impact. Also collect any symbolic or hidden meanings linking this event to astrology or ancient science to strengthen the hook.",
-  "generated_at": "2026-12-28T17:34:33.876717+00:00",
+  "research_directive": "Gather the core Bhagavata‑Purana story of Putana’s attempt to kill baby Krishna with poisoned milk, highlight the secret of Krishna’s divine protection, and list vivid visual moments (milk spilling, Putana’s death throes, Krishna’s radiant smile) that can be dramatized in a 60‑second short.",
+  "generated_at": "2026-12-28T19:57:28.619133+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
