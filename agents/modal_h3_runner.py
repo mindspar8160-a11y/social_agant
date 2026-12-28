@@ -80,6 +80,7 @@ def _run_on_modal(
       gpu=gpu_spec,
       timeout=7200,
       volumes={"/kaggle/tmp": vol},
+      serialized=True,
   )
   def execute_batch(v_code: str, s1_code: str, s2_code: str) -> dict[str, dict[str, bytes]]:
     import os as _os
@@ -88,7 +89,7 @@ def _run_on_modal(
     _os.makedirs("/kaggle/working", exist_ok=True)
     _os.chdir("/kaggle/working")
 
-    ns: dict[str, Any] = {"__name__": "__main__"}
+    ns: dict = {"__name__": "__main__"}
     if v_code:
       print("[modal_h3] Phase 1: Running OmniVoice...")
       exec(compile(v_code, "omnivoice_cell.py", "exec"), ns)
