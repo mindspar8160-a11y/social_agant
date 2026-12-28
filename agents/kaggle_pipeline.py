@@ -227,6 +227,7 @@ def prepare_notebook_push(
       "enable_gpu": True,
       "enable_tpu": False,
       "enable_internet": True,
+      "machine_shape": "NvidiaTeslaT4",
       "dataset_sources": [],
       "competition_sources": [],
       "kernel_sources": kernel_sources or [],

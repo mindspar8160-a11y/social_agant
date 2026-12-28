@@ -241,6 +241,7 @@ def run(
                 "enable_gpu": True,
                 "enable_tpu": False,
                 "enable_internet": True,
+                "machine_shape": "NvidiaTeslaT4",
                 "dataset_sources": [],
                 "competition_sources": [],
                 "kernel_sources": [],
@@ -251,10 +252,20 @@ def run(
         encoding="utf-8",
     )
 
+    try:
+      q = subprocess.run(
+          ["kaggle", "quota"], env=env, capture_output=True, text=True, timeout=20
+      )
+      q_txt = (q.stdout or q.stderr).strip()
+      if q_txt:
+        print(f"[kaggle_h3] Quota ({acc['tag']}): {q_txt}")
+    except Exception as _qe:
+      print(f"[kaggle_h3] Quota check skipped ({_qe})")
+
     print(
         f"[kaggle_h3] Attempt {attempt}/{max_attempts}: account={acc['username']} "
         f"(tag={acc['tag']}) -> Pushing {slug} for Topic #{topic_id} "
-        f"(voice={include_voice}, shots={len(batch_shots)})..."
+        f"(gpu=NvidiaTeslaT4, voice={include_voice}, shots={len(batch_shots)})..."
     )
     # The CLI can exit 0 even when Kaggle rejects the push, so read what it says
     push = subprocess.run(
