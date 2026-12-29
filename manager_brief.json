@@ -1,16 +1,16 @@
 {
   "winning_patterns": [
-    "Curiosity‑driven question hook (e.g., \"Kya aap jaante hain...?\") in the first 3 seconds",
-    "Visually dramatic moments – battles, divine forms, or magical transformations",
-    "Mix of Hindi and English for wider appeal while keeping the hook punchy",
-    "Focus on lesser‑known backstories of popular deities or events"
+    "पहले 3 सेकंड में हाई‑ड्रामा या रहस्य का खुलासा (जैसे युद्ध, रूपांतरण, छिपा हथियार).",
+    "'क्या आप जानते हैं?' या 'सिकरेट' जैसे क्युरियोसिटी गैप वाक्यांश से दर्शकों को रोकना.",
+    "प्रसिद्ध देवता/वीर को दिखाते हुए कम‑जाने वाला ट्विस्ट या गुप्त तथ्य पेश करना.",
+    "तेज़ कट, दृश्य प्रभाव और क्लिफ़हैंगर एन्डिंग से री‑व्यू और शेयर बढ़ाना."
   ],
-  "recommended_category": "Puranas",
-  "recommended_topic": "The Secret Origin of the Halahala Poison and How It Became the Divine Amrita during the Samudra Manthan",
-  "growth_hook": "क्या आप जानते हैं कि समुद्र के काढ़े में छिपा था एक जहरीला रहस्य जो बना अमृत?",
+  "recommended_category": "Mahabharata",
+  "recommended_topic": "Shikhandi’s Gender Transformation – The Hidden Reason Behind the Pandavas’ Victory (शिखंडी का लिंग परिवर्तन और महाभारत की जीत)",
+  "growth_hook": "क्या आप जानते हैं कि शिखंडी का लिंग परिवर्तन ही था महाभारत की जीत की कुंजी?",
   "target_duration_sec": 60,
-  "research_directive": "Gather vivid details on the Halahala poison, its creation, why the gods feared it, and the exact moment it turned into Amrita during the churning of the ocean. Prioritize eye‑catching visuals (e.g., swirling ocean, deadly toxin, glowing elixir) and a clear, surprising fact to hook viewers instantly.",
-  "generated_at": "2026-12-28T22:11:00.055270+00:00",
+  "research_directive": "Research the mythological origins, key verses, and lesser‑known anecdotes about Shikhandi’s gender change and how it impacted the battle of Kurukshetra, focusing on vivid visual moments and a dramatic reveal for the hook.",
+  "generated_at": "2026-12-29T04:36:11.532475+00:00",
   "analyzed_videos_count": 3,
   "analyzed_trends_count": 0
 }
