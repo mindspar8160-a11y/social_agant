@@ -1,0 +1,124 @@
+name: 3. Kaggle GPU Worker
+
+on:
+  schedule:
+    # Check every 30 minutes for any pending GPU jobs (exits in seconds when queue is empty)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: "Max minutes to keep retrying Kaggle accounts in this run"
+        required: false
+        default: "300"
+      retry_sleep:
+        description: "Seconds to sleep between full 3-account retry rounds"
+        required: false
+        default: "180"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: kaggle-gpu-worker
+  cancel-in-progress: false
+
+jobs:
+  render-pending:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for pending GPU jobs
+        id: check
+        run: |
+          if [ -d pending_jobs ] && ls pending_jobs/job_*.json >/dev/null 2>&1; then
+            echo "has_jobs=true" >> "$GITHUB_OUTPUT"
+            echo "Pending jobs found:"
+            ls -la pending_jobs/job_*.json
+          else
+            echo "has_jobs=false" >> "$GITHUB_OUTPUT"
+            echo "No pending GPU jobs. Exiting cleanly."
+          fi
+
+      - name: Set up Python 3.11
+        if: steps.check.outputs.has_jobs == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg & dependencies
+        if: steps.check.outputs.has_jobs == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Render pending video(s) on Kaggle GPU (continuous retry)
+        if: steps.check.outputs.has_jobs == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL || 'openai/gpt-oss-120b' }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_GPU: ${{ secrets.MODAL_GPU || 'T4:2' }}
+          ENABLE_MODAL_FALLBACK: ${{ vars.ENABLE_MODAL_FALLBACK || 'false' }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_API: ${{ secrets.KAGGLE_API }}
+          KAGGLE_USERNAME_N: ${{ secrets.KAGGLE_USERNAME_N }}
+          KAGGLE_API_N: ${{ secrets.KAGGLE_API_N }}
+          KAGGLE_USERNAME_J: ${{ secrets.KAGGLE_USERNAME_J }}
+          KAGGLE_API_J: ${{ secrets.KAGGLE_API_J }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MAX_MIN="${{ github.event.inputs.max_minutes }}"
+          RETRY_SEC="${{ github.event.inputs.retry_sleep }}"
+          [ -z "$MAX_MIN" ] && MAX_MIN=300
+          [ -z "$RETRY_SEC" ] && RETRY_SEC=180
+          python -u agents/pipeline_runner.py --mode render-pending --max-minutes "$MAX_MIN" --retry-sleep "$RETRY_SEC"
+
+      - name: Remove completed job files from pending_jobs
+        if: always() && steps.check.outputs.has_jobs == 'true'
+        run: |
+          rm -rf output _kaggle_stage
+          # Collect which jobs existed before this run vs still exist now
+          git diff --name-only --diff-filter=D "$GITHUB_SHA" -- pending_jobs/ > /tmp/deleted_jobs.txt || true
+          if [ ! -s /tmp/deleted_jobs.txt ]; then
+            echo "No completed jobs to remove."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch origin main
+            git checkout -f -B main origin/main
+            while IFS= read -r jobfile; do
+              [ -n "$jobfile" ] && git rm -f --ignore-unmatch "$jobfile"
+            done < /tmp/deleted_jobs.txt
+            git diff --staged --quiet && exit 0
+            git commit -m "chore: mark rendered GPU job(s) complete"
+            git push origin main && exit 0
+            sleep 5
+          done
+          echo "Completed job cleanup push failed"
+
+      - name: Re-trigger worker if pending jobs remain
+        if: success() && steps.check.outputs.has_jobs == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q origin main
+          if git ls-tree --name-only origin/main pending_jobs/ 2>/dev/null | grep -q 'job_.*\.json'; then
+            echo "Pending jobs still remain. Re-triggering next GPU retry wave..."
+            gh workflow run kaggle_gpu_worker.yml --ref main
+          else
+            echo "All pending GPU jobs completed!"
+          fi

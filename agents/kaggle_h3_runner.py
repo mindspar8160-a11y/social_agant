@@ -28,7 +28,7 @@ from paths import DEFAULT_REF_AUDIO, KAGGLE_NB_DIR, PROJECT_ROOT, REF_AUDIO_DIR,
 import voice_agent
 import json, os
 
-MAX_QUEUE_SEC = 1500  # 25 minutes
+MAX_QUEUE_SEC = 1800  # 30 minutes
 
 
 def build_batch_shots(topic_id: int) -> list[dict]:

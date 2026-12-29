@@ -18,11 +18,13 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bot_agent
 import director_agent
 import editor_agent
+import gpu_job_queue
 import instagram_agent
 import kaggle_h3_runner
 import manager_agent
@@ -245,13 +247,171 @@ def run_publish_slot(slot: str = "auto", skip_upload: bool = False) -> int:
   return 0 if upload_ok else 1
 
 
+def _prepare_topic_assets(channel_url: str = "") -> int:
+  """Run CPU-only Steps 1-4 (Manager -> Research -> Writer -> Director) and return topic_id."""
+  print("=== [1/4] Manager Agent: Channel & Trend Analysis ===")
+  urls = [channel_url] if channel_url.strip() else []
+  if manager_agent.run(channel_urls=urls, dispatch_research=False) != 0:
+    raise RuntimeError("Manager Agent failed")
+
+  print("\n=== [2/4] Research Agent: Topic Curation ===")
+  if search_agent.run(count=1, source_mode="all", dry_run=False) != 0:
+    raise RuntimeError("Research Agent failed")
+
+  topics = load_json_safe(TOPIC_FILE, default=[]) or []
+  if not topics:
+    raise RuntimeError("topic.json is empty after Research Agent.")
+  topic_id = int(topics[-1]["id"])
+  print(f"[pipeline] Active Topic ID: {topic_id} ({topics[-1].get('topic')})")
+
+  print("\n=== [3/4] Writer Agent: Story Script ===")
+  if writer_agent.run(topic_id=topic_id) != 0:
+    raise RuntimeError("Writer Agent failed")
+
+  _script_path = get_topic_dir(topic_id) / "script.json"
+  if _script_path.exists():
+    scene_splitter.split_script_file(_script_path)
+
+  print("\n=== [4/4] Director Agent: Realistic Shot Prompts ===")
+  if director_agent.run(topic_id=topic_id) != 0:
+    raise RuntimeError("Director Agent failed")
+  return topic_id
+
+
+def run_prepare_batch(channel_url: str = "", slot: str = "auto") -> int:
+  """Prepare one slot (CPU-only Steps 1-4) and save it to `pending_jobs/` (no GPU call)."""
+  date_str = _ist_now().strftime("%Y-%m-%d")
+  slots = (slot,) if slot in ("morning", "evening") else ("morning", "evening")
+  for s in slots:
+    print(f"\n================ PREPARING {s.upper()} SLOT ({date_str}) — NO GPU ================")
+    try:
+      topic_id = _prepare_topic_assets(channel_url=channel_url)
+      job_path = gpu_job_queue.enqueue_job(topic_id=topic_id, slot=s, date_str=date_str)
+      print(f"[queue] Enqueued GPU job -> {job_path}")
+    except Exception as exc:
+      print(f"[error] {s} slot preparation failed: {exc}")
+      try:
+        bot_agent.send_message(f"❌ {s.upper()} slot ({date_str}) PREP FAILED:\n{str(exc)[:900]}")
+      except Exception as tg_exc:
+        print(f"[warn] Telegram failure alert also failed: {tg_exc}")
+      raise
+    shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+  return 0
+
+
+def _finish_and_queue_video(topic_id: int, slot: str, date_str: str) -> None:
+  """Run Editor -> SEO -> upload to scheduled-queue Release -> Telegram preview."""
+  print("\n=== [7/8] Editor Agent: VFX + Transitions + SFX ===")
+  if editor_agent.run(topic_id=topic_id, burn_captions=False) != 0:
+    raise RuntimeError("Editor Agent failed")
+
+  print("\n=== [8/8] Manager Agent: Viral SEO Titles & Hashtags ===")
+  seo = manager_agent.generate_seo_metadata(topic_id=topic_id)
+  mp4 = get_topic_dir(topic_id) / f"topic_{topic_id}_final.mp4"
+
+  rel_info: dict = {}
+  queue_err = ""
+  try:
+    rel_info = release_queue.upload_slot(slot=slot, date_str=date_str, topic_id=topic_id, mp4_path=mp4, seo_meta=seo)
+    print(f"[queue] Uploaded {slot} slot -> {rel_info['mp4_url']}")
+  except Exception as exc:
+    queue_err = str(exc)
+    print(f"[warn] Release queue upload failed: {exc}")
+
+  try:
+    bot_agent.send_topic_for_approval(topic_id)
+  except Exception as exc:
+    print(f"[warn] Telegram video send failed: {exc}")
+  try:
+    link = rel_info.get("mp4_url") or f"queue upload FAILED: {queue_err[:200]}"
+    bot_agent.send_message(
+        f"🎬 Preview Ready: {slot.upper()} Slot ({date_str})\n"
+        f"📌 Topic #{topic_id}: {seo.get('youtube_title', '')}\n"
+        f"🔗 Download: {link}\n"
+        f"⏰ Auto-publish scheduled for {'09:00 AM' if slot == 'morning' else '06:00 PM'} IST."
+    )
+  except Exception as exc:
+    print(f"[warn] Telegram preview failed: {exc}")
+
+  if queue_err:
+    raise RuntimeError(f"Release queue upload failed: {queue_err}")
+
+
+def run_render_pending(max_minutes: int = 300, retry_sleep_sec: int = 180) -> int:
+  """Render pending GPU jobs from `pending_jobs/`, retrying Kaggle accounts until GPU is free.
+
+  Never fails the workflow when all 3 Kaggle accounts are QUEUED or ERROR — it keeps
+  retrying in a loop until `max_minutes` elapses, then exits 0 so the next scheduled
+  cycle automatically resumes the same pending job.
+  """
+  deadline = time.time() + max(10, max_minutes) * 60
+  jobs = gpu_job_queue.list_pending_jobs()
+  if not jobs:
+    print("[gpu-worker] No pending jobs in pending_jobs/. Exiting cleanly.")
+    return 0
+
+  print(f"[gpu-worker] Found {len(jobs)} pending job(s): {[p.name for p in jobs]}")
+  for job_path in jobs:
+    job = gpu_job_queue.load_and_stage_job(job_path)
+    topic_id = int(job["topic_id"])
+    slot = str(job.get("slot") or "evening")
+    date_str = str(job.get("date") or _ist_now().strftime("%Y-%m-%d"))
+    round_no = 0
+    rendered = False
+
+    while time.time() < deadline:
+      round_no += 1
+      print(f"\n[gpu-worker] === Round {round_no} for {job_path.name} (Topic #{topic_id}, {slot}) ===")
+      try:
+        if kaggle_h3_runner.run(topic_id=topic_id, include_voice=True, dry_run=False) == 0:
+          rendered = True
+          break
+      except Exception as exc:
+        print(f"[gpu-worker warn] Round {round_no} failed across all Kaggle accounts ({exc}).")
+
+      # Optional Modal fallback only if explicitly enabled by env var
+      if os.environ.get("ENABLE_MODAL_FALLBACK", "").strip().lower() in ("1", "true", "yes"):
+        if modal_h3_runner.is_configured():
+          try:
+            if modal_h3_runner.run(topic_id=topic_id, include_voice=True, dry_run=False) == 0:
+              rendered = True
+              break
+          except Exception as m_exc:
+            print(f"[gpu-worker warn] Modal fallback also failed ({m_exc}).")
+
+      remaining = int(deadline - time.time())
+      if remaining <= 0:
+        break
+      sleep_for = min(retry_sleep_sec, remaining)
+      print(f"[gpu-worker] Retrying all 3 Kaggle accounts in {sleep_for}s ({remaining // 60}m left in window)...")
+      time.sleep(sleep_for)
+
+    if not rendered:
+      print(f"[gpu-worker] Time window ({max_minutes}m) reached; keeping {job_path.name} for next cycle.")
+      return 0
+
+    _finish_and_queue_video(topic_id=topic_id, slot=slot, date_str=date_str)
+    gpu_job_queue.mark_job_done(job_path)
+    print(f"[gpu-worker] Completed and removed {job_path.name}!")
+    shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+  return 0
+
+
 def run_pipeline(
     mode: str = "single",
     slot: str = "auto",
     channel_url: str = "",
     skip_upload: bool = False,
     dry_run: bool = False,
+    max_minutes: int = 300,
+    retry_sleep_sec: int = 180,
 ) -> int:
+  if mode == "prepare-batch":
+    return run_prepare_batch(channel_url=channel_url, slot=slot)
+  if mode == "render-pending":
+    return run_render_pending(max_minutes=max_minutes, retry_sleep_sec=retry_sleep_sec)
   if mode == "produce-batch":
     return run_produce_batch(channel_url=channel_url, dry_run=dry_run, slot=slot)
   if mode == "publish-slot":
@@ -266,11 +426,17 @@ def run_pipeline(
 
 def parse_args() -> argparse.Namespace:
   parser = argparse.ArgumentParser(description="Social Automation pipeline runner.")
-  parser.add_argument("--mode", choices=["single", "produce-batch", "publish-slot"], default="single")
+  parser.add_argument(
+      "--mode",
+      choices=["single", "prepare-batch", "render-pending", "produce-batch", "publish-slot"],
+      default="single",
+  )
   parser.add_argument("--slot", choices=["auto", "morning", "evening"], default="auto")
   parser.add_argument("--channel", default="", help="Optional YouTube channel URL for Manager Agent.")
   parser.add_argument("--skip-upload", action="store_true", help="Skip YouTube/Instagram publishing.")
   parser.add_argument("--dry-run", action="store_true", help="Run steps 1-4 and stage Kaggle without GPU push.")
+  parser.add_argument("--max-minutes", type=int, default=300, help="Max runtime window for render-pending loop.")
+  parser.add_argument("--retry-sleep", type=int, default=180, help="Seconds to wait between Kaggle retry rounds.")
   return parser.parse_args()
 
 
@@ -283,5 +449,7 @@ if __name__ == "__main__":
           channel_url=args.channel,
           skip_upload=args.skip_upload,
           dry_run=args.dry_run,
+          max_minutes=args.max_minutes,
+          retry_sleep_sec=args.retry_sleep,
       )
   )

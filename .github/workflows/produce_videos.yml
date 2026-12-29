@@ -1,15 +1,15 @@
-name: 1. Video Factory 
+name: 1. Video Factory
 
 on:
   schedule:
-    # 04:30 AM IST = 23:00 UTC (off-peak Kaggle GPU window)
+    # 04:30 AM IST = 23:00 UTC (morning video prep)
     - cron: "0 23 * * *"
-    # 12:30 PM IST = 07:00 UTC (evening video)
+    # 12:30 PM IST = 07:00 UTC (evening video prep)
     - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
       slot:
-        description: "Which video to make"
+        description: "Which video to prepare (CPU only, no GPU)"
         type: choice
         options: [morning, evening]
         default: evening
@@ -20,15 +20,16 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: video-factory
   cancel-in-progress: false
 
 jobs:
-  produce-batch:
+  prepare-batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -40,71 +41,72 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install FFmpeg & dependencies
+      - name: Install dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
           pip install --upgrade pip
           pip install -r requirements.txt
-          pip install kaggle modal yt-dlp google-api-python-client google-auth-oauthlib
 
-      - name: Produce one video (OmniVoice + MiniMax H3)
+      - name: Prepare topic, script & shot prompts (CPU only, no GPU)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           DEFAULT_MODEL: ${{ secrets.DEFAULT_MODEL || 'openai/gpt-oss-120b' }}
-          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-          MODAL_GPU: ${{ secrets.MODAL_GPU || 'T4:2' }}
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_API: ${{ secrets.KAGGLE_API }}
-          KAGGLE_USERNAME_N: ${{ secrets.KAGGLE_USERNAME_N }}
-          KAGGLE_API_N: ${{ secrets.KAGGLE_API_N }}
-          KAGGLE_USERNAME_J: ${{ secrets.KAGGLE_USERNAME_J }}
-          KAGGLE_API_J: ${{ secrets.KAGGLE_API_J }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           YOUTUBE: ${{ secrets.YOUTUBE }}
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
-          BUFFER_CHANNEL_ID: ${{ secrets.BUFFER_CHANNEL_ID }}
-          INSTAGRAM: ${{ secrets.INSTAGRAM }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SLOT="${{ github.event.inputs.slot }}"
           if [ -z "$SLOT" ]; then
             if [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then SLOT=evening; else SLOT=morning; fi
           fi
-          CMD_ARGS=(--mode produce-batch --slot "$SLOT")
+          CMD_ARGS=(--mode prepare-batch --slot "$SLOT")
           if [ -n "${{ github.event.inputs.channel_url }}" ]; then
             CMD_ARGS+=(--channel "${{ github.event.inputs.channel_url }}")
           fi
           python -u agents/pipeline_runner.py "${CMD_ARGS[@]}"
 
-      - name: Clean up temp output & save topic.json
+      - name: Save topic.json, manager_brief.json & pending_jobs
         if: always()
         run: |
-          echo "SAVE-V2"
           rm -rf output _kaggle_stage
           git rebase --abort 2>/dev/null || true
-          mkdir -p /tmp/state
+          mkdir -p /tmp/state/pending_jobs
           for f in topic.json manager_brief.json; do
-            git diff --quiet "$GITHUB_SHA" -- "$f" || cp "$f" /tmp/state/
+            if [ -f "$f" ]; then
+              git diff --quiet "$GITHUB_SHA" -- "$f" || cp "$f" /tmp/state/
+            fi
           done
-          [ -z "$(ls /tmp/state)" ] && exit 0
+          if [ -d pending_jobs ] && ls pending_jobs/job_*.json >/dev/null 2>&1; then
+            cp pending_jobs/job_*.json /tmp/state/pending_jobs/
+          fi
+          if [ -z "$(ls -A /tmp/state)" ] && [ -z "$(ls -A /tmp/state/pending_jobs)" ]; then
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           for i in 1 2 3; do
             git fetch origin main
             git checkout -f -B main origin/main
-            cp /tmp/state/* .
-            git add topic.json manager_brief.json
+            [ -f /tmp/state/topic.json ] && cp /tmp/state/topic.json .
+            [ -f /tmp/state/manager_brief.json ] && cp /tmp/state/manager_brief.json .
+            if [ -n "$(ls -A /tmp/state/pending_jobs)" ]; then
+              mkdir -p pending_jobs
+              cp /tmp/state/pending_jobs/*.json pending_jobs/
+            fi
+            git add topic.json manager_brief.json pending_jobs/
             git diff --staged --quiet && exit 0
-            git commit -m "chore: update pipeline state"
+            git commit -m "chore: enqueue prepared video job"
             git push origin main && exit 0
             sleep 5
           done
           echo "State push failed"
+
+      - name: Dispatch Kaggle GPU Worker
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Triggering 3. Kaggle GPU Worker..."
+          gh workflow run kaggle_gpu_worker.yml --ref main
