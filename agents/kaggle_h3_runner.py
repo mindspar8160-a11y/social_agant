@@ -307,6 +307,8 @@ def run(
       if "ERROR" in out or "CANCEL" in out:
         last_fail_reason = f"Kaggle kernel {slug} ended with {out}"
         print(f"[kaggle_h3 warn] {last_fail_reason}; fetching tail log...")
+        err_excerpt = ""
+        tail_excerpt = ""
         with kp.kaggle_env_context(env):
           from kaggle.api.kaggle_api_extended import KaggleApi
           for _wait in (45, 90, 180, 360):
@@ -322,15 +324,35 @@ def run(
                 _lines = _lf.read_text(encoding="utf-8", errors="ignore").splitlines()
                 _found = True
                 print("=== KAGGLE LOG: error/failed lines ===")
-                _keys = ("Error", "error", "Traceback", "[FAILED]", "[error]", "PASS ", "still missing", "Shots", "OutOfMemory", "Killed")
-                print("\n".join(l[:300] for l in _lines if any(k in l for k in _keys))[-6000:])
+                _keys = ("Error", "error", "Traceback", "[FAILED]", "[error]", "PASS ", "still missing", "Shots", "OutOfMemory", "Killed", "Forbidden", "AccessDenied")
+                err_excerpt = "\n".join(l[:300] for l in _lines if any(k in l for k in _keys))[-6000:]
+                tail_excerpt = "\n".join(l[:300] for l in _lines[-60:])
+                print(err_excerpt)
                 print("=== KAGGLE LOG TAIL (60) ===")
-                print("\n".join(l[:300] for l in _lines[-60:]))
+                print(tail_excerpt)
               shutil.rmtree(_tmp_l, ignore_errors=True)
               if _found:
                 break
             except Exception as _le:
               print(f"[kaggle_h3 warn] log fetch failed ({_le}); retrying...")
+        # Send notebook ERROR directly to Telegram (never sent for QUEUED)
+        try:
+          import bot_agent
+          snippet = (err_excerpt or tail_excerpt or "(Kaggle log could not be fetched — check Kaggle UI)").strip()
+          if len(snippet) > 2800:
+            snippet = snippet[-2800:]
+          tg_msg = (
+              f"❌ Kaggle Notebook ERROR\n"
+              f"📌 Topic: #{topic_id}\n"
+              f"👤 Account tag: {acc['tag']}\n"
+              f"📊 Status: {out}\n"
+              f"🔗 https://www.kaggle.com/code/{slug}\n\n"
+              f"🧾 Error Log:\n{snippet}"
+          )
+          bot_agent.send_message(tg_msg)
+          print(f"[kaggle_h3] Sent ERROR alert to Telegram (tag={acc['tag']}).")
+        except Exception as _tge:
+          print(f"[kaggle_h3 warn] Telegram error alert failed: {_tge}")
         if attempt < max_attempts:
           print(f"[kaggle_h3] Switching to next Kaggle account after {out} on {acc['username']}...")
           retry_needed = True
