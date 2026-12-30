@@ -85,3 +85,88 @@ python agents/manager_agent.py --channel "https://www.youtube.com/@YourChannel/s
 # 5. Start interactive Telegram Bot listener
 python agents/bot_agent.py --listen
 ```
+
+---
+
+## Instagram Agent Reference (`agents/instagram_agent.py`)
+
+Publishes a 9:16 Reel to Instagram immediately via the **Buffer GraphQL API** (official Meta partner workflow) using temporary public MP4 hosting so Buffer can fetch the video.
+
+### 1. Upload Flow
+1. Load env via `load_env_with_fallback()` and resolve MP4 path via `resolve_final_video(topic_id, video_path)`.
+2. Build caption via `build_caption(topic_id)` (`seo_meta.json["instagram_caption"]` or fallback `title + hook + hashtags`).
+3. Discover Instagram `channel_id` via `get_instagram_channel(api_key, preferred_channel_id)`.
+4. Upload MP4 to a temporary public HTTPS URL via `upload_temp_video(mp4)`.
+5. Publish immediately using Buffer's `createPost` GraphQL mutation (`mode: "shareNow"`).
+
+### 2. Buffer GraphQL API
+- **Endpoint:** `POST https://api.buffer.com`
+- **Header:** `Authorization: Bearer <BUFFER_API_KEY>`, `Content-Type: application/json`
+
+**Organizations query:**
+```graphql
+query GetOrgs { account { organizations { id name } } }
+```
+
+**Channels query:**
+```graphql
+query GetChannels($input: ChannelsInput!) {
+  channels(input: $input) { id name service }
+}
+```
+Selection priority: `BUFFER_CHANNEL_ID` match → `service == "instagram"` → only channel if account has 1 channel.
+
+**Publish Reel mutation:**
+```graphql
+mutation CreateImmediateInstagramReel($input: CreatePostInput!) {
+  createPost(input: $input) {
+    ... on PostActionSuccess { post { id status } }
+    ... on MutationError { message }
+  }
+}
+```
+
+**Variables payload:**
+```json
+{
+  "input": {
+    "channelId": "<channel_id>",
+    "text": "<caption>",
+    "schedulingType": "automatic",
+    "mode": "shareNow",
+    "assets": [{ "video": { "url": "<public_mp4_url>" } }],
+    "metadata": {
+      "instagram": {
+        "type": "reel",
+        "shouldShareToFeed": true
+      }
+    }
+  }
+}
+```
+
+### 3. Temporary Public Video Hosting Chain
+Each uploaded URL is verified with `Range: bytes=0-1023` (HTTP `200`/`206` and `video` or `octet-stream` content type):
+1. **GitHub Release (`temp-reel-host` tag)** — `_upload_github_release()` (deletes previous assets on that tag before uploading).
+2. **Litterbox** — `https://litterbox.catbox.moe/resources/internals/api.php` (`reqtype=fileupload`, `time=24h`).
+3. **Catbox** — `https://catbox.moe/user/api.php` (`reqtype=fileupload`).
+
+### 4. Env Vars & CLI
+- `BUFFER_API_KEY` *(required)*
+- `BUFFER_CHANNEL_ID` *(optional — pin specific Buffer Instagram channel)*
+- `GITHUB_TOKEN` / `GH_TOKEN` + `GITHUB_REPOSITORY` *(optional — for GitHub Release temp hosting)*
+- `DRY_RUN=true` *(optional — simulate without publishing)*
+
+```bash
+python agents/instagram_agent.py --topic-id 54 [--video path.mp4] [--dry-run]
+```
+
+**Used by:** `agents/pipeline_runner.py`, `agents/bot_agent.py`, and `agents/analytics.py` (reuses `_gql`).
+
+### 5. Notes When Adapting to Another Project
+- **Hardcoded repo fallback:** `_upload_github_release()` defaults `GITHUB_REPOSITORY` to `"mindspar8160-a11y/social_agant"` — change it for other repos.
+- **Private repo caveat:** Buffer cannot download Release assets from a private GitHub repo; use a public host (`litterbox`, `catbox`, S3/R2, or Cloudinary) instead.
+- **Parallel upload race:** `_upload_github_release()` deletes all existing assets under `temp-reel-host` before uploading a new one.
+- **Hardcoded niche defaults:** `build_caption()` uses `#SanatanDharma #IndianMythology` as fallback hashtags.
+- **Helper coupling:** `load_env_with_fallback` and `resolve_final_video` are imported from `agents/youtube_agent.py`.
+
