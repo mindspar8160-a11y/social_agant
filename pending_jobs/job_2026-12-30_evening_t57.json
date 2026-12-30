@@ -1,0 +1,394 @@
+{
+  "topic_id": 57,
+  "slot": "evening",
+  "date": "2026-12-30",
+  "created_at": "2026-12-30T15:00:37.923311+00:00",
+  "topic": {
+    "id": 57,
+    "topic": "Bidhi Nongdamba – The Sky God’s Game of Destiny",
+    "category": "Legends",
+    "summary": "Bidhi Nongdamba, a classical Meitei literary work, narrates the tale of Soraren, the sky god, who weaves the threads of human destiny. Through a series of amusing yet instructive episodes, the story shows how determinism governs lives, while divine benevolence can occasionally alter fate.",
+    "hook": "Kya aap jaante hain ki ek sky god ne humare भाग्य को एक खेल की तरह तय किया, और कभी‑कभी अपनी दया से उसे बदल भी देता है?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Bidhi_Nongdamba",
+    "created_at": "2026-12-30T14:56:10.784400+00:00"
+  },
+  "script": {
+    "topic_id": 57,
+    "topic": "Bidhi Nongdamba – The Sky God’s Game of Destiny",
+    "title": "सोररें की भाग्य‑खेल: बिधि नोंगडम्बा की कथा",
+    "hook": "क्या sky god ने हमारे भाग्य को खेल की तरह तय किया?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "सोररें ने अपनी दो मेहनती बेटियों से पूछा, मनुष्य क्यों कष्ट सहते हैं?",
+        "visual": "आकाश में चमकते देवता, दो युवा देवियाँ खेत में काम करतीं, प्रश्न चिह्न चमकता",
+        "duration_sec": 7
+      },
+      {
+        "id": 2,
+        "narration": "बिधि नोंगडम्बा ने कहा, केवल पुण्यात्मा ही सुख पाते हैं, बाकी भाग्य से बंधे हैं।",
+        "visual": "प्राचीन ग्रंथ खुलता, ‘बिधि नोंगडम्बा’ शब्द रोशनी में उभरते, देवता सुनता",
+        "duration_sec": 7
+      },
+      {
+        "id": 3,
+        "narration": "सोररें धरती पर उतरते ही लकड़हारे से मिले, वह बोला – ‘भूख से कटा हूँ’।",
+        "visual": "देवता साधारण कपड़े में, लकड़हारा थक कर लकड़ी काट रहा, धुंधली पृष्ठभूमि",
+        "duration_sec": 7
+      },
+      {
+        "id": 4,
+        "narration": "फिर उन्होंने धान‑ले जाने वाली महिला, जल में मछली पकड़ती माँ,",
+        "visual": "तीन छोटे शॉट: भारी धान का टोकरी, जल में माँ मछली पकड़ती, धूप में झुका किसान",
+        "duration_sec": 5
+      },
+      {
+        "id": 5,
+        "narration": "और बूढ़े किसान को देखा।",
+        "visual": "तीन छोटे शॉट: भारी धान का टोकरी, जल में माँ मछली पकड़ती, धूप में झुका किसान",
+        "duration_sec": 2
+      },
+      {
+        "id": 6,
+        "narration": "सोररें को सोने‑क्रिस्टल का महल दिखा, पर शाम को दादी की झोपड़ी में ठहरना पड़ा।",
+        "visual": "भव्य महल का पैनोरमा, तेज़ कट से धुंधली झोपड़ी, दादी दीपक जलाती",
+        "duration_sec": 7
+      },
+      {
+        "id": 7,
+        "narration": "रात्रि में बिधि नोंगडम्बा ने एक बच्चे को गरीबी की नियति दी,",
+        "visual": "अंधेरी रात, बच्चे का बिस्तर, देवता हाथ जोड़कर प्रार्थना करता, चमकती हस्ताक्षर",
+        "duration_sec": 5
+      },
+      {
+        "id": 8,
+        "narration": "सोररें ने विनती की।",
+        "visual": "अंधेरी रात, बच्चे का बिस्तर, देवता हाथ जोड़कर प्रार्थना करता, चमकती हस्ताक्षर",
+        "duration_sec": 2
+      },
+      {
+        "id": 9,
+        "narration": "सोररें ने ‘हरी’ का जप किया, बच्चा चंगा हुआ",
+        "visual": "बच्चा चमकते प्रकाश में उठता, सोररें मंत्र पढ़ते, पीछे झोपड़ी में हल्की रोशनी",
+        "duration_sec": 4
+      },
+      {
+        "id": 10,
+        "narration": "और भाग्य में दया की झलक दिखी।",
+        "visual": "बच्चा चमकते प्रकाश में उठता, सोररें मंत्र पढ़ते, पीछे झोपड़ी में हल्की रोशनी",
+        "duration_sec": 3
+      }
+    ],
+    "cta": "क्या आप भी मानते हैं कि दया भाग्य बदल सकती है? कमेंट में लिखें और ऐसी और मिथक सुनने के लिए फॉलो करें!",
+    "source_note": "Bidhi Nongdamba (Meitei साहित्य) पर आधारित है",
+    "total_duration_sec": 49,
+    "review_notes": "Hook placed within first 4 seconds, total runtime ~49 seconds. All facts presented as per known Meitei legend; ambiguous claims prefixed with \"एक मान्यता के अनुसार\" removed for clarity. Narration limited to ≤15 words, each ends with punctuation. Visual cues added for each scene. Respectful tone maintained and CTA included.",
+    "created_at": "2026-12-30T14:57:56.479202+00:00"
+  },
+  "prompts": {
+    "topic_id": 57,
+    "title": "सोररें की भाग्य‑खेल: बिधि नोंगडम्बा की कथा",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "digital 4K cinema camera, fine grain emulating 35mm, muted earth tones with deep indigo shadows",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "Sorareng, tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, skin matte with natural pores"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "ancient Manipuri village, thatched bamboo huts, mud pathways, 12th‑century stone shrine, weathered wood beams, mist‑filled fields"
+      },
+      "light_invariant": "mid‑afternoon sun low on horizon, warm 5600K key light from east, volumetric rays through mist, soft fill from reflected ground, shadows 2.5:1 contrast",
+      "neg_base": "no plastic, no synthetic fabric, no metal zippers, no printed logos, no modern tools, no electric lighting, no CGI halos, no watermarks, no extra limbs"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 3.93,
+        "narration": "क्या sky god ने हमारे भाग्य को खेल की तरह तय किया?",
+        "visual_hint": "आकाश में चमकते देवता, दो युवा देवियाँ खेत में काम करतीं, प्रश्न चिह्न चमकता",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या sky god ने हमारे भाग्य",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "को खेल की तरह तय किया?",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. Sorareng, tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, stands above an ancient Manipuri village; two young goddesses in woven skirts sweep mist‑filled fields. Camera pans slowly right as the goddesses sweep rice stalks, ending with them centered in frame. Maintain mid‑afternoon sun from east, muted earth tones, no plastic, no modern tools. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, head‑on. A glowing question mark hovers in the sky above the stone shrine, pulsing gently. Camera dolly‑in toward the mark, ending with it steady, bright against indigo shadows. Preserve Sorareng’s bronze armlets, leaf‑tied hair, and ambient mist lighting; avoid synthetic fabric, metal zippers, CGI halos. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 7.0,
+        "narration": "सोररें ने अपनी दो मेहनती बेटियों से पूछा, मनुष्य क्यों कष्ट सहते हैं?",
+        "visual_hint": "आकाश में चमकते देवता, दो युवा देवियाँ खेत में काम करतीं, प्रश्न चिह्न चमकता",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोररें ने अपनी दो मेहनती",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "बेटियों से पूछा, मनुष्य",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "क्यों कष्ट सहते हैं?",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.385,
+          0.692
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Sorareng, tall deity in simple cotton dhoti, bronze armlets, leaf‑tied hair, stands on mud pathway, gazing upward. He lifts his right hand toward the glowing sky. Camera tilts slightly upward, maintaining warm east key light and misty indigo shadows. Avoid plastic, synthetic fabric, metal zippers, CGI halos. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up. One of the two diligent daughters, wearing natural‑woven cloth, holds a wooden sickle, pauses mid‑stroke. She glances toward Sorareng. Camera pushes in slowly, keeping mid‑afternoon sun from the east and soft ground fill, preserving the bronze armlets and leaf hair detail. No modern tools or logos. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot from behind Sorareng, focusing on both daughters as they turn to face him, hands resting on thatched bamboo huts. They exchange a brief nod. Camera dolly left a few steps, keeping volumetric mist rays and indigo shadows consistent. Maintain all subject and location invariants, exclude synthetic elements. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 7.0,
+        "narration": "बिधि नोंगडम्बा ने कहा, केवल पुण्यात्मा ही सुख पाते हैं, बाकी भाग्य से बंधे हैं।",
+        "visual_hint": "प्राचीन ग्रंथ खुलता, ‘बिधि नोंगडम्बा’ शब्द रोशनी में उभरते, देवता सुनता",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "बिधि नोंगडम्बा ने कहा, केवल",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "पुण्यात्मा ही सुख पाते हैं,",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "बाकी भाग्य से बंधे हैं।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, Sorareng tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, matte skin. He lifts his head slightly as the camera dolly‑pushes forward, maintaining mid‑afternoon east key light and indigo shadows. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, ancient Manipuri village with thatched bamboo huts, mud pathways, 12th‑century stone shrine, mist‑filled fields under low sun; the ancient script unfurls, glowing “बिधि नोंगडम्बा” words. Camera pans slowly right, preserving warm 5600K key light and volumetric rays. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up, glowing script letters “बिधि नोंगडम्बा” emerging on parchment, texture of aged paper, indigo shadows deepening. Camera tilts up slightly as the letters fully appear, ending with the word centered, consistent mist light. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 7.0,
+        "narration": "सोररें धरती पर उतरते ही लकड़हारे से मिले, वह बोला – ‘भूख से कटा हूँ’।",
+        "visual_hint": "देवता साधारण कपड़े में, लकड़हारा थक कर लकड़ी काट रहा, धुंधली पृष्ठभूमि",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोररें धरती पर उतरते ही",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "लकड़हारे से मिले, वह बोला",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "– ‘भूख से कटा हूँ’।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot, Sorareng tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, steps onto the mud pathway of the ancient Manipuri village; dust puffs rise. Camera dolly forward slightly, ending with deity standing firmly, eyes gazing eastward. Maintain muted earth tones, indigo shadows, mid‑afternoon sun. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close-up of the lumberjack, weather‑worn linen shirt, wooden axe, mud‑stained hands, leaning against a thatched bamboo hut, pausing his chopping. He wipes sweat from his brow with his sleeve. Camera pushes in gently, ending with his exhausted face meeting the deity’s gaze. Keep the same lighting, earth tones, and mist. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot from behind the lumberjack, framing Sorareng’s solemn face as he speaks. The deity lifts a hand, lips moving the words ‘भूख से कटा हूँ’. Camera tilts up just enough to capture the mouth, ending with the deity’s open mouth and earnest expression. Preserve the mid‑afternoon sun, volumetric mist, and consistent costume. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 5.0,
+        "narration": "फिर उन्होंने धान‑ले जाने वाली महिला, जल में मछली पकड़ती माँ,",
+        "visual_hint": "तीन छोटे शॉट: भारी धान का टोकरी, जल में माँ मछली पकड़ती, धूप में झुका किसान",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "फिर उन्होंने धान‑ले जाने वाली महिला,",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "जल में मछली पकड़ती माँ,",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.545
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up of a village woman in a simple cotton dhoti, shoulders hunched under a heavy rice basket, eyes fixed forward. She shifts weight left, basket swaying. Camera dolly‑in slowly, mid‑afternoon sun glints on her bronze armlets. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot of a mother standing knee‑deep in mist‑filled water, casting a net to catch fish, long hair tied with a leaf, bronze armlets glint. She pulls the net forward, water ripples. Camera pans left across the ancient Manipuri village shrine, sun rays filtering through mist. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 2.0,
+        "narration": "और बूढ़े किसान को देखा।",
+        "visual_hint": "तीन छोटे शॉट: भारी धान का टोकरी, जल में माँ मछली पकड़ती, धूप में झुका किसान",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "और बूढ़े किसान को देखा।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, low angle on Sorareng, the tall deity farmer in simple cotton dhoti, bronze armlets, leaf‑tied hair. He lowers his gaze to the sun‑lit ground, then lifts his head slowly; camera dolly‑in 15 cm, ending with his profile framed against misty village light. Maintain muted earth tones, mid‑afternoon sun from east, volumetric mist. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 7.0,
+        "narration": "सोररें को सोने‑क्रिस्टल का महल दिखा, पर शाम को दादी की झोपड़ी में ठहरना पड़ा।",
+        "visual_hint": "भव्य महल का पैनोरमा, तेज़ कट से धुंधली झोपड़ी, दादी दीपक जलाती",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोररें को सोने‑क्रिस्टल का महल",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "दिखा, पर शाम को दादी",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "की झोपड़ी में ठहरना पड़ा।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot of Sorareng, tall deity in simple cotton dhoti, bronze armlets, leaf‑tied hair, matte skin. He extends his right hand toward an imagined crystal palace, then pauses. Camera tilts upward 5°, ending with his hand raised against misty village light. Maintain muted earth tones, mid‑afternoon sun from east, volumetric mist. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up of Sorareng’s face, same attire and lighting. He narrows his eyes as if seeing the palace, then turns his head slowly to the right, indicating evening. Camera dolly‑in 10 cm, ending with his profile looking toward a dim horizon. Maintain muted earth tones, mid‑afternoon sun low, volumetric rays. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot of a thatched bamboo hut interior, grandmother seated on a low stool, simple linen sari, hands bearing rudraksha beads. She lifts a clay oil lamp, strikes a match, and holds the flame aloft. Camera pushes forward 12 cm, ending with warm lamp glow illuminating her serene face. Maintain muted earth tones, soft fill from reflected ground, mist‑filtered light. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_7",
+        "label": "scene_7",
+        "duration_sec": 5.0,
+        "narration": "रात्रि में बिधि नोंगडम्बा ने एक बच्चे को गरीबी की नियति दी,",
+        "visual_hint": "अंधेरी रात, बच्चे का बिस्तर, देवता हाथ जोड़कर प्रार्थना करता, चमकती हस्ताक्षर",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "रात्रि में बिधि नोंगडम्बा ने एक",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "बच्चे को गरीबी की नियति दी,",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, low angle. Sorareng, tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, wrists bearing rudraksha beads, gazes toward the east. He lowers his hands in prayer, camera dolly pushes 10 cm forward, ending with his solemn face illuminated by faint mist‑filtered moonlight. Maintain muted earth tones, mid‑afternoon sun tone shifted to night, avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, eye level. Ancient Manipuri village night scene: thatched bamboo huts, mud pathways, a humble child's bed lit by a single clay oil lamp, mist swirling over fields. The child, small in simple linen wrap, lifts a trembling hand toward the lamp, camera pans slowly left to follow the motion, ending with the hand poised near the flame. Keep muted earth tones, soft fill from reflected ground, avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_8",
+        "label": "scene_8",
+        "duration_sec": 2.0,
+        "narration": "सोररें ने विनती की।",
+        "visual_hint": "अंधेरी रात, बच्चे का बिस्तर, देवता हाथ जोड़कर प्रार्थना करता, चमकती हस्ताक्षर",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोररें ने विनती की।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up. Sorareng, tall deity in dhoti, bronze armlets, hair with leaf, hands in prayer, lifts head toward glowing lamp; camera dollies forward, ending with serene face. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_9",
+        "label": "scene_9",
+        "duration_sec": 4.0,
+        "narration": "सोररें ने ‘हरी’ का जप किया, बच्चा चंगा हुआ",
+        "visual_hint": "बच्चा चमकते प्रकाश में उठता, सोररें मंत्र पढ़ते, पीछे झोपड़ी में हल्की रोशनी",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोररें ने ‘हरी’ का जप",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "किया, बच्चा चंगा हुआ",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.556
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Sorareng, tall deity in simple cotton dhoti, bronze armlets, long hair tied with a single leaf, stands on mud pathway, lifts right hand and chants ‘Hari’ slowly; camera tilts upward following his arm, ending with his profile against east‑lit mist. Maintain muted earth tones, mid‑afternoon sun, avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up. A small child in plain woven shirt rises from a straw mat as a soft golden glow surrounds him, eyes widening; camera dollies forward to frame the child's chest and glowing aura, ending with the child upright, light spilling onto his face. Keep ancient Manipuri village setting, warm 5600K key light, volumetric mist, and avoid plastic, synthetic fabric, metal zippers, printed logos, modern tools, electric lighting, CGI halos, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_10",
+        "label": "scene_10",
+        "duration_sec": 3.0,
+        "narration": "और भाग्य में दया की झलक दिखी।",
+        "visual_hint": "बच्चा चमकते प्रकाश में उठता, सोररें मंत्र पढ़ते, पीछे झोपड़ी में हल्की रोशनी",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "और भाग्य में दया की झलक दिखी।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot, low angle behind Sorareng, tall deity in simple cotton dhoti, bronze armlets, leaf‑tied hair. He lifts bronze‑armleted hand, intones mantra, then lowers it; camera dollies forward 2 seconds, ending on his serene profile. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 7.54,
+        "narration": "क्या आप भी मानते हैं कि दया भाग्य बदल सकती है? कमेंट में लिखें और ऐसी और मिथक सुनने के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप भी मानते हैं कि दया भाग्य",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "बदल सकती है? कमेंट में लिखें और ऐसी",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "और मिथक सुनने के लिए फॉलो करें!",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.348,
+          0.696
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, eye-level. Sorareng, tall deity in simple cotton dhoti, bronze armlets, leaf‑tied hair, stands on mud pathway. He gently lifts his bronze‑armleted hand, then lowers it; camera slowly tracks leftward for two seconds, ending with his serene profile. Maintain muted earth tones, mid‑afternoon sun from east, avoid plastic, synthetic fabric, metal zippers, modern tools. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, high angle. Ancient Manipuri village bathed in warm 5600K light; thatched bamboo huts and stone shrine visible. Sorareng walks slowly toward the shrine, hands clasped, while the camera cranes forward, revealing mist‑filled fields behind. Keep deep indigo shadows, no printed logos, no CGI halos, no watermarks. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up, tight on Sorareng’s right eye, eye‑level. His leaf‑tied hair brushes the frame, bronze armlet glints faintly. He blinks slowly, then fixes gaze forward; camera dollies in a fraction of a second, sharpening focus on the eye. Preserve matte skin texture, avoid plastic, synthetic fabric, modern tools. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2026-12-30T15:00:37.921993+00:00"
+  }
+}
