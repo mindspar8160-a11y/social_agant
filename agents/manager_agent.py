@@ -230,19 +230,25 @@ def generate_seo_metadata(topic_id: int) -> dict[str, Any]:
   cat = str(rec.get("category") or "Mythology").strip()
 
   seo: dict[str, Any] = {}
-  prompt = f"""Create high-CTR YouTube Shorts and Instagram Reels metadata for this Indian Mythology video.
+  prompt = f"""Create viral, high-CTR YouTube Shorts and Instagram Reels metadata for this Indian Mythology video.
 Topic: {topic_title}
 Category: {cat}
 Hook: {hook}
 Summary: {summary}
 Channel Winning Patterns: {brief.get('winning_patterns', [])}
 
+Rules:
+- `youtube_title`: High-curiosity Hindi+English title under 90 chars (e.g. a bold question or shocking secret + 1 emoji + `#Shorts`).
+- `youtube_description`: 2 punchy curiosity lines + 1 comment CTA ("Comment Har Har Mahadev / Jai Shri Ram / Radhe Radhe" matching the deity) + 6 high-reach hashtags.
+- `youtube_tags`: 10-12 searchable tags mixing Hindi/English mythology terms (e.g. Shorts, IndianMythology, SanatanDharma, HinduMythology, Puranas, HindiStories, {cat}, plus the deity/character name).
+- `instagram_caption`: Scroll-stopping hook line + 2 short story tease lines + 1 save/share CTA + 12-15 high-reach Instagram Reels hashtags (#SanatanDharma #IndianMythology #HinduMythology #BhaktiReels #ViralReels #TrendingReels #HindiStory #MythologyFacts #{cat.replace(' ', '')} + deity/character hashtags).
+
 Return ONLY valid JSON with these exact keys:
 {{
-  "youtube_title": "Catchy Hindi+English Shorts title under 90 chars with #Shorts",
-  "youtube_description": "2-3 engaging lines + 5 relevant hashtags",
-  "youtube_tags": ["Shorts", "IndianMythology", "SanatanDharma", "Hindi", "{cat}"],
-  "instagram_caption": "Punchy hook + 2 short lines + 8-12 viral Hindi/mythology hashtags"
+  "youtube_title": "",
+  "youtube_description": "",
+  "youtube_tags": [],
+  "instagram_caption": ""
 }}"""
   try:
     import llm_client
@@ -251,21 +257,33 @@ Return ONLY valid JSON with these exact keys:
             {"role": "system", "content": "You are a YouTube Shorts & Instagram Reels growth SEO expert. Return JSON only."},
             {"role": "user", "content": prompt},
         ],
-        temperature=0.7,
+        temperature=0.75,
         timeout=30,
     )
     seo = search_agent.extract_json_object(content)
   except Exception as exc:
     print(f"[warn] Manager SEO LLM fallback: {exc}")
 
+  cat_tag = cat.replace(" ", "")
   if not seo.get("youtube_title"):
-    seo["youtube_title"] = f"{topic_title[:85]} #Shorts"
+    seo["youtube_title"] = f"{topic_title[:80]} 🔥 #Shorts"
   if not seo.get("youtube_description"):
-    seo["youtube_description"] = f"{hook}\n\n{summary}\n\n#SanatanDharma #IndianMythology #Shorts"
+    seo["youtube_description"] = (
+        f"{hook}\n\n{summary}\n\n"
+        f"#SanatanDharma #IndianMythology #HinduMythology #{cat_tag} #HindiStories #Shorts"
+    )
   if not seo.get("youtube_tags"):
-    seo["youtube_tags"] = ["Shorts", "IndianMythology", "SanatanDharma", "Hindi", cat]
+    seo["youtube_tags"] = [
+        "Shorts", "IndianMythology", "SanatanDharma", "HinduMythology",
+        "Puranas", "HindiStories", "MythologyFacts", cat,
+    ]
   if not seo.get("instagram_caption"):
-    seo["instagram_caption"] = f"{topic_title}\n\n{hook}\n\n#SanatanDharma #IndianMythology #{cat.replace(' ', '')} #Reels #ViralReels"
+    seo["instagram_caption"] = (
+        f"{topic_title} 🔥\n\n{hook}\n\n"
+        f"Save & share with someone who loves Sanatan stories! 🙏\n\n"
+        f"#SanatanDharma #IndianMythology #HinduMythology #{cat_tag} "
+        f"#BhaktiReels #MythologyFacts #HindiStory #ViralReels #TrendingReels #ReelsIndia"
+    )
 
   (tdir / "seo_meta.json").write_text(json.dumps(seo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
   return seo
