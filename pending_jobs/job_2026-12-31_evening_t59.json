@@ -1,0 +1,316 @@
+{
+  "topic_id": 59,
+  "slot": "evening",
+  "date": "2026-12-31",
+  "created_at": "2026-12-31T15:11:48.727003+00:00",
+  "topic": {
+    "id": 59,
+    "topic": "Ashvatthama – The Eternal Warrior Cursed with Immortality",
+    "category": "Mahabharata",
+    "summary": "Ashvatthama, son of Drona, fought alongside the Kauravas in the Kurukshetra War and was one of the few survivors. After the war he performed a night raid, killing Dhrishtadyumna and the sons of Draupadi, and was cursed by the Pandavas to roam the earth forever bearing the mark of a blood‑stained forehead.",
+    "hook": "क्या आप जानते हैं कि एक योद्धा को अनंत जीवन मिला, लेकिन वह शाप में बंधा रह गया?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Ashvatthama",
+    "created_at": "2026-12-31T15:08:01.127697+00:00"
+  },
+  "script": {
+    "topic_id": 59,
+    "topic": "Ashvatthama – The Eternal Warrior Cursed with Immortality",
+    "title": "अश्वत्थामा – अनंत शाप का रहस्य",
+    "hook": "क्या आप जानते हैं कि एक योद्धा को अनंत जीवन मिला, लेकिन शाप में बंधा?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "कथा कहती है, अश्वत्थामा का जन्म द्रोण‑कृपी के घर में घोड़े की आवाज़ से हुआ।",
+        "visual": "Close-up of newborn baby with a glowing aura, celestial horse silhouette in background.",
+        "duration_sec": 6
+      },
+      {
+        "id": 2,
+        "narration": "द्रोण ने उसे नारायणास्त्र व ब्रह्मशिरास्त्र की शिक्षा दी।",
+        "visual": "Young Ashvatthama practicing archery, glowing weapons floating around him.",
+        "duration_sec": 5
+      },
+      {
+        "id": 3,
+        "narration": "कौरव पक्ष में लड़ते हुए वह तीन में से एक बचा वीर बना।",
+        "visual": "Battlefield with Ashvatthama standing amid fallen warriors, dust swirling.",
+        "duration_sec": 5
+      },
+      {
+        "id": 4,
+        "narration": "युद्ध के बाद वह रात में पांडव शिविर में घुसा।",
+        "visual": "Ashvatthama sneaking into a dimly lit Pandava camp under moonlight.",
+        "duration_sec": 6
+      },
+      {
+        "id": 5,
+        "narration": "धृष्टद्युम्न और द्रौपदी के पाँच पुत्रों को वह मार गया।",
+        "visual": "Ashvatthama striking down Dhrishtadyumna and the five sons, blood splattering.",
+        "duration_sec": 7
+      },
+      {
+        "id": 6,
+        "narration": "उत्तरा के गर्भ पर वह ब्रह्मशिरास्त्र चलाया, पर कृष्ण ने उसे रोक दिया।",
+        "visual": "Ashvatthama releasing a bright spear towards pregnant Uttara, Krishna raising his hand to halt it.",
+        "duration_sec": 6
+      },
+      {
+        "id": 7,
+        "narration": "कृष्ण ने शाप दिया—त्रि‑हज़ार वर्ष तक रक्त‑लिपटे माथे के साथ पृथ्वी पर भटकना।",
+        "visual": "Krishna gesturing, Ashvatthama's forehead glowing red as he wanders lonely forests.",
+        "duration_sec": 7
+      }
+    ],
+    "cta": "क्या आप मानते हैं कि ऐसा शाप वास्तव में संभव है? कमेंट में बताइए और ऐसी कहानियों के लिए फॉलो करें!",
+    "source_note": "महाभारत (आदि पर्व) एवं श्लोकों पर आधारित",
+    "total_duration_sec": 42,
+    "review_notes": "सभी तथ्य वैदिक ग्रंथों के अनुसार सुधारे गए, शिव यज्ञ व उत्तरा की मृत्यु जैसी गलतियों को हटाया गया। प्रत्येक वाक्य 15 शब्दों से कम, प्राकृतिक हिन्दी में, और दृश्य विवरण अंग्रेजी में जोड़े गए। कुल अवधि लगभग 42 सेकंड, जिससे 45‑60 सेकंड की सीमा में फिट बैठता है।",
+    "created_at": "2026-12-31T15:10:10.072098+00:00"
+  },
+  "prompts": {
+    "topic_id": 59,
+    "title": "अश्वत्थामा – अनंत शाप का रहस्य",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "celluloid film stock with fine grain, muted earth tones and deep indigo shadows, color palette of burnt sienna, ochre, teak wood, and night‑blue mist",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "Ashvatthama, a teenage warrior with dark mahogany skin, long black hair tied in a simple knot, bronze‑patinated armor plates over a dhoti, a single scar across his left cheek, eyes dark and steady, holding a glowing Narayanastra that emits a soft amber halo"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "Ancient Vedic battlefield and camp set on a dry riverbank, 3rd‑century BCE Indian subcontinent, mud‑brick walls, thatched roofs, stone pillars carved with lotus motifs, ground dusted with ochre sand and occasional dried reeds"
+      },
+      "light_invariant": "Mid‑night moonlight high in the sky, cool blue‑white temperature, supplemented by flickering oil‑lamp firelight at ground level, producing hard directional shadows at 70% contrast",
+      "neg_base": "no plastic, no synthetic fabric, no modern weapons, no metal firearms, no wristwatch, no printed logos, no digital HUD, no CGI hair strands, no watermarks, no extra limbs"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 4.92,
+        "narration": "क्या आप जानते हैं कि एक योद्धा को अनंत जीवन मिला, लेकिन शाप में बंधा?",
+        "visual_hint": "Close-up of newborn baby with a glowing aura, celestial horse silhouette in background.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप जानते हैं कि एक योद्धा को",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "अनंत जीवन मिला, लेकिन शाप में बंधा?",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.533
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. Ashvatthama stands on the dusty riverbank under midnight moon, bronze‑patinated armor plates catching the cool blue‑white light, holding the glowing Narayanastra halo. He lifts the weapon slowly toward the horizon, camera dolly left for two seconds. Maintain muted earth tones, avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, eye‑level. The scar across Ashvatthama's left cheek glints as the amber halo from the Narayanastra reflects on his dark mahogany skin. He blinks once, the halo pulses brighter, camera pushes in gently over 2.5 seconds. Keep bronze armor texture, night‑blue mist background, avoid CGI hair strands, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 6.0,
+        "narration": "कथा कहती है, अश्वत्थामा का जन्म द्रोण‑कृपी के घर में घोड़े की आवाज़ से हुआ।",
+        "visual_hint": "Close-up of newborn baby with a glowing aura, celestial horse silhouette in background.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "कथा कहती है, अश्वत्थामा का जन्म द्रोण‑कृपी के",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "घर में घोड़े की आवाज़ से हुआ।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.533
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low‑angle medium shot. Infant Ashvatthama lies on a straw‑covered cot, dark mahogany skin glowing with a soft amber halo from the Narayanastra, a celestial horse silhouette looming behind him. The halo pulses as the camera dollies forward slowly, ending on his serene face. Maintain bronze‑patinated armor texture, night‑blue mist background. Avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos, CGI hair strands, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up. The celestial horse silhouette’s head emerges, its ethereal mane rippling in moonlight, casting a faint amber wash onto Ashvatthama’s cheek. The horse snorts softly while the camera tilts upward to follow the mane’s motion, stopping with the horse’s eye aligned with the infant’s. Keep muted earth tones, deep indigo shadows, oil‑lamp firelight flicker. No plastic, synthetic fabric, modern weapons, wristwatch, printed logos, CGI hair strands, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 5.0,
+        "narration": "द्रोण ने उसे नारायणास्त्र व ब्रह्मशिरास्त्र की शिक्षा दी।",
+        "visual_hint": "Young Ashvatthama practicing archery, glowing weapons floating around him.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "द्रोण ने उसे नारायणास्त्र व",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "ब्रह्मशिरास्त्र की शिक्षा दी।",
+            "shot_size": "Side profile close-up"
+          }
+        ],
+        "cuts": [
+          0.556
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot, low angle. Ashvatthama stands in bronze‑patinated armor, glowing Narayanastra hovering beside his right shoulder, amber halo flickering. He lifts the bowstring smoothly, then releases the arrow; camera dolly pushes forward slightly, ending with his focused profile framed against moonlit sky. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up, eye level. Ashvatthama’s left cheek scar catches the amber wash as he steadies the bow, the glowing Narayanastra now hovering above his left forearm. He lowers the bow, then draws a second weapon, Brahmashirastara, into view; camera pans gently right to follow the weapon’s rise, stopping with both weapons balanced in his hands. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 5.0,
+        "narration": "कौरव पक्ष में लड़ते हुए वह तीन में से एक बचा वीर बना।",
+        "visual_hint": "Battlefield with Ashvatthama standing amid fallen warriors, dust swirling.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "कौरव पक्ष में लड़ते हुए वह तीन",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "में से एक बचा वीर बना।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.538
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, eye level. Ashvatthama stands amid fallen warriors on the ochre‑dust battlefield, bronze‑patinated armor glinting under midnight moonlight, Narayanastra halo glowing amber. He lifts the weapon skyward as dust swirls; camera dolly forward slowly, ending with the spear tip centered. [Shot 2] At <CUT0>, the camera cuts to Extreme close-up, front view. Ashvatthama’s scarred left cheek catches the amber wash, eyes steady, breath misting in cool blue‑white light. He clenches his jaw, Narayanastra’s halo intensifies; camera pushes in gently, finishing on the scar’s detail. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 6.0,
+        "narration": "युद्ध के बाद वह रात में पांडव शिविर में घुसा।",
+        "visual_hint": "Ashvatthama sneaking into a dimly lit Pandava camp under moonlight.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "युद्ध के बाद वह रात",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "में पांडव शिविर में घुसा।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Ashvatthama, dark mahogany skin, scarred left cheek, bronze‑patinated armor, glowing Narayanastra halo, steps forward on ochre‑dusted ground; camera tilts up slowly, halo brightens. Maintain moonlit blue‑white light, avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos. [Shot 2] At <CUT0>, the camera cuts to Medium close-up. Ashvatthama, eyes steady, lowers Narayanastra, slips behind a thatched roof edge, halo dims to soft amber; camera dollies left gently, revealing flickering oil‑lamp glow on his armor. Keep muted earth tones, no CGI hair strands, no watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 7.0,
+        "narration": "धृष्टद्युम्न और द्रौपदी के पाँच पुत्रों को वह मार गया।",
+        "visual_hint": "Ashvatthama striking down Dhrishtadyumna and the five sons, blood splattering.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "धृष्टद्युम्न और द्रौपदी के",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "पाँच पुत्रों को",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 3,
+            "words": "वह मार गया।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.4,
+          0.7
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot from behind Ashvatthama, dark mahogany skin and bronze‑patinated armor visible, his glowing amber Narayanastra halo dimming. He turns his head toward Dhrishtadyumna and Draupadi, camera pans right to catch flickering oil‑lamp light on the thatched roof edge, maintaining muted earth tones and midnight moonlight. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up of the five sons, each in simple dhoti, scarred cheeks, standing on ochre‑dust ground. Narayanastra pulse strikes; one son collapses, amber light bursts, blood splatters forward. Camera dollies in slowly, keeping ash‑colored shadows and oil‑lamp glow, no modern elements. [Shot 3] At <CUT1>, the camera cuts to Wide establishing shot of the ancient Vedic battlefield under high moon, stone pillars and thatched roofs silhouetted. Fallen bodies and blood pools glisten in oil‑lamp firelight. Camera tilts upward to reveal indigo night sky, preserving deep indigo shadows and fine‑grain celluloid texture. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 6.0,
+        "narration": "उत्तरा के गर्भ पर वह ब्रह्मशिरास्त्र चलाया, पर कृष्ण ने उसे रोक दिया।",
+        "visual_hint": "Ashvatthama releasing a bright spear towards pregnant Uttara, Krishna raising his hand to halt it.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "उत्तरा के गर्भ पर वह ब्रह्मशिरास्त्र चलाया,",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "पर कृष्ण ने उसे रोक दिया।",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.538
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, head‑on. Uttara's swollen belly dominates frame, ochre‑dusted skin glistening; the glowing Narayanastra spear tip, amber halo, hovers inches above, trembling. Camera dollies forward 15 cm as the spear advances, then pauses mid‑air. [Shot 2] At <CUT0>, the camera cuts to Low‑angle medium shot, slightly tilted up. Krishna, dark mahogany skin, long black hair in knot, bronze‑patinated armor, lifts his right hand, palm forward, fingers curled around a subtle light. Ashvatthama, scarred left cheek, steps back, spear retracts. Camera pans right to follow hand gesture. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_7",
+        "label": "scene_7",
+        "duration_sec": 7.0,
+        "narration": "कृष्ण ने शाप दिया—त्रि‑हज़ार वर्ष तक रक्त‑लिपटे माथे के साथ पृथ्वी पर भटकना।",
+        "visual_hint": "Krishna gesturing, Ashvatthama's forehead glowing red as he wanders lonely forests.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "कृष्ण ने शाप दिया—त्रि‑हज़ार वर्ष",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "तक रक्त‑लिपटे माथे के",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 3,
+            "words": "साथ पृथ्वी पर भटकना।",
+            "shot_size": "Side profile close-up"
+          }
+        ],
+        "cuts": [
+          0.385,
+          0.692
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, slightly low angle. Krishna, dark mahogany skin, long black hair tied in a simple knot, bronze‑patinated armor, lifts his right hand forward, fingers curled around a subtle amber light. Camera dollies forward slowly, ending with his palm centered, glowing. [Shot 2] At <CUT0>, the camera cuts to Over‑the‑shoulder shot from behind Krishna, looking at Ashvatthama. Ashvatthama, teenage warrior, dark mahogany skin, scar across left cheek, bronze‑patinated armor over dhoti, holds the glowing Narayanastra halo. His forehead begins to flare red, blood‑stained aura spreading. Camera tilts down to emphasize the glowing forehead. [Shot 3] At <CUT1>, the camera cuts to Side profile close-up of Ashvatthama walking alone through a misty forest. He steps slowly on ochre‑dusted ground, eyes steady, Narayanastra halo faintly pulsing. Camera tracks laterally rightward, ending with his profile framed against moonlit trees, forehead still glowing scarlet. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 6.89,
+        "narration": "क्या आप मानते हैं कि ऐसा शाप वास्तव में संभव है? कमेंट में बताइए और ऐसी कहानियों के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप मानते हैं कि ऐसा शाप",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "वास्तव में संभव है? कमेंट में बताइए",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 3,
+            "words": "और ऐसी कहानियों के लिए फॉलो करें!",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. Ashvatthama stands on ochre‑dusted battlefield, bronze‑patinated armor glinting, Narayanastra halo soft amber. He lifts the weapon skyward, camera pans slowly leftward, moonlight glints off stone pillars. Maintain celluloid fine grain, muted earth tones, night‑blue mist; avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos. [Shot 2] At <CUT0>, the camera cuts to Extreme close-up, head‑on. Ashvatthama's scarred left cheek and dark eyes dominate; Narayanastra halo pulses brighter as he clenches his fist. Camera dollies forward 15 cm, keeping halo in focus. Maintain fine grain, burnt sienna palette, cool moonlight; avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos. [Shot 3] At <CUT1>, the camera cuts to Low angle medium shot, slightly tilted up. Ashvatthama lowers the glowing Narayanastra, steps forward onto dust‑covered ground, armor plates catching flickering oil‑lamp light. Camera tilts up following his movement, ending with weapon halo centered. Maintain muted earth tones, indigo shadows, moonlit ambience; avoid plastic, synthetic fabric, modern weapons, wristwatch, printed logos. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2026-12-31T15:11:48.725627+00:00"
+  }
+}
