@@ -1,0 +1,373 @@
+{
+  "topic_id": 58,
+  "slot": "morning",
+  "date": "2026-12-31",
+  "created_at": "2026-12-31T03:35:15.021293+00:00",
+  "topic": {
+    "id": 58,
+    "topic": "Anasuya – The Ascetic Mother Who Blessed the Cosmos",
+    "category": "Legends",
+    "summary": "Anasuya, the devoted wife of sage Atri and daughter of Devahuti, lived an austere life in the forest and possessed miraculous powers. She is celebrated as the mother of the divine trio—Dattatreya, the moon god Chandra, and the fiery sage Durvasa—and even served Sita and Rama during their exile, giving Sita an ointment that preserved her beauty forever.",
+    "hook": "क्या आप जानते हैं कि एक साधु पत्नी ने तीन दिव्य व्यक्तियों को जन्म दिया और रावण के समय सीता को अमर सौंदर्य का वरदान दिया?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Anasuya",
+    "created_at": "2026-12-31T03:30:24.062590+00:00"
+  },
+  "script": {
+    "topic_id": 58,
+    "topic": "Anasuya – The Ascetic Mother Who Blessed the Cosmos",
+    "title": "अनसूया: वह माँ जिसने त्रिदेवों को जन्म दिया",
+    "hook": "क्या आप जानते हैं कि एक साधु पत्नी ने तीन दिव्य बच्चों को जन्म दिया?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "अनसूया, देवहूति की बेटी, ऋषि अत्रि की पत्नी बन गई।",
+        "visual": "Forest hermitage; Anasuya in simple white sari, Atri meditating under trees.",
+        "duration_sec": 6
+      },
+      {
+        "id": 2,
+        "narration": "एक दिन त्रिदेव ब्रह्मा, विष्णु, शिव ने भिक्षु रूप में उनका परीक्षण किया।",
+        "visual": "Three divine figures in monk robes approaching the hermitage, holding staffs.",
+        "duration_sec": 7
+      },
+      {
+        "id": 3,
+        "narration": "उन्होंने माँ से कहा, “हमारी सेवा करो, लेकिन हमें बिना वस्त्र के देखो।”",
+        "visual": "Deities speaking, Anasuya looking surprised but composed.",
+        "duration_sec": 7
+      },
+      {
+        "id": 4,
+        "narration": "अनसूया ने अपनी पवित्रता से उन्हें अपने ही बच्चों में बदल दिया।",
+        "visual": "Light envelops the three; they transform into infant forms glowing softly.",
+        "duration_sec": 6
+      },
+      {
+        "id": 5,
+        "narration": "वे बच्चे दत्तात्रेय, चंद्र और दुर्वास के रूप में जन्मे।",
+        "visual": "Three babies appear: one with moon halo, one with trident, one with fire aura.",
+        "duration_sec": 7
+      },
+      {
+        "id": 6,
+        "narration": "देवताओं ने अनसूया को आशीर्वाद दिया—संतोष, मोक्ष और असीम शक्ति।",
+        "visual": "Divine silhouettes bestow a radiant boon over Anasuya, who bows gratefully.",
+        "duration_sec": 6
+      },
+      {
+        "id": 7,
+        "narration": "वनवास में राम‑सीता को अनसूया ने सौंदर्य की औषधि दी।",
+        "visual": "Anasuya handing a golden ointment to a radiant Sita, Rama watching respectfully.",
+        "duration_sec": 8
+      },
+      {
+        "id": 8,
+        "narration": "सतीशक्ति से सीता का रूप अटल रहा,",
+        "visual": "Sita glowing, forest background serene; Anasuya smiles with folded hands.",
+        "duration_sec": 3
+      },
+      {
+        "id": 9,
+        "narration": "और कथा अनसूया की शुद्धता को याद दिलाती है।",
+        "visual": "Sita glowing, forest background serene; Anasuya smiles with folded hands.",
+        "duration_sec": 4
+      }
+    ],
+    "cta": "क्या आप भी अनसूया जैसी निःस्वार्थता चाहते हैं? कमेंट में लिखिए और ऐसी कहानियों के लिए फॉलो करें!",
+    "source_note": "भगवतम् पुराण, मार्कण्डेय पुराण, रामायण में वर्णित कथा पर आधारित",
+    "total_duration_sec": 54,
+    "review_notes": "Removed inaccurate Shandili and Rahu episodes, kept only canon events of Trimurti test, birth of Dattatreya, Chandra, Durvasa, and Sita's ointment. Ensured each narration ≤15 words, added natural Hindi flow, maintained 45‑60 sec total, and provided clear English visual cues.",
+    "created_at": "2026-12-31T03:32:53.903275+00:00"
+  },
+  "prompts": {
+    "topic_id": 58,
+    "title": "अनसूया: वह माँ जिसने त्रिदेवों को जन्म दिया",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "film stock with fine grain, muted earth tones and deep indigo shadows, color palette of ochre, burnt sienna, forest green, and twilight blue",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "Anasuya, middle‑aged woman, long black hair bound in a simple plait, wearing a plain white cotton sari with natural fiber texture, bare feet on earth, skin matte with subtle oil sheen"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "Ancient forest hermitage, 4th‑century Indian ascetic hut built of stone and thatch, surrounding dense teak forest, ground covered with leaf litter and dry grass, wooden platform for sitting"
+      },
+      "light_invariant": "Sunset low sun at 30° elevation, warm 3200K key light from west, volumetric rays piercing canopy, soft fill from reflected ground, shadows deep but retaining detail",
+      "neg_base": "no plastic, no synthetic fabric, no metal zippers, no printed logos, no modern footwear, no electric lighting, no CGI grid, no watermarks, no extra limbs"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 4.92,
+        "narration": "क्या आप जानते हैं कि एक साधु पत्नी ने तीन दिव्य बच्चों को जन्म दिया?",
+        "visual_hint": "Forest hermitage; Anasuya in simple white sari, Atri meditating under trees.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप जानते हैं कि एक साधु पत्नी",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "ने तीन दिव्य बच्चों को जन्म दिया?",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.533
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, eye‑level. Anasuya, middle‑aged woman in plain white cotton sari, bare feet, simple plait, stands on the wooden platform of the 4th‑century stone‑thatched hermitage; dense teak forest surrounds. She steps forward slowly as the camera pans right, ending centered with the hut silhouette behind her. Maintain fine‑grain film look, muted earth tones, sunset key light from west, deep indigo shadows. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, head‑on. Anasuya’s right hand, wrist adorned with a single rudraksha bead bracelet, lifts gently toward her face; her fingers curl around an invisible infant’s outline. Camera dollies in steadily, stopping when her hand is near her cheek, eyes softly focused. Preserve the same sari texture, matte skin sheen, sunset lighting, and forest ambience. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 6.0,
+        "narration": "अनसूया, देवहूति की बेटी, ऋषि अत्रि की पत्नी बन गई।",
+        "visual_hint": "Forest hermitage; Anasuya in simple white sari, Atri meditating under trees.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "अनसूया, देवहूति की बेटी, ऋषि",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "अत्रि की पत्नी बन गई।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot of Anasuya standing on the leaf‑covered platform, plain white cotton sari matte, bare feet on earth, long black hair plaited; she lifts her left hand upward, camera cranes up slightly, ending with hand raised toward the sunset sky. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up of Anasuya, plain white sari, rudraksha bead bracelet on wrist, eyes soft; she turns her head gently toward meditating Rishi Atri seated beside her, camera dollies forward a few inches, ending with her gaze meeting his. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 7.0,
+        "narration": "एक दिन त्रिदेव ब्रह्मा, विष्णु, शिव ने भिक्षु रूप में उनका परीक्षण किया।",
+        "visual_hint": "Three divine figures in monk robes approaching the hermitage, holding staffs.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "एक दिन त्रिदेव ब्रह्मा, विष्णु,",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "शिव ने भिक्षु रूप",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 3,
+            "words": "में उनका परीक्षण किया।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.385,
+          0.692
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot, low angle behind Brahma in simple monk robe, his staff resting on his shoulder; Brahma gazes toward Vishnu in matching robe, who holds a wooden staff upright. Camera tracks forward two steps, ending as their eyes meet. Maintain sunset lighting, earthy palette. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up of Shiva in monk robe, long black hair partially visible, rudraksha bracelet on wrist, holding a staff angled upward. He gently lifts the staff forward. Camera slowly pushes in, stopping with his face filling the frame. Maintain warm sunset light. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. [Shot 3] At <CUT1>, the camera cuts to Wide establishing shot of the ancient forest hermitage at sunset; three divine monks—Brahma, Vishnu, Shiva—approach the stone‑thatched hut, staffs aligned, bare feet treading leaf litter. Camera dollies left as they enter frame, ending with their silhouettes against the glowing canopy. Maintain lighting invariants. Avoid plastic, synthetic fabric, metal zippers, printed logos, modern footwear, electric lighting, CGI grid, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 7.0,
+        "narration": "उन्होंने माँ से कहा, “हमारी सेवा करो, लेकिन हमें बिना वस्त्र के देखो।”",
+        "visual_hint": "Deities speaking, Anasuya looking surprised but composed.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "उन्होंने माँ से कहा, “हमारी",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "सेवा करो, लेकिन हमें",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 3,
+            "words": "बिना वस्त्र के देखो।”",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.385,
+          0.692
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close‑up, eye level on Anasuya’s face; her matte skin glows in sunset key light. She lifts her left hand, fingertips brushing a rudraksha bead, while the camera gently dollies forward, ending with her composed, surprised gaze. Maintain fine‑grain film, earth‑tone palette, no plastic, no metal, no modern items. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot, looking up at Anasuya seated on the wooden platform, deities’ silhouettes faint behind her. She steadies her right foot on leaf litter, then slowly lowers it, grounding herself as the camera tilts up slightly, preserving the warm 3200K lighting and ancient forest setting. Avoid synthetic fabrics, metal zippers, modern footwear. [Shot 3] At <CUT1>, the camera cuts to Medium close‑up, front view of Anasuya’s torso and upper arms; she folds her hands over her lap, the plain white sari draping naturally. She inhales deeply, then exhales, causing a subtle sway of the fabric as the camera pans left a few centimeters, ending with her serene posture. Keep film stock look, muted palette, no CGI, no watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 6.0,
+        "narration": "अनसूया ने अपनी पवित्रता से उन्हें अपने ही बच्चों में बदल दिया।",
+        "visual_hint": "Light envelops the three; they transform into infant forms glowing softly.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "अनसूया ने अपनी पवित्रता से उन्हें",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "अपने ही बच्चों में बदल दिया।",
+            "shot_size": "Side profile close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot, low angle, Anasuya in plain white cotton sari, long black plait, bare feet visible on leaf‑littered platform; she lifts her right hand, palm upward, as warm sunset rays swirl around her shoulders, camera dolly slowly forward to tighten focus, ending with her hand hovering, light halo forming. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up, eye‑level, Anasuya’s left profile framed against the indigo‑tinged canopy; she exhales gently, fabric of sari ripples, a soft golden glow expands from her chest, camera tilts slightly upward following the glow, concluding with infant silhouettes emerging, bathed in twilight blue light. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 7.0,
+        "narration": "वे बच्चे दत्तात्रेय, चंद्र और दुर्वास के रूप में जन्मे।",
+        "visual_hint": "Three babies appear: one with moon halo, one with trident, one with fire aura.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "वे बच्चे दत्तात्रेय, चंद्र",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "और दुर्वास के",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 3,
+            "words": "रूप में जन्मे।",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.4,
+          0.7
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, eye‑level. Ancient forest hermitage glows in twilight blue; three infants appear on the leaf‑covered platform—one haloed by pale moonlight, one bearing a bronze trident, one surrounded by a flickering fire aura. Camera slowly dollies forward, revealing each child sequentially. Maintain fine‑grain film look, ochre‑sienna palette, warm 3200K west key light, no plastic or modern objects. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, front angle. The moon‑halo infant’s round face fills the frame; tiny hands clutch a silk‑like cloth, eyes wide. Camera gently pushes in, tightening focus on the luminous halo expanding outward. Preserve Anasuya’s white sari texture in background, soft indigo shadows, avoid synthetic fabrics, metal zippers, CGI artifacts. [Shot 3] At <CUT1>, the camera cuts to Low angle medium shot, slightly upward. The fire‑aura baby stands on the platform, flames dancing around its torso, casting warm amber light upward. Camera tilts up following the rising sparks, ending on the child's determined gaze. Keep forest canopy dim, deep indigo shadows, no modern footwear, no electric lighting, maintain muted earth tones. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 6.0,
+        "narration": "देवताओं ने अनसूया को आशीर्वाद दिया—संतोष, मोक्ष और असीम शक्ति।",
+        "visual_hint": "Divine silhouettes bestow a radiant boon over Anasuya, who bows gratefully.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "देवताओं ने अनसूया को आशीर्वाद",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "दिया—संतोष, मोक्ष और असीम शक्ति।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, front. Anasuya in plain white cotton sari stands on the stone platform, bare feet on leaf litter; divine silhouettes emerge behind her, golden light spilling over her shoulders. Camera dolly‑in slowly as she bows deeper, ending with her hands together at chest. [Shot 2] At <CUT0>, the camera cuts to Over-the-shoulder shot, looking over Anasuya's right shoulder toward the silhouettes. Radiant beams cascade forward, illuminating her face; she lifts her head, eyes widening. Camera pans gently right to follow the light, ending with her gaze fixed upward, silhouette arms outstretched. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_7",
+        "label": "scene_7",
+        "duration_sec": 8.0,
+        "narration": "वनवास में राम‑सीता को अनसूया ने सौंदर्य की औषधि दी।",
+        "visual_hint": "Anasuya handing a golden ointment to a radiant Sita, Rama watching respectfully.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "वनवास में राम‑सीता को",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "अनसूया ने सौंदर्य",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "की औषधि दी।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.4,
+          0.7
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, Anasuya in plain white cotton sari, long black hair plaited, bare feet on leaf‑covered earth. She lifts her right hand, holding a golden ointment jar, then gently extends it forward. Camera tracks slightly left, ending with her hand poised toward off‑screen Sita. Maintain film‑stock fine grain, muted earth tones, sunset key light from west. Avoid plastic, metal zippers, modern footwear, CGI. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, ancient forest hermitage at sunset, stone‑thatched hut silhouetted against teal sky, dense teak canopy. Anasuya stands center, Rama appears slightly behind her, both facing radiant Sita who steps into light. Anasuya steps forward, offering the ointment; Rama bows respectfully. Camera pans slowly right, revealing the platform and leaf litter. Keep same palette, warm 3200K lighting. No synthetic fabric, metal, modern items. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up of Anasuya's hands, white sari sleeves, rudraksha beads on wrists, fingers gripping the golden ointment tube. She squeezes a single drop onto Sita's palm, then releases the jar. Camera remains locked, focusing on the gleam of gold against matte skin. Preserve fine‑grain film look, indigo shadows, sunset glow. Exclude plastic, metal zippers, modern footwear, electric lighting, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_8",
+        "label": "scene_8",
+        "duration_sec": 3.0,
+        "narration": "सतीशक्ति से सीता का रूप अटल रहा,",
+        "visual_hint": "Sita glowing, forest background serene; Anasuya smiles with folded hands.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सतीशक्ति से सीता का रूप अटल रहा,",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Anasuya, middle‑aged woman in plain white cotton sari, bare feet on leaf‑littered earth, smiles gently as Sita glows beside her on the wooden platform. Anasuya folds hands in blessing, camera dolly‑in slowly, ending with both faces illuminated by sunset’s warm 3200K glow. Maintain fine‑grain film look, indigo shadows, ochre palette. Avoid plastic, synthetic fabric, metal zippers, modern footwear, electric lighting, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_9",
+        "label": "scene_9",
+        "duration_sec": 4.0,
+        "narration": "और कथा अनसूया की शुद्धता को याद दिलाती है।",
+        "visual_hint": "Sita glowing, forest background serene; Anasuya smiles with folded hands.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "और कथा अनसूया की शुद्धता",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "को याद दिलाती है।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.556
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, front angle. Anasuya, middle‑aged woman in plain white cotton sari, bare feet on leaf‑littered earth, smiles as Sita glows beside her on the wooden platform. Anasuya lifts her right hand in blessing, camera dolly‑in slowly, ending with both faces illuminated by sunset’s warm 3200K glow. Maintain fine‑grain film look, indigo shadows, ochre palette. Avoid plastic, synthetic fabric, metal zippers, modern footwear, electric lighting, watermarks. [Shot 2] At <CUT0>, the camera cuts to Over-the-shoulder shot, looking over Anasuya’s left shoulder. Sita, radiant figure in soft twilight blue aura, extends her palm toward the forest canopy while Anasuya’s profile remains serene. Camera pans right gently, ending with Sita’s glowing hand framed against volumetric rays and Anasuya’s calm expression. Maintain fine‑grain film look, indigo shadows, ochre palette. Avoid plastic, synthetic fabric, metal zippers, modern footwear, electric lighting, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 5.9,
+        "narration": "क्या आप भी अनसूया जैसी निःस्वार्थता चाहते हैं? कमेंट में लिखिए और ऐसी कहानियों के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप भी अनसूया जैसी निःस्वार्थता चाहते हैं? कमेंट",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "में लिखिए और ऐसी कहानियों के लिए फॉलो करें!",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, medium shot of Anasuya, middle‑aged woman with long black hair in a simple plait, plain white cotton sari, bare feet on leaf‑covered earth; she gently lifts her right hand, camera dolly‑in slowly, ending with her serene face framed by indigo‑shadowed forest canopy. Maintain fine‑grain film, muted earth tones, sunset key light from west. Avoid plastic, synthetic fabric, metal zippers, modern footwear, electric lighting, watermarks. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot of the ancient forest hermitage: stone‑and‑thatch hut on a wooden platform, dense teak trees, leaf litter ground, twilight blue sky; a soft breeze rustles leaves as the camera tilts upward slowly, revealing the full canopy bathed in warm 3200K light. Preserve fine‑grain film look, ochre‑burnt palette, indigo shadows. Avoid plastic, synthetic fabric, metal zippers, modern footwear, electric lighting, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2026-12-31T03:35:15.019922+00:00"
+  }
+}
