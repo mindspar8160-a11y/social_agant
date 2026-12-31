@@ -380,6 +380,13 @@ Research (this is the authority; ignore any topic, summary or hook claim it does
 
 Every narration must be a complete sentence of at most {MAX_WORDS_PER_LINE} words.
 
+STRICT LANGUAGE & OMNIVOICE TTS RULES (very important):
+- Write `hook`, every `scenes[].narration`, and `cta` DIRECTLY in pure, natural, spoken **Devanagari Hindi** (हिंदी). Do NOT use Roman/Hinglish or English letters inside narration, hook, or cta.
+- Write any numbers in Hindi words (e.g., "दो", "तीन", "सात", not "2", "3", "7").
+- Use clear, simple Hindi spellings with proper punctuation (`।`, `?`, `!`, `,`) so the voice model (OmniVoice) pronounces every word accurately without garbling.
+- Keep `visual` in English (for video generation).
+- Where it fits the climax or conflict naturally, you may include 1-2 short, dramatic character dialogues in Devanagari Hindi (in quotes) so the story feels alive, still keeping each line under {MAX_WORDS_PER_LINE} words.
+
 Follow the exact JSON output format from mythology-script-writer:
 {{
   "title": "",
@@ -421,6 +428,8 @@ def review_script_with_architect(
 
 Draft Script to Review & Polish:
 {json.dumps(draft, indent=2, ensure_ascii=False)}
+
+Keep `hook`, every `scenes[].narration`, and `cta` in pure, natural, TTS-friendly **Devanagari Hindi** (zero Roman/English letters, numbers as Hindi words, proper `।`, `?`, `!` punctuation, max {MAX_WORDS_PER_LINE} words per sentence). Keep `visual` in English. Keep any dramatic short character dialogues in Devanagari Hindi intact.
 
 Return ONLY the final improved JSON object with keys:
 "title", "hook", "scenes" (each with "id", "narration", "visual", "duration_sec"), "cta", "source_note", and "review_notes"."""
