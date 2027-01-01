@@ -125,14 +125,20 @@ def main() -> int:
   print(f"[download] Fetching full-HD MP4 -> {mp4_path} ...")
   _download_url(dl_url, mp4_path)
 
+  import re
   short_title = meta.get("short_title") or meta.get("youtube_title", "")
-  song = meta.get("instagram_song", "")
+  song = str(meta.get("instagram_song") or "").strip() or "Epic Indian Flute / Shiv Tandav / Devotional Instrumental (Trending)"
   hashtags = meta.get("hashtags") or []
   if isinstance(hashtags, list):
-    tags_str = " ".join(str(h) for h in hashtags)
+    tags_str = " ".join(str(h) for h in hashtags if str(h).strip())
   else:
-    tags_str = str(hashtags)
-  caption = meta.get("instagram_caption") or f"{short_title}\n\n{tags_str}"
+    tags_str = str(hashtags).strip()
+  raw_caption = str(meta.get("instagram_caption") or "").strip()
+  if not tags_str and raw_caption:
+    found_tags = re.findall(r"#\w+", raw_caption)
+    if found_tags:
+      tags_str = " ".join(dict.fromkeys(found_tags))
+  caption = raw_caption or f"{short_title}\n\n{tags_str}".strip()
 
   slot = str(meta.get("slot") or "").strip().lower()
   date_str = str(meta.get("date") or "").strip()
@@ -158,6 +164,10 @@ def main() -> int:
   print(f"  3. More options -> Schedule this reel -> {sched_label}")
   print("=" * 50 + "\n")
 
+  if shutil.which("termux-media-scan"):
+    subprocess.run(["termux-media-scan", str(mp4_path)], check=False)
+    print("[ok] Video added to Gallery (shows up first in Instagram).")
+
   _copy_clipboard(caption)
 
   _open_in_instagram(mp4_path)
@@ -165,33 +175,33 @@ def main() -> int:
 
 
 def _open_in_instagram(mp4_path: Path) -> None:
-  """Try opening Main Instagram directly; fall back to Android Share Sheet."""
-  if shutil.which("am"):
-    try:
-      res = subprocess.run(
-          [
-              "am", "start",
-              "-a", "android.intent.action.SEND",
-              "-t", "video/mp4",
-              "--eu", "android.intent.extra.STREAM", f"file://{mp4_path}",
-              "-p", "com.instagram.android",
-          ],
-          capture_output=True,
-          text=True,
-          check=False,
-      )
-      out = f"{res.stdout} {res.stderr}".lower()
-      if res.returncode == 0 and "error" not in out and "exception" not in out:
-        print("[open] Opened directly in Instagram app (com.instagram.android)!")
-        return
-    except Exception:
-      pass
+  """Open Android Share Sheet (or Main Instagram if allowed) using a content:// URI."""
+  if shutil.which("termux-share"):
+    print("[open] Opening Share Sheet via termux-share (tap Instagram -> Reels)...")
+    res = subprocess.run(["termux-share", "-a", "send", "-c", "video/mp4", str(mp4_path)], check=False)
+    if res.returncode == 0:
+      return
+    print(f"[warn] termux-share exited with code {res.returncode}; trying termux-open...")
 
   if shutil.which("termux-open"):
-    print("[open] Opening Share Sheet (pick Instagram Reels -> Add Audio -> Schedule)...")
-    subprocess.run(["termux-open", "--send", "--content-type", "video/mp4", str(mp4_path)], check=False)
-  else:
-    print(f"[info] Install termux-api to auto-open. Video ready at: {mp4_path}")
+    print("[open] Opening Share Sheet via termux-open (tap Instagram -> Reels)...")
+    res = subprocess.run(["termux-open", "--send", "--content-type", "video/mp4", str(mp4_path)], check=False)
+    if res.returncode == 0:
+      return
+    print(f"[warn] termux-open exited with code {res.returncode}.")
+
+  if shutil.which("am"):
+    print("[open] Trying to launch Instagram app...")
+    subprocess.run(
+        ["am", "start", "-p", "com.instagram.android"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    print("[info] Open Instagram -> '+' -> Reel -> pick the newest video from Downloads/reels.")
+    return
+
+  print(f"[info] Install 'pkg install termux-api' + Termux:API app to auto-open. Video saved at: {mp4_path}")
 
 
 if __name__ == "__main__":
