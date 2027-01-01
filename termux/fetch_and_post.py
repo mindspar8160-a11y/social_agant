@@ -146,7 +146,7 @@ def main() -> int:
 
   if shutil.which("termux-open"):
     print("[open] Opening video share menu (pick Instagram Reels -> Add Audio -> Paste caption)...")
-    subprocess.run(["termux-open", "--content-type", "video/mp4", str(mp4_path)], check=False)
+    subprocess.run(["termux-open", "--send", "--content-type", "video/mp4", str(mp4_path)], check=False)
   return 0
 
 
