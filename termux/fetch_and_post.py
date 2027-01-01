@@ -134,20 +134,64 @@ def main() -> int:
     tags_str = str(hashtags)
   caption = meta.get("instagram_caption") or f"{short_title}\n\n{tags_str}"
 
+  slot = str(meta.get("slot") or "").strip().lower()
+  date_str = str(meta.get("date") or "").strip()
+  if slot == "morning":
+    sched_time = "09:00 AM IST"
+  elif slot == "evening":
+    sched_time = "06:00 PM IST"
+  else:
+    sched_time = "09:00 AM or 06:00 PM IST"
+  sched_label = f"{date_str} | {sched_time} ({slot})" if date_str and slot else sched_time
+
   print("\n" + "=" * 50)
   print(f"VIDEO SAVED : {mp4_path}")
   print(f"META SAVED  : {meta_out}")
   print(f"SHORT TITLE : {short_title}")
   print(f"IG SONG     : {song}")
+  print(f"SCHEDULE    : {sched_label}")
   print(f"HASHTAGS    : {tags_str}")
+  print("=" * 50)
+  print("STEPS IN INSTAGRAM:")
+  print("  1. Add Audio -> search & pick IG SONG (Original 100%, Song 5-15%)")
+  print("  2. Next -> Paste caption (already copied to clipboard)")
+  print(f"  3. More options -> Schedule this reel -> {sched_label}")
   print("=" * 50 + "\n")
 
   _copy_clipboard(caption)
 
-  if shutil.which("termux-open"):
-    print("[open] Opening video share menu (pick Instagram Reels -> Add Audio -> Paste caption)...")
-    subprocess.run(["termux-open", "--send", "--content-type", "video/mp4", str(mp4_path)], check=False)
+  _open_in_instagram(mp4_path)
   return 0
+
+
+def _open_in_instagram(mp4_path: Path) -> None:
+  """Try opening Main Instagram directly; fall back to Android Share Sheet."""
+  if shutil.which("am"):
+    try:
+      res = subprocess.run(
+          [
+              "am", "start",
+              "-a", "android.intent.action.SEND",
+              "-t", "video/mp4",
+              "--eu", "android.intent.extra.STREAM", f"file://{mp4_path}",
+              "-p", "com.instagram.android",
+          ],
+          capture_output=True,
+          text=True,
+          check=False,
+      )
+      out = f"{res.stdout} {res.stderr}".lower()
+      if res.returncode == 0 and "error" not in out and "exception" not in out:
+        print("[open] Opened directly in Instagram app (com.instagram.android)!")
+        return
+    except Exception:
+      pass
+
+  if shutil.which("termux-open"):
+    print("[open] Opening Share Sheet (pick Instagram Reels -> Add Audio -> Schedule)...")
+    subprocess.run(["termux-open", "--send", "--content-type", "video/mp4", str(mp4_path)], check=False)
+  else:
+    print(f"[info] Install termux-api to auto-open. Video ready at: {mp4_path}")
 
 
 if __name__ == "__main__":
