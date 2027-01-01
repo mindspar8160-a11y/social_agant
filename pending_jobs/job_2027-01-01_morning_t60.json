@@ -1,0 +1,305 @@
+{
+  "topic_id": 60,
+  "slot": "morning",
+  "date": "2027-01-01",
+  "created_at": "2027-01-01T03:41:13.701525+00:00",
+  "topic": {
+    "id": 60,
+    "topic": "Bhurishravas – The Vengeful Prince of Bahlika",
+    "category": "Mahabharata",
+    "summary": "Bhurishravas, grandson of King Bahlika, inherited a generational feud with the Sini family that began when his father Somadatta and the Sini princes fought over Devaki’s hand. This rivalry culminated on the battlefield of Kurukshetra, where Bhurishravas faced the Pandava warriors, embodying the lingering wrath of his lineage.",
+    "hook": "क्या आप जानते हैं कि भूरिश्रवस् की जंगली प्रतिशोधी भावना ने कुरुक्षेत्र की लड़ाई को और भी रक्तरंजित बना दिया?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Bhurishravas",
+    "created_at": "2027-01-01T03:37:35.311453+00:00"
+  },
+  "script": {
+    "topic_id": 60,
+    "topic": "Bhurishravas – The Vengeful Prince of Bahlika",
+    "title": "भूरिश्रवस् का प्रतिशोध – कुरुक्षेत्र का रक्तरंजित अध्याय",
+    "hook": "क्या आप जानते हैं कि भूरिश्रवस् की जंगली प्रतिशोधी भावना ने कुरुक्षेत्र को और रक्तरंजित बना दिया?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "सोनादत्ता ने देवकी के हाथ के लिये सिनी राजाओं से युद्ध किया, पर हार गया।",
+        "visual": "Ancient royal arena, Somadatta defeated by Sini princes, crowd watching.",
+        "duration_sec": 7
+      },
+      {
+        "id": 2,
+        "narration": "अपमान से घायिल होकर, सोनादत्ता ने शिव की तपस्या की और भूरिश्रवस् को जन्म दिया।",
+        "visual": "Somadatta meditating under a Shiva lingam, divine light, newborn Bhurishravas appearing.",
+        "duration_sec": 7
+      },
+      {
+        "id": 3,
+        "narration": "भूरिश्रवस् वीर बन कर कौरव पक्ष में चौदहवें दिन कुरुक्षेत्र में आया।",
+        "visual": "Bhurishravas in shining armor leading Kaurava formation on the 14th day, battlefield smoke.",
+        "duration_sec": 7
+      },
+      {
+        "id": 4,
+        "narration": "भूरिश्रवस् ने सत्यकी को देख कर उसे मारने की इच्छा जताई।",
+        "visual": "Bhurishravas spotting a weary Satyaki, eyes blazing, stepping forward.",
+        "duration_sec": 7
+      },
+      {
+        "id": 5,
+        "narration": "अर्जुन ने कृष्ण की चेतावनी सुनी, तीर चलाकर भूरिश्रवस् की बाँह काट दी।",
+        "visual": "Arjuna drawing bow, Krishna whispering, arrow striking Bhurishravas's arm.",
+        "duration_sec": 7
+      },
+      {
+        "id": 6,
+        "narration": "भूरिश्रवस् गिरते ही शोक में सत्यकी ने उसकी गर्दन काट दी।",
+        "visual": "Bhurishravas falling, Satyaki rising with sword, decapitating him, blood splatter.",
+        "duration_sec": 8
+      }
+    ],
+    "cta": "कमेंट में लिखिए, कौन सा पात्र आपको सबसे अधिक प्रेरित करता है? और ऐसी कहानियों के लिए फॉलो करें!",
+    "source_note": "महाभारत (व्यास महाभारत) के अनुसार, कुछ संस्करणों में सोनादत्ता‑सिनी संघर्ष को ‘एक मान्यता के अनुसार’ कहा गया है।",
+    "total_duration_sec": 43,
+    "review_notes": "सभी तथ्य वैदिक ग्रन्थों पर आधारित, अनावश्यक कल्पना हटाई, कथा को 45‑सेकंड के भीतर संक्षिप्त किया, प्रत्येक पंक्ति 15 शब्दों से कम रखी, दृश्य विवरण स्पष्ट और अंग्रेज़ी में दिया, भावनात्मक प्रवाह और CTA को सुधारा।",
+    "created_at": "2027-01-01T03:39:09.904281+00:00"
+  },
+  "prompts": {
+    "topic_id": 60,
+    "title": "भूरिश्रवस् का प्रतिशोध – कुरुक्षेत्र का रक्तरंजित अध्याय",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "35mm film stock with fine grain, muted earth tones, deep indigo shadows, warm amber highlights",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "male warrior of ancient India, muscular build, dark mahogany skin, long black hair tied in a simple knot, wearing bronze‑scaled cuirass with embossed lotus motifs, leather sandals, no visible tattoos, eyes dark brown"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "open battlefield of Kurukshetra, late Vedic period, flat dry earth strewn with dried grasses, distant low hills of sandstone, wooden and mud‑brick spectator pavilions, stone pillars with carved reliefs, no modern structures"
+      },
+      "light_invariant": "mid‑afternoon sun low on the horizon, warm 5600K color, light coming from left‑front, long hard shadows at 70% contrast, occasional volumetric rays through dust, mist low over ground",
+      "neg_base": "no plastic, no synthetic fabric, no metal zippers, no printed logos, no wristwatch, no modern footwear, no electric lighting, no CGI grid, no watermarks, no extra limbs, no anachronistic weapons"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 5.57,
+        "narration": "क्या आप जानते हैं कि भूरिश्रवस् की जंगली प्रतिशोधी भावना ने कुरुक्षेत्र को और रक्तरंजित बना दिया?",
+        "visual_hint": "Ancient royal arena, Somadatta defeated by Sini princes, crowd watching.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप जानते हैं कि भूरिश्रवस् की जंगली प्रतिशोधी",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "भावना ने कुरुक्षेत्र को और रक्तरंजित बना दिया?",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.529
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. The male warrior of ancient India stands amid the open battlefield of Kurukshetra, bronze‑scaled cuirass glinting, dust swirling. He lifts his bronze sword slowly forward as the camera dolly‑tracks right, sun‑lit dust particles glint. Maintain 35mm fine grain, muted earth tones, left‑front sun, no plastic, no modern items. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, head‑on. The male warrior’s dark brown eyes narrow, jaw clenches, and his lips part to speak; a subtle head tilt forward accompanies a slow push‑in of the camera. Keep bronze‑scaled cuirass visible at shoulders, mid‑afternoon warm light from left, no synthetic fabrics, no modern accessories. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 7.0,
+        "narration": "सोनादत्ता ने देवकी के हाथ के लिये सिनी राजाओं से युद्ध किया, पर हार गया।",
+        "visual_hint": "Ancient royal arena, Somadatta defeated by Sini princes, crowd watching.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सोनादत्ता ने देवकी के हाथ",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "के लिये सिनी राजाओं से",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "युद्ध किया, पर हार गया।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot, male warrior of ancient India stands on dusty battlefield, bronze‑scaled cuirass glinting, dark mahogany skin catching mid‑afternoon sun from left‑front. He lifts his right hand toward his chest, camera tilts down slowly, ending with hand poised above his heart. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up, male warrior’s face fills frame, dark brown eyes fixed, bronze‑scaled cuirass visible. He presses his left palm onto a ceremonial sword’s hilt, slight forward lean, camera pushes in gently, ending with palm resting firmly. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot from behind warrior, showing two Sini princes kneeling, their bronze helmets glinting. Warrior lowers his sword, shoulders slump, camera pans right to follow the falling blade, ending with sword tip touching ground. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 7.0,
+        "narration": "अपमान से घायिल होकर, सोनादत्ता ने शिव की तपस्या की और भूरिश्रवस् को जन्म दिया।",
+        "visual_hint": "Somadatta meditating under a Shiva lingam, divine light, newborn Bhurishravas appearing.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "अपमान से घायिल होकर, सोनादत्ता",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "ने शिव की तपस्या की",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "और भूरिश्रवस् को जन्म दिया।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, male warrior of ancient India with dark mahogany skin, long black hair tied in a simple knot, bronze‑scaled cuirass, leather sandals. He lowers his head, hand rests on chest, shoulders slump; camera dolly in slowly, ending with his profile centered, left‑front sun casting deep indigo shadow. Maintain 35mm film stock, muted earth tones, mid‑afternoon sun, no plastic, no synthetic fabric, no metal zippers, no printed logos, no wristwatch, no modern footwear, no electric lighting, no CGI grid, no watermarks. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, open battlefield of Kurukshetra under low mid‑afternoon sun, dusty air, distant sandstone hills, wooden spectator pavilions. Male warrior of ancient India sits cross‑legged before a towering Shiva lingam, bronze‑scaled cuirass gleaming, leather sandals visible. He raises both arms in prayer as divine amber light streams through dust; camera pans gently left following the light, ending with his full figure framed, light halo around lingam. Maintain visual medium, light direction, and negatives as above. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up of newborn Bhurishravas, infant skin warm, eyes dark brown, tiny bronze‑scaled amulet around neck, no tattoos. A soft divine glow outlines his face; he opens his eyes slowly. Camera pushes in fractionally, ending with his eyes sharply in focus, background blurred battlefield dust. Keep 35mm film stock, muted earth tones, left‑front sun lighting, and avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 7.0,
+        "narration": "भूरिश्रवस् वीर बन कर कौरव पक्ष में चौदहवें दिन कुरुक्षेत्र में आया।",
+        "visual_hint": "Bhurishravas in shining armor leading Kaurava formation on the 14th day, battlefield smoke.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "भूरिश्रवस् वीर बन कर",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "कौरव पक्ष में चौदहवें",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "दिन कुरुक्षेत्र में आया।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Bhurishravas, male warrior of ancient India in bronze‑scaled cuirass with lotus embossing, stands on dry battlefield dust, left‑front sun casting long shadows. He lifts his sword upward, camera tilts up slightly, ending with his profile against the sun. Maintain 35mm film stock, muted earth tones, mid‑afternoon lighting. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up. Bhurishravas turns his head right, dark brown eyes scanning the horizon, right hand gripping a spear shaft, bronze armor glinting. Camera dollies forward a few inches, ending with his determined gaze centered. Maintain continuity invariants and lighting. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot from behind Bhurishravas' left shoulder, showing the Kaurava formation of spears and mud‑brick pavilions ahead. He raises his left arm to signal advance; camera pans right following the arm motion, ending with the marching troops filling the frame. Keep 35mm film stock, muted earth tones, left‑front sun. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 7.0,
+        "narration": "भूरिश्रवस् ने सत्यकी को देख कर उसे मारने की इच्छा जताई।",
+        "visual_hint": "Bhurishravas spotting a weary Satyaki, eyes blazing, stepping forward.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "भूरिश्रवस् ने सत्यकी को",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "देख कर उसे मारने",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "की इच्छा जताई।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.364,
+          0.727
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up of the male warrior of ancient India, Bhurishravas, muscular, bronze‑scaled cuirass with lotus embossing, dark mahogany skin, long black hair knotted, left‑front sun casting sharp shadow; he narrows his dark brown eyes, shifting weight forward. Camera dolly‑in slowly, ending with his face filling the frame. Maintain 35mm film stock, muted earth tones, mid‑afternoon light. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot of the open Kurukshetra battlefield, flat dry earth, dried grasses, distant sandstone hills, wooden spectator pavilions; weary Satyaki in bronze‑scaled cuirass stumbles, dropping his spear. Camera pans left smoothly, revealing his tired posture against the sun‑lit dust. Keep 35mm film stock, muted earth tones, left‑front illumination. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up of Bhurishravas' eyes blazing with murderous intent, dark brown irises flashing, bronze‑scaled cuirass reflected in the glare, hair knot visible. He clenches his jaw, eyes widening. Camera pushes in rapidly, ending on the intense stare. Preserve 35mm film stock, muted earth tones, mid‑afternoon left‑front light. Exclude plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 7.0,
+        "narration": "अर्जुन ने कृष्ण की चेतावनी सुनी, तीर चलाकर भूरिश्रवस् की बाँह काट दी।",
+        "visual_hint": "Arjuna drawing bow, Krishna whispering, arrow striking Bhurishravas's arm.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "अर्जुन ने कृष्ण की चेतावनी",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "सुनी, तीर चलाकर भूरिश्रवस्",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "की बाँह काट दी।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.385,
+          0.692
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot of ARJUNA, male warrior of ancient India in bronze‑scaled cuirass, standing on the dusty battlefield. KRISHNA leans close, whispering warning. Camera tilts upward following ARJUNA’s gaze as he lifts his bow, mid‑afternoon left‑front light bathing the scene. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks. [Shot 2] At <CUT0>, the camera cuts to Medium close-up of ARJUNA, muscular, dark mahogany skin, long black hair in knot, drawing his bowstring taut. His eyes narrow, focus sharp. Camera dollies slightly forward as the string snaps forward, dust swirling, maintaining warm amber highlights and indigo shadows. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot from behind ARJUNA, showing BHURISHRAVAS’s arm in bronze‑scaled cuirass as the arrow flies. Arrow pierces the arm, causing a brief recoil. Camera tracks the arrow’s arc to the impact point, ending on the struck arm, with consistent mid‑afternoon lighting. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 8.0,
+        "narration": "भूरिश्रवस् गिरते ही शोक में सत्यकी ने उसकी गर्दन काट दी।",
+        "visual_hint": "Bhurishravas falling, Satyaki rising with sword, decapitating him, blood splatter.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "भूरिश्रवस् गिरते ही शोक",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "में सत्यकी ने उसकी",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "गर्दन काट दी।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.364,
+          0.727
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, low angle. Bhurishravas, male warrior of ancient India in bronze‑scaled cuirass, stumbles backward on dry earth as his foot slips. Camera dollies slightly forward, following his torso until he begins to fall, mid‑afternoon sun casting long shadows on his face. Maintain bronze armor, dark mahogany skin, no modern items. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks, extra limbs, anachronistic weapons. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, eye‑level. The battlefield of Kurukshetra stretches, sand‑colored grasses and distant sandstone hills under warm amber light. Satyaki, male warrior of ancient India in matching bronze‑scaled cuirass, rises swiftly from the ground, sword drawn, his silhouette illuminated by left‑front sun. Camera pans left to right, tracking his ascent while keeping the horizon steady. Preserve all subject and location invariants. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks, extra limbs, anachronistic weapons. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up, head‑on. Satyaki’s bronze‑scaled sword blade meets Bhurishravas’s neck, the bronze‑scaled cuirass glinting as the blade slices cleanly. Camera pushes in tightly on the blade‑neck contact, then steadies as a spray of dark blood arcs outward. Maintain warrior identities, armor details, mid‑afternoon lighting, and dust‑filled air. Avoid plastic, synthetic fabric, metal zippers, printed logos, wristwatch, modern footwear, electric lighting, CGI grid, watermarks, extra limbs, anachronistic weapons. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 6.23,
+        "narration": "कमेंट में लिखिए, कौन सा पात्र आपको सबसे अधिक प्रेरित करता है? और ऐसी कहानियों के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "कमेंट में लिखिए, कौन सा पात्र आपको सबसे अधिक प्रेरित",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "करता है? और ऐसी कहानियों के लिए फॉलो करें!",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.526
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot of Satyaki, warrior, bronze-scaled cuirass, dark mahogany skin, hair knot, holding sword lowered, dust swirling. Camera tilts up slightly as he raises head, gaze toward horizon. [Shot 2] At <CUT0>, the camera cuts to Medium close-up of Bhurishravas lying wounded, blood pooling, bronze armor dented, eyes closed. Camera dollies forward slowly, focusing on his hand reaching toward the sky. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2027-01-01T03:41:13.700350+00:00"
+  }
+}
