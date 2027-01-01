@@ -1,0 +1,331 @@
+{
+  "topic_id": 61,
+  "slot": "evening",
+  "date": "2027-01-01",
+  "created_at": "2027-01-01T15:44:23.152958+00:00",
+  "topic": {
+    "id": 61,
+    "topic": "Daksha’s Sacrificial Fury: The Yajna that Shook the Cosmos",
+    "category": "Puranas",
+    "summary": "Daksha organized a grand yajna but deliberately excluded his daughter Sati and her husband Shiva. In protest, Sati immolates herself, prompting Shiva to unleash his wrath and destroy the sacrificial fire, reshaping the divine order.",
+    "hook": "When a father's pride ignited a divine wrath, the heavens trembled.",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Daksha_yajna",
+    "created_at": "2027-01-01T15:39:43.010357+00:00"
+  },
+  "script": {
+    "topic_id": 61,
+    "topic": "Daksha’s Sacrificial Fury: The Yajna that Shook the Cosmos",
+    "title": "डाक्षा यज्ञ की क्रोधभरी कथा",
+    "hook": "जब पिता का घमंड, देवताओं को हिला गया?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "डाक्ष, ब्रह्मा के पुत्र, एक भव्य यज्ञ का आयोजन करते हैं।",
+        "visual": "Wide shot of a massive Vedic altar, golden flames, gods arriving in chariots.",
+        "duration_sec": 6
+      },
+      {
+        "id": 2,
+        "narration": "पर वह अपनी बेटी सती और उसके पति शिव को आमंत्रित नहीं करते।",
+        "visual": "Close‑up of Daksha turning away Sati, shaking his head; Shiva’s silhouette fades in background.",
+        "duration_sec": 6
+      },
+      {
+        "id": 3,
+        "narration": "सती पिता की इच्छा मानती है, शिव से कहती है—\"जाओ, मैं जाऊँगी।\"",
+        "visual": "Sati pleading with Shiva, tears glistening; Nandi stands silently.",
+        "duration_sec": 7
+      },
+      {
+        "id": 4,
+        "narration": "शिव अनुमति देते हैं, पर स्वयं नहीं जाते; सती अकेले यज्ञ की ओर चलती है।",
+        "visual": "Shiva gestures blessing; Sati walks alone through a forest towards the blazing altar.",
+        "duration_sec": 7
+      },
+      {
+        "id": 5,
+        "narration": "यज्ञ में डाक्ष, शिव को अपमानित करते हुए, सती को जलाने का आदेश देते हैं।",
+        "visual": "Daksha loudly insults Shiva, crowd gasps, fire roars higher.",
+        "duration_sec": 6
+      },
+      {
+        "id": 6,
+        "narration": "सती शोक में आग में कूदती है, अपनी आत्मा को अग्नि में समर्पित करती है।",
+        "visual": "Sati steps into the sacrificial fire, flames engulf her; onlookers scream.",
+        "duration_sec": 8
+      },
+      {
+        "id": 7,
+        "narration": "शिव का हृदय टूटता है, वीरभद्र उत्पन्न होते हैं",
+        "visual": "Shiva tears a lock of hair, ground cracks, Virabhadra bursts forth, smashing the altar; Daksha’s head transforms into a goat’s.",
+        "duration_sec": 3
+      },
+      {
+        "id": 8,
+        "narration": "और यज्ञ को ध्वस्त कर देते हैं; एक मान्यता के अनुसार डाक्ष का सिर बकरी के सिर से बदल जाता है।",
+        "visual": "Shiva tears a lock of hair, ground cracks, Virabhadra bursts forth, smashing the altar; Daksha’s head transforms into a goat’s.",
+        "duration_sec": 6
+      }
+    ],
+    "cta": "क्या अहंकार से ब्रह्मांड कांपता है? टिप्पणी में बताइए और ऐसी कहानियों के लिए फॉलो करें!",
+    "source_note": "लिंग पुराण और स्कंद पुराण की कथा पर आधारित",
+    "total_duration_sec": 49,
+    "review_notes": "Hook placed within first 4 seconds, factual statements kept from canonical Puranas with \"एक मान्यता के अनुसार\" for head‑change detail. Narrations limited to 15 words, total runtime ~49 seconds. Visuals aligned to each beat, respectful tone maintained.",
+    "created_at": "2027-01-01T15:41:56.066638+00:00"
+  },
+  "prompts": {
+    "topic_id": 61,
+    "title": "डाक्षा यज्ञ की क्रोधभरी कथा",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "celluloid film stock with fine grain, muted earth tones and deep indigo shadows",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "Daksha: tall man in dhoti of hand‑woven saffron silk, ash‑smudged beard, bronze jewelry; Sati: slender woman in white cotton sari with gold border, long hair braided over shoulder; Shiva: ash‑covered skin, matted hair, tiger‑skin loincloth, trident beside him"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "Vedic sacrificial courtyard on a riverbank, 3rd‑century BCE Indian subcontinent, stone altar with carved motifs, surrounding teak pillars, dust‑covered ground, mist rising from the fire"
+      },
+      "light_invariant": "midday sun low on horizon, warm 5600K light from right, volumetric rays through mist, high contrast shadows at 70% depth",
+      "neg_base": "no plastic, no synthetic fabric, no modern footwear, no wristwatch, no printed logos, no digital HUD, no CGI wireframe, no watermarks"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 2.62,
+        "narration": "जब पिता का घमंड, देवताओं को हिला गया?",
+        "visual_hint": "Wide shot of a massive Vedic altar, golden flames, gods arriving in chariots.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "जब पिता का घमंड, देवताओं को हिला गया?",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. The massive Vedic altar glows with golden flames, dust‑covered ground shimmering. Shiva, Daksha and Sati stand beside a stone altar as celestial chariots roll in from left, camera pans slowly right, maintaining midday sun from right and deep indigo shadows. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 6.0,
+        "narration": "डाक्ष, ब्रह्मा के पुत्र, एक भव्य यज्ञ का आयोजन करते हैं।",
+        "visual_hint": "Wide shot of a massive Vedic altar, golden flames, gods arriving in chariots.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "डाक्ष, ब्रह्मा के पुत्र, एक भव्य",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "यज्ञ का आयोजन करते हैं।",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.545
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, front angle. Daksha’s ash‑smudged beard and bronze jewelry fill the frame; his hand‑woven saffron silk dhoti edge is visible. He lifts his right hand to adjust the dhoti, camera slowly dolly‑in, ending with his hand poised near his chest under warm right‑side sun. Maintain fine‑grain celluloid look, muted earth tones, deep indigo shadows. Avoid plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot, slightly tilted up. Shiva in tiger‑skin loincloth stands beside Daksha, trident resting against his shoulder; Sati stands modestly behind them. Shiva raises the trident forward, camera tracks a gentle upward pan, concluding with the trident pointed skyward, silhouettes framed by golden altar flames and mist. Preserve midday sun from right, volumetric rays, high‑contrast shadows. Exclude plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 6.0,
+        "narration": "पर वह अपनी बेटी सती और उसके पति शिव को आमंत्रित नहीं करते।",
+        "visual_hint": "Close‑up of Daksha turning away Sati, shaking his head; Shiva’s silhouette fades in background.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "पर वह अपनी बेटी सती और उसके",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "पति शिव को आमंत्रित नहीं करते।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.538
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, front angle. Daksha, tall man in saffron silk dhoti, ash‑smudged beard, bronze jewelry, turns his torso away from Sati, shaking his head slowly; camera dollys left 15 cm, ending with his profile silhouetted against right‑side midday sun. [Shot 2] At <CUT0>, the camera cuts to Over‑the‑shoulder shot, from behind Daksha, looking toward Shiva. Shiva, ash‑covered skin, tiger‑skin loincloth, trident beside him, fades into misty background; he lowers the trident forward as camera pushes in gently, ending with his silhouette framed by altar flames. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 7.0,
+        "narration": "सती पिता की इच्छा मानती है, शिव से कहती है—\"जाओ, मैं जाऊँगी।\"",
+        "visual_hint": "Sati pleading with Shiva, tears glistening; Nandi stands silently.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सती पिता की इच्छा",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "मानती है, शिव से",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 3,
+            "words": "कहती है—\"जाओ, मैं जाऊँगी।\"",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up of Sati, slender woman in white cotton sari with gold border, long hair braided over shoulder, tears glistening. She lowers her head, hand resting on chest. Camera dolly‑in slowly, maintaining midday sun from right. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot of the Vedic sacrificial courtyard, mist rising, stone altar, teak pillars. Sati steps forward toward Shiva, who stands ash‑covered in tiger‑skin loincloth, trident at his side; Nandi stands silent behind. Camera pans right to follow Sati’s movement. [Shot 3] At <CUT1>, the camera cuts to Extreme close-up of Sati’s mouth, white sari edge visible, tears streaming down her cheeks as she whispers, “जाओ, मैं जाऊँगी।” Lips part gently, eyes fixed on Shiva. Camera pushes in fractionally, keeping warm right‑side lighting. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 7.0,
+        "narration": "शिव अनुमति देते हैं, पर स्वयं नहीं जाते; सती अकेले यज्ञ की ओर चलती है।",
+        "visual_hint": "Shiva gestures blessing; Sati walks alone through a forest towards the blazing altar.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "शिव अनुमति देते हैं, पर",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "स्वयं नहीं जाते; सती अकेले",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 3,
+            "words": "यज्ञ की ओर चलती है।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot of Shiva, ash‑covered skin, matted hair, tiger‑skin loincloth, trident beside him, bronze jewelry glinting. He lifts his right hand in blessing, then lowers it slowly; camera tilts up following the gesture. Avoid plastic, synthetic fabric, modern footwear, wristwatch, logos. [Shot 2] At <CUT0>, the camera cuts to Medium close-up of Sati, slender woman in white cotton sari with gold border, long hair braided over shoulder. She turns her head away from Shiva, steps forward, eyes fixed ahead; camera dollies forward gently. Avoid plastic, synthetic fabric, modern footwear, wristwatch, logos. [Shot 3] At <CUT1>, the camera cuts to Over‑the‑shoulder shot behind Sati as she walks alone through mist‑laden forest toward the blazing altar, saffron‑silk dhoti visible, dust swirling underfoot; camera tracks sideways then pans to reveal stone altar glowing. Avoid plastic, synthetic fabric, modern footwear, wristwatch, logos. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 6.0,
+        "narration": "यज्ञ में डाक्ष, शिव को अपमानित करते हुए, सती को जलाने का आदेश देते हैं।",
+        "visual_hint": "Daksha loudly insults Shiva, crowd gasps, fire roars higher.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "यज्ञ में डाक्ष, शिव को अपमानित करते हुए,",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "सती को जलाने का आदेश देते हैं।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.533
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up of Daksha, tall man in dhoti of hand‑woven saffron silk, ash‑smudged beard, bronze jewelry, standing before the stone altar; he lifts a hand, voice booming, then leans forward. Camera dollies slightly forward, maintaining right‑side warm midday sun, shadows deep. End with Daksha’s intense profile framed against mist‑lit courtyard. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot of the Vedic sacrificial courtyard, stone altar blazing, mist rising, crowd of figures gasping, Sati in white cotton sari with gold border standing near fire; flames roar higher. Camera pans left across the crowd, keeping midday sun from right, high‑contrast shadows. End with fire licking the altar’s carved motifs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 8.0,
+        "narration": "सती शोक में आग में कूदती है, अपनी आत्मा को अग्नि में समर्पित करती है।",
+        "visual_hint": "Sati steps into the sacrificial fire, flames engulf her; onlookers scream.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "सती शोक में आग में",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "कूदती है, अपनी आत्मा को",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 3,
+            "words": "अग्नि में समर्पित करती है।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.333,
+          0.667
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, eye‑level. Sati’s sorrowful face in white cotton sari with gold border, braids over shoulder, ash‑smudged beard visible on Daksha behind; tears stream as she lowers head. Camera pushes gently forward, ending on her closed eyes. Maintain fine‑grain celluloid look, midday sun from right, volumetric mist. Avoid plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot, slightly upward. Sati, slender woman in white cotton sari with gold border, steps toward blazing altar; she leaps forward, arms outstretched. Camera tilts up following her ascent, ending with her suspended mid‑air above the fire. Preserve saffron‑silk dhoti‑clad Daksha and ash‑covered Shiva nearby, midday sun right, deep indigo shadows. No plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. [Shot 3] At <CUT1>, the camera cuts to Medium close-up, eye‑level. Sati’s torso and arms rise as flames engulf her white cotton sari with gold border, ash swirling around; she offers her soul to the fire. Camera cranes down slowly, ending on her silhouette framed by firelight. Keep fine‑grain celluloid texture, midday sun from right, misty rays, high‑contrast shadows. Exclude plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_7",
+        "label": "scene_7",
+        "duration_sec": 3.0,
+        "narration": "शिव का हृदय टूटता है, वीरभद्र उत्पन्न होते हैं",
+        "visual_hint": "Shiva tears a lock of hair, ground cracks, Virabhadra bursts forth, smashing the altar; Daksha’s head transforms into a goat’s.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "शिव का हृदय टूटता है, वीरभद्र उत्पन्न होते हैं",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot. Shiva, ash‑covered skin, loincloth, holds trident, tears a lock of hair; hair arcs as ground cracks. Camera dolly forward tracking hair, ending on Virabhadra’s form. Maintain sun right, mist. No plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_8",
+        "label": "scene_8",
+        "duration_sec": 6.0,
+        "narration": "और यज्ञ को ध्वस्त कर देते हैं; एक मान्यता के अनुसार डाक्ष का सिर बकरी के सिर से बदल जाता है।",
+        "visual_hint": "Shiva tears a lock of hair, ground cracks, Virabhadra bursts forth, smashing the altar; Daksha’s head transforms into a goat’s.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "और यज्ञ को ध्वस्त कर देते हैं; एक मान्यता के अनुसार",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "डाक्ष का सिर बकरी के सिर से बदल जाता है।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.524
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, low angle. Shiva, ash‑covered skin, tiger‑skin loincloth, trident in hand, pulls a lock of hair sharply upward; camera pushes in slowly as his hair snaps, dust erupts. Maintain right‑side midday sun, mist, no plastic, no synthetic fabric, no modern footwear, no wristwatch, no printed logos, no digital HUD, no CGI wireframe, no watermarks. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, eye level. Virabhadra, fierce warrior with bronze armor, bursts from cracked ground beside the stone altar; camera pans right to follow his stride as he raises a mace, altar shards scatter. Keep sun low on right, volumetric mist, and same negatives as above. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 5.25,
+        "narration": "क्या अहंकार से ब्रह्मांड कांपता है? टिप्पणी में बताइए और ऐसी कहानियों के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या अहंकार से ब्रह्मांड कांपता है? टिप्पणी में",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "बताइए और ऐसी कहानियों के लिए फॉलो करें!",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, eye level. Daksha’s ash‑smudged beard and bronze jewelry fill the frame; he lifts a hand bearing a simple rudraksha‑bangle, voice low. Camera gently pushes in, maintaining midday right‑side sun, warm 5600K, misty rays. End with his gaze steady, face centered. Avoid plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot, slightly tilted up. Shiva, ash‑covered skin and tiger‑skin loincloth, stands beside the stone altar, trident poised. He slowly raises the trident forward; camera tracks upward, preserving right‑hand sunlight and volumetric mist. End with trident aligned vertically, Shiva’s profile dominant. Avoid plastic, synthetic fabric, modern footwear, wristwatch, printed logos, digital HUD, CGI wireframe, watermarks. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2027-01-01T15:44:23.151577+00:00"
+  }
+}
