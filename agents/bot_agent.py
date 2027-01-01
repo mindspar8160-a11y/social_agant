@@ -119,6 +119,49 @@ def send_topic_for_approval(topic_id: int) -> dict[str, Any]:
       tg_mp4.unlink()
 
 
+def send_topic_json(
+    topic_id: int,
+    seo_meta: dict[str, Any] | None = None,
+    download_url: str = "",
+) -> dict[str, Any]:
+  """Send topic_<id>_meta.json to Telegram with short_title, hashtags, instagram_song, and download_url."""
+  token, chat_id = _tg_config()
+  tdir = get_topic_dir(topic_id)
+  seo = seo_meta if seo_meta is not None else (load_json_safe(tdir / "seo_meta.json", default={}) or {})
+  rec = get_topic_record(topic_id) or {}
+
+  hashtags = seo.get("hashtags") or []
+  if not isinstance(hashtags, list):
+    hashtags = [str(hashtags)]
+
+  payload = {
+      "topic_id": int(topic_id),
+      "short_title": str(seo.get("short_title") or rec.get("topic") or f"Topic #{topic_id}").strip(),
+      "hashtags": [str(h).strip() for h in hashtags if str(h).strip()],
+      "instagram_song": str(seo.get("instagram_song") or "").strip(),
+      "instagram_caption": str(seo.get("instagram_caption") or "").strip(),
+      "youtube_title": str(seo.get("youtube_title") or "").strip(),
+      "download_url": str(download_url or "").strip(),
+  }
+
+  filename = f"topic_{topic_id}_meta.json"
+  raw = json.dumps(payload, indent=2, ensure_ascii=False).encode("utf-8")
+  caption = (
+      f"📄 Topic #{topic_id} JSON\n"
+      f"🏷️ Title: {payload['short_title']}\n"
+      f"🎵 Song: {payload['instagram_song']}\n"
+      f"#️⃣ Hashtags: {len(payload['hashtags'])}"
+  )
+  r = requests.post(
+      f"https://api.telegram.org/bot{token}/sendDocument",
+      data={"chat_id": chat_id, "caption": caption[:1000]},
+      files={"document": (filename, raw, "application/json")},
+      timeout=30,
+  )
+  return r.json()
+
+
+
 def _handle_callback(cb: dict[str, Any]) -> None:
   token, allowed_chat = _tg_config()
   cb_id = cb["id"]

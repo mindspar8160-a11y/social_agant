@@ -238,13 +238,19 @@ Summary: {summary}
 Channel Winning Patterns: {brief.get('winning_patterns', [])}
 
 Rules:
+- `short_title`: Short punchy title under 60 chars (great for Instagram cover/first line).
+- `hashtags`: Array of 12-18 high-reach hashtags starting with `#` (e.g. "#SanatanDharma", "#IndianMythology", "#HinduMythology", "#BhaktiReels", "#ViralReels", "#TrendingReels", "#HindiStory", "#MythologyFacts", "#{cat.replace(' ', '')}", plus deity/character tags).
+- `instagram_song`: Best matching popular/trending devotional or cinematic Hindi song/audio to search in Instagram "Add Audio" (e.g. "Shiv Tandav Stotram", "Achyutam Keshavam", "Har Har Shambhu", "Shri Ram Chandra Kripalu", "Namo Namo", or epic flute/tabla BGM matching this story's deity and mood).
 - `youtube_title`: High-curiosity Hindi+English title under 90 chars (e.g. a bold question or shocking secret + 1 emoji + `#Shorts`).
 - `youtube_description`: 2 punchy curiosity lines + 1 comment CTA ("Comment Har Har Mahadev / Jai Shri Ram / Radhe Radhe" matching the deity) + 6 high-reach hashtags.
 - `youtube_tags`: 10-12 searchable tags mixing Hindi/English mythology terms (e.g. Shorts, IndianMythology, SanatanDharma, HinduMythology, Puranas, HindiStories, {cat}, plus the deity/character name).
-- `instagram_caption`: Scroll-stopping hook line + 2 short story tease lines + 1 save/share CTA + 12-15 high-reach Instagram Reels hashtags (#SanatanDharma #IndianMythology #HinduMythology #BhaktiReels #ViralReels #TrendingReels #HindiStory #MythologyFacts #{cat.replace(' ', '')} + deity/character hashtags).
+- `instagram_caption`: Scroll-stopping hook line + 2 short story tease lines + 1 save/share CTA + the hashtags.
 
 Return ONLY valid JSON with these exact keys:
 {{
+  "short_title": "",
+  "hashtags": [],
+  "instagram_song": "",
   "youtube_title": "",
   "youtube_description": "",
   "youtube_tags": [],
@@ -265,6 +271,17 @@ Return ONLY valid JSON with these exact keys:
     print(f"[warn] Manager SEO LLM fallback: {exc}")
 
   cat_tag = cat.replace(" ", "")
+  default_hashtags = [
+      "#SanatanDharma", "#IndianMythology", "#HinduMythology", f"#{cat_tag}",
+      "#BhaktiReels", "#MythologyFacts", "#HindiStory", "#ViralReels",
+      "#TrendingReels", "#ReelsIndia", "#AncientIndia", "#DevotionalReels",
+  ]
+  if not seo.get("short_title"):
+    seo["short_title"] = topic_title[:58]
+  if not seo.get("hashtags") or not isinstance(seo.get("hashtags"), list):
+    seo["hashtags"] = default_hashtags
+  if not seo.get("instagram_song"):
+    seo["instagram_song"] = "Epic Indian Flute / Shiv Tandav / Devotional Instrumental (Trending)"
   if not seo.get("youtube_title"):
     seo["youtube_title"] = f"{topic_title[:80]} 🔥 #Shorts"
   if not seo.get("youtube_description"):
@@ -278,11 +295,11 @@ Return ONLY valid JSON with these exact keys:
         "Puranas", "HindiStories", "MythologyFacts", cat,
     ]
   if not seo.get("instagram_caption"):
+    tags_str = " ".join(str(t) for t in seo["hashtags"])
     seo["instagram_caption"] = (
-        f"{topic_title} 🔥\n\n{hook}\n\n"
+        f"{seo['short_title']} 🔥\n\n{hook}\n\n"
         f"Save & share with someone who loves Sanatan stories! 🙏\n\n"
-        f"#SanatanDharma #IndianMythology #HinduMythology #{cat_tag} "
-        f"#BhaktiReels #MythologyFacts #HindiStory #ViralReels #TrendingReels #ReelsIndia"
+        f"{tags_str}"
     )
 
   (tdir / "seo_meta.json").write_text(json.dumps(seo, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

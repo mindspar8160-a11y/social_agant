@@ -324,11 +324,17 @@ def _finish_and_queue_video(topic_id: int, slot: str, date_str: str) -> None:
   except Exception as exc:
     print(f"[warn] Telegram video send failed: {exc}")
   try:
+    bot_agent.send_topic_json(topic_id, seo_meta=seo, download_url=rel_info.get("mp4_url", ""))
+    print(f"[telegram] Sent topic_{topic_id}_meta.json")
+  except Exception as exc:
+    print(f"[warn] Telegram JSON send failed: {exc}")
+  try:
     link = rel_info.get("mp4_url") or f"queue upload FAILED: {queue_err[:200]}"
     bot_agent.send_message(
         f"🎬 Preview Ready: {slot.upper()} Slot ({date_str})\n"
-        f"📌 Topic #{topic_id}: {seo.get('youtube_title', '')}\n"
-        f"🔗 Download: {link}\n"
+        f"📌 Topic #{topic_id}: {seo.get('short_title') or seo.get('youtube_title', '')}\n"
+        f"🎵 IG Song: {seo.get('instagram_song', '')}\n"
+        f"🔗 Download (full HD): {link}\n"
         f"⏰ Auto-publish scheduled for {'09:00 AM' if slot == 'morning' else '06:00 PM'} IST."
     )
   except Exception as exc:
