@@ -1,0 +1,378 @@
+{
+  "topic_id": 62,
+  "slot": "morning",
+  "date": "2027-01-02",
+  "created_at": "2027-01-02T03:17:37.937392+00:00",
+  "topic": {
+    "id": 62,
+    "topic": "Brihannala – Arjuna’s Disguise as a Dance and Music Instructor",
+    "category": "Mahabharata",
+    "summary": "During the thirteenth year of exile, Arjuna adopts the identity of Brihannala, a neutral‑gender dance and music teacher in King Virata’s court, to conceal his true self. This transformation is caused by a curse from the apsara Urvashi, compelling him to live as a woman for a year, yet he uses his martial skills covertly to protect the kingdom.",
+    "hook": "क्या आप जानते हैं कि महाभारत के नायक अर्जुन ने एक वर्ष तक नर्तक‑शिक्षक के रूप में छिपकर युद्ध की तैयारी की?",
+    "source": "wikipedia",
+    "source_url": "https://en.wikipedia.org/wiki/Brihannala",
+    "created_at": "2027-01-02T03:12:30.814277+00:00"
+  },
+  "script": {
+    "topic_id": 62,
+    "topic": "Brihannala – Arjuna’s Disguise as a Dance and Music Instructor",
+    "title": "बृहन्नला अर्जुन: नर्तक‑शिक्षक की छुपी तलवार",
+    "hook": "क्या आप जानते हैं कि अर्जुन ने एक वर्ष नर्तक‑शिक्षक बनकर युद्ध की तैयारी की?",
+    "scenes": [
+      {
+        "id": 1,
+        "narration": "उर्वशी ने अर्जुन को वर का प्रस्ताव दिया, उसने नकार दिया।",
+        "visual": "Heavenly hall with Apsara Urvashi offering a garland to a surprised Arjuna.",
+        "duration_sec": 5
+      },
+      {
+        "id": 2,
+        "narration": "क्रोधित उर्वशी ने शाप दिया – एक वर्ष तक नारी रूप में रहना।",
+        "visual": "Urvashi raising her hand, a golden curse aura enveloping Arjuna.",
+        "duration_sec": 5
+      },
+      {
+        "id": 3,
+        "narration": "शाप के बाद अर्जुन ने बृहन्नला नाम अपनाया और विराट के दरबार में आया।",
+        "visual": "Arjuna in elegant feminine attire entering King Virata's court, bowing.",
+        "duration_sec": 5
+      },
+      {
+        "id": 4,
+        "narration": "विराट ने उसे नृत्य‑शिक्षक नियुक्त किया, वह राजकुमारी उत्तरा को नृत्य सिखाता।",
+        "visual": "Brihannala teaching graceful dance steps to Princess Uttara in a palace courtyard.",
+        "duration_sec": 5
+      },
+      {
+        "id": 5,
+        "narration": "कौरवों ने कौरव सेना के साथ गायों की छापे का आक्रमण किया,",
+        "visual": "Kaurava cavalry riding into a golden field, loading cattle onto chariots.",
+        "duration_sec": 4
+      },
+      {
+        "id": 6,
+        "narration": "विराट को संकट आया।",
+        "visual": "Kaurava cavalry riding into a golden field, loading cattle onto chariots.",
+        "duration_sec": 2
+      },
+      {
+        "id": 7,
+        "narration": "उत्तरा को युद्ध का आदेश मिला, वह भय से कांप रही थी।",
+        "visual": "Princess Uttara clutching a sword, trembling as war drums echo.",
+        "duration_sec": 5
+      },
+      {
+        "id": 8,
+        "narration": "बृहन्नला ने कहा, “मैं तुम्हारा सारथी हूँ” और अपना रूप बदल दिया।",
+        "visual": "Brihannala stepping into a chariot, a flash of divine light revealing Arjuna’s armor.",
+        "duration_sec": 5
+      },
+      {
+        "id": 9,
+        "narration": "अर्जुन ने धनुष उठाया, एक ही तीर से कौरव सेना को ध्वस्त किया।",
+        "visual": "Arjuna drawing a glowing bow, arrows soaring and scattering enemy soldiers.",
+        "duration_sec": 5
+      },
+      {
+        "id": 10,
+        "narration": "एक वर्ष बाद शाप समाप्त हुआ, पांडवों ने अज्ञातवास सफलतापूर्वक पूरा किया।",
+        "visual": "Sunrise over the palace, Pandavas emerging from shadows, smiling as the calendar flips to zero.",
+        "duration_sec": 5
+      }
+    ],
+    "cta": "क्या आपको बृहन्नला की यह कथा रोचक लगी? कमेंट में बताइए और ऐसी और कहानियों के लिए फॉलो करें!",
+    "source_note": "महाभारत के विराट पर्व एवं श्लोकों पर आधारित",
+    "total_duration_sec": 46,
+    "review_notes": "सभी तथ्य शास्त्र‑आधारित, इन्द्र का शाप हटाया, गलत संवाद हटाया, कुल अवधि लगभग ४५ सेकंड, हर वाक्य १५ शब्द से कम, प्राकृतिक बोलचाल शैली, दृश्य विवरण अंग्रेजी में, टोन सम्मानजनक और आकर्षक।",
+    "created_at": "2027-01-02T03:14:44.456182+00:00"
+  },
+  "prompts": {
+    "topic_id": 62,
+    "title": "बृहन्नला अर्जुन: नर्तक‑शिक्षक की छुपी तलवार",
+    "aspect_ratio": "9:16",
+    "visual_style": "Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16",
+    "continuity_bible": {
+      "visual_medium": "photoreal live‑action film stock with fine grain, warm ochre‑gold palette, deep contrast, volumetric light rays and mist",
+      "subject_invariants": {
+        "PRIMARY_SUBJECT": "Arjuna/Brihannala portrayed as a lithe adult with Indian skin tone, long dark hair tied in a braid, traditional silk dhoti‑choli for feminine guise, later bronze‑toned armor with ornate Kshatriya motifs, real skin texture, no visible makeup beyond natural shading"
+      },
+      "location_invariants": {
+        "PRIMARY_SETTING": "Ancient Indian palace courtyard and royal hall of King Virata, sandstone walls with carved lotus motifs, tiled floor of terracotta, wooden columns, open sky visible, period‑accurate 3rd‑century BCE architecture"
+      },
+      "light_invariant": "Sun positioned low in the sky, warm 5600K key light from east, soft fill from west, strong directional shadows at 70% contrast, occasional golden shafts through lattice openings",
+      "neg_base": "no modern clothing,no plastic,no rubber soles,no wristwatch,no printed logos,no digital screens,no CGI hair fibers,no watermarks,no extra limbs"
+    },
+    "shots": [
+      {
+        "shot_id": "HOOK",
+        "label": "hook",
+        "duration_sec": 4.92,
+        "narration": "क्या आप जानते हैं कि अर्जुन ने एक वर्ष नर्तक‑शिक्षक बनकर युद्ध की तैयारी की?",
+        "visual_hint": "Heavenly hall with Apsara Urvashi offering a garland to a surprised Arjuna.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आप जानते हैं कि अर्जुन ने एक",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "वर्ष नर्तक‑शिक्षक बनकर युद्ध की तैयारी की?",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.533
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. Arjuna in bronze‑toned armor stands in the heavenly hall, terracotta tiles gleam; Apsara Urvashi in flowing silk approaches, extending a fragrant garland. Camera dolly left slowly, ending with the garland hovering mid‑air. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, front view. Arjuna’s surprised eyes widen, his brow lifts; his right hand rises to meet the garland. Camera pushes in gently, stopping as his fingers touch the flowers, holding the moment. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_1",
+        "label": "scene_1",
+        "duration_sec": 5.0,
+        "narration": "उर्वशी ने अर्जुन को वर का प्रस्ताव दिया, उसने नकार दिया।",
+        "visual_hint": "Heavenly hall with Apsara Urvashi offering a garland to a surprised Arjuna.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "उर्वशी ने अर्जुन को वर का",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "प्रस्ताव दिया, उसने नकार दिया।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.545
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot, Arjuna/Brihannala in bronze‑toned armor stands beneath a sandstone arch, Urvashi in luminous silk sari extends a fragrant garland toward his chest; camera tilts up slowly as the garland glides forward, sunlight shafts highlight their faces. Maintain photoreal live‑action film stock, warm ochre‑gold palette, low sun lighting, no modern items, no CGI hair, no watermarks. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up, Arjuna/Brihannala’s hand pulls back, fingers brushing the garland then withdrawing, his brow furrows in polite refusal; camera dollies backward gently, keeping his profile centered, misty light rays filtering through lattice. Maintain same visual medium, armor detail, ancient palace courtyard, low sun key light, avoid plastic, wristwatch, digital screens, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_2",
+        "label": "scene_2",
+        "duration_sec": 5.0,
+        "narration": "क्रोधित उर्वशी ने शाप दिया – एक वर्ष तक नारी रूप में रहना।",
+        "visual_hint": "Urvashi raising her hand, a golden curse aura enveloping Arjuna.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्रोधित उर्वशी ने शाप दिया – एक",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "वर्ष तक नारी रूप में रहना।",
+            "shot_size": "Side profile close-up"
+          }
+        ],
+        "cuts": [
+          0.538
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot, low angle behind Urvashi in the ancient palace courtyard. Urvashi in silk dhoti‑choli raises her right hand, a golden curse aura erupts, swirling outward; camera pans slightly right following the aura, warm east key light catching her braid and the sandstone walls. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up of Arjuna/Brihannala in bronze armor within the same courtyard. His eyes widen, shoulders tense as the golden aura engulfs him; camera dollies in slowly, keeping his face centered, soft western fill outlining the terracotta tiles and lattice shadows. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_3",
+        "label": "scene_3",
+        "duration_sec": 5.0,
+        "narration": "शाप के बाद अर्जुन ने बृहन्नला नाम अपनाया और विराट के दरबार में आया।",
+        "visual_hint": "Arjuna in elegant feminine attire entering King Virata's court, bowing.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "शाप के बाद अर्जुन ने बृहन्नला नाम",
+            "shot_size": "Wide establishing shot"
+          },
+          {
+            "beat": 2,
+            "words": "अपनाया और विराट के दरबार में आया।",
+            "shot_size": "Extreme close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing, eye‑level. Arjuna/Brihannala in lithe silk dhoti‑choli stands in the sandstone courtyard of King Virata’s palace, terracotta tiles glinting under low eastern sun. He steps forward and bows modestly as the camera dolly‑tracks left to follow, ending centered with hands at chest. Maintain photoreal live‑action film stock, warm ochre‑gold palette, deep contrast, volumetric light shafts. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Extreme close‑up, frontal. The lithe face of Arjuna/Brihannala, Indian skin, long dark braid, natural shading, fills the frame. He lowers his head in a respectful bow, then lifts slightly, eyes steady. Camera executes a subtle push‑in over two seconds, ending with his chin poised just above the chest. Keep the same warm 5600K key light from east, soft western fill, deep shadows. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_4",
+        "label": "scene_4",
+        "duration_sec": 5.0,
+        "narration": "विराट ने उसे नृत्य‑शिक्षक नियुक्त किया, वह राजकुमारी उत्तरा को नृत्य सिखाता।",
+        "visual_hint": "Brihannala teaching graceful dance steps to Princess Uttara in a palace courtyard.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "विराट ने उसे नृत्य‑शिक्षक नियुक्त किया,",
+            "shot_size": "Low angle medium shot"
+          },
+          {
+            "beat": 2,
+            "words": "वह राजकुमारी उत्तरा को नृत्य सिखाता।",
+            "shot_size": "Medium close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Low angle medium shot. Arjuna/Brihannala stands tall in traditional silk dhoti‑choli, hands clasped at waist, sun from east casts strong shadows on sandstone courtyard. He raises a graceful arm, then lowers it to a salute. Camera dollies forward slowly, ending with his torso framed three‑quarters up, silhouette crisp against golden shafts. Maintain warm 5600K key light, soft western fill. Avoid plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Medium close‑up. Arjuna/Brihannala faces Princess Uttara, both in period‑accurate attire, braids neat, wrists with simple rudraksha beads. He extends his right hand, guiding her palm upward in a fluid dance step, then releases. Camera pans slightly right to follow the hand motion, stopping with both faces centered, eyes meeting. Keep same east key light and western fill, deep contrast. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_5",
+        "label": "scene_5",
+        "duration_sec": 4.0,
+        "narration": "कौरवों ने कौरव सेना के साथ गायों की छापे का आक्रमण किया,",
+        "visual_hint": "Kaurava cavalry riding into a golden field, loading cattle onto chariots.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "कौरवों ने कौरव सेना के साथ",
+            "shot_size": "Over-the-shoulder shot"
+          },
+          {
+            "beat": 2,
+            "words": "गायों की छापे का आक्रमण किया,",
+            "shot_size": "Side profile close-up"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Over-the-shoulder shot from behind Arjuna/Brihannala, looking eastward across the ancient Indian palace courtyard where Kaurava cavalry ride golden steeds, galloping into the sunlit field and steering chariots; camera tracks left slowly, ending with riders centered, warm 5600K key light casting strong shadows, no modern items. [Shot 2] At <CUT0>, the camera cuts to Side profile close-up of a Kaurava horseman in bronze‑toned armor, his braid trailing, gripping a rope as he lifts a cow onto a chariot; camera pushes in gently, finishing on his focused face lit by eastern sun shafts, maintaining deep contrast and avoiding plastic, wristwatch, CGI hair. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_6",
+        "label": "scene_6",
+        "duration_sec": 2.0,
+        "narration": "विराट को संकट आया।",
+        "visual_hint": "Kaurava cavalry riding into a golden field, loading cattle onto chariots.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "विराट को संकट आया।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Wide establishing shot, low angle. A line of Kaurava cavalry in bronze‑toned armor rides across a golden field toward the ancient Indian palace courtyard; a rider lifts a cow onto a chariot while the camera dolly‑tracks left, ending with the cavalry silhouette against low eastern sun shafts. Maintain photoreal live‑action film stock, warm ochre‑gold palette, deep contrast, volumetric light rays. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_7",
+        "label": "scene_7",
+        "duration_sec": 5.0,
+        "narration": "उत्तरा को युद्ध का आदेश मिला, वह भय से कांप रही थी।",
+        "visual_hint": "Princess Uttara clutching a sword, trembling as war drums echo.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "उत्तरा को युद्ध का आदेश मिला,",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "वह भय से कांप रही थी।",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up, eye‑level. Uttara, lithe adult with dark braid, wears traditional silk dhoti‑choli, natural skin tone. She receives the command, eyes widen, breath catches; camera pushes in slowly, ending on her trembling lips. Maintain photoreal film stock, warm ochre‑gold palette, low eastern sun, deep contrast. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot, slightly below eye level. Uttara stands in the palace courtyard, clutching a bronze‑toned sword, shoulders shaking, hand trembling; camera dollies forward modestly, ending with sword tip pointing skyward. Keep photoreal live‑action film stock, warm ochre‑gold palette, volumetric light rays, deep contrast, sun from east. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_8",
+        "label": "scene_8",
+        "duration_sec": 5.0,
+        "narration": "बृहन्नला ने कहा, “मैं तुम्हारा सारथी हूँ” और अपना रूप बदल दिया।",
+        "visual_hint": "Brihannala stepping into a chariot, a flash of divine light revealing Arjuna’s armor.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "बृहन्नला ने कहा, “मैं तुम्हारा सारथी",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "हूँ” और अपना रूप बदल दिया।",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, eye level. Arjuna/Brihannala stands beside the chariot, braid swaying, hand gripping the reins; a sudden flash of divine light erupts, camera pushes in slowly, ending with armor glinting in warm east sun. Maintain photoreal live‑action film stock, warm ochre‑gold palette, volumetric rays, deep contrast. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. [Shot 2] At <CUT0>, the camera cuts to Over-the-shoulder shot, slightly above shoulder, looking toward the chariot. Brihannala lifts the reins, shoulders straightening as armor transforms, camera pans right to follow the chariot wheels turning. End with armor fully revealed, sun shafts framing the scene. Maintain same visual medium and lighting. Avoid modern clothing, plastic, rubber soles, wristwatch, printed logos, digital screens, CGI hair fibers, watermarks, extra limbs. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_9",
+        "label": "scene_9",
+        "duration_sec": 5.0,
+        "narration": "अर्जुन ने धनुष उठाया, एक ही तीर से कौरव सेना को ध्वस्त किया।",
+        "visual_hint": "Arjuna drawing a glowing bow, arrows soaring and scattering enemy soldiers.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "अर्जुन ने धनुष उठाया, एक ही तीर",
+            "shot_size": "Side profile close-up"
+          },
+          {
+            "beat": 2,
+            "words": "से कौरव सेना को ध्वस्त किया।",
+            "shot_size": "Wide establishing shot"
+          }
+        ],
+        "cuts": [
+          0.538
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Side profile close-up, slight low angle. Arjuna/Brihannala with braid and silk dhoti‑choli lifts a luminous bow, draws the string back, breathes, and the glowing arc pulses. Camera dollies forward 15 cm, ending on the taut bow, maintaining warm ochre‑gold light from the east. [Shot 2] At <CUT0>, the camera cuts to Wide establishing shot, eye‑level. The ancient palace courtyard stretches beneath low sun; terracotta tiles gleam as a single radiant arrow whistles forward, scattering the Kaurava soldiers. Camera pans left following the arrow’s flight, stopping as the last foe falls, preserving the same volumetric shafts and mist. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "SCENE_10",
+        "label": "scene_10",
+        "duration_sec": 5.0,
+        "narration": "एक वर्ष बाद शाप समाप्त हुआ, पांडवों ने अज्ञातवास सफलतापूर्वक पूरा किया।",
+        "visual_hint": "Sunrise over the palace, Pandavas emerging from shadows, smiling as the calendar flips to zero.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "एक वर्ष बाद शाप समाप्त हुआ,",
+            "shot_size": "Extreme close-up"
+          },
+          {
+            "beat": 2,
+            "words": "पांडवों ने अज्ञातवास सफलतापूर्वक पूरा किया।",
+            "shot_size": "Low angle medium shot"
+          }
+        ],
+        "cuts": [
+          0.5
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Extreme close-up front. Arjuna/Brihannala’s lithe face, dark braid visible, natural shading, bronze‑toned armor glinting. He lifts a hand bearing rudraksha beads, eyes narrowing as the camera pushes slightly forward. End with his steady, resolved gaze. Maintain warm ochre‑gold palette, low sun backlight. Avoid plastic, rubber soles, wristwatch, logos, digital screens. [Shot 2] At <CUT0>, the camera cuts to Low angle medium shot. Pandavas emerge from palace courtyard shadows, terracotta tiles glistening, Arjuna/Brihannala in bronze armor beside Yudhishthira in dhoti‑choli. They smile, step forward as the camera tilts up to sunrise, a golden calendar flips to zero. End with their confident stance. Keep volumetric light shafts, mist, warm 5600K key light. Avoid modern clothing, plastic, rubber soles, wristwatch, logos, digital screens. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      },
+      {
+        "shot_id": "CTA",
+        "label": "cta",
+        "duration_sec": 6.23,
+        "narration": "क्या आपको बृहन्नला की यह कथा रोचक लगी? कमेंट में बताइए और ऐसी और कहानियों के लिए फॉलो करें!",
+        "visual_hint": "Calm closing image.",
+        "beats": [
+          {
+            "beat": 1,
+            "words": "क्या आपको बृहन्नला की यह कथा रोचक लगी? कमेंट में",
+            "shot_size": "Medium close-up"
+          },
+          {
+            "beat": 2,
+            "words": "बताइए और ऐसी और कहानियों के लिए फॉलो करें!",
+            "shot_size": "Over-the-shoulder shot"
+          }
+        ],
+        "cuts": [
+          0.526
+        ],
+        "video_prompt": "[Shot 1] Photorealistic live-action Indian mythology film, real skin and scale texture, volumetric light rays, mist, deep contrast, vertical 9:16. Medium close-up, front angle on Arjuna/Brihannala in bronze‑toned armor, lithe adult, braid, traditional dhoti‑choli under warm 5600K key light. He lifts his right hand, nods, while camera dollies forward two seconds, mist swirling. Maintain sandstone courtyard, no modern items. [Shot 2] At <CUT0>, the camera cuts to Over‑the‑shoulder shot from behind Arjuna/Brihannala, focusing on Yudhishthira in dhoti‑choli, soft fill from west. Yudhishthira raises his left hand, eyes toward camera, as camera pans right slowly, shafts of golden light sweep across terracotta tiles. Keep volumetric mist, avoid modern props. Throughout: sharp focus on faces, clearly defined eyes, natural skin texture, anatomically correct hands with five fingers, each character keeps the same face, tilak, costume and jewellery."
+      }
+    ],
+    "created_at": "2027-01-02T03:17:37.935668+00:00"
+  }
+}

@@ -1,16 +1,15 @@
 {
   "winning_patterns": [
-    "Dark origin or cursed back‑story of a divine weapon or object",
-    "Hidden, catastrophic power that could change the fate of gods or humans",
-    "Mystery‑driven “secret” reveal that promises a shocking twist",
-    "Quick visual of the weapon/object followed by a cliff‑hanger question"
+    "Dark/Forbidden origin stories with a curse or catastrophic power",
+    "Focus on divine weapons, avatars, or celestial objects and their hidden side‑effects",
+    "Curiosity‑gap hooks that promise a secret revelation in the first few seconds"
   ],
-  "recommended_category": "Mahabharata",
-  "recommended_topic": "The Forbidden Origin of the Brahmastra – How the Ultimate Vedic Weapon Was Created, Its Deadly Limitations, and the Cosmic Disaster It Almost Unleashed",
-  "growth_hook": "Brahmastra ka asli raaz: Kyon yeh shakti har yudh ko ant tak le jaati thi?",
+  "recommended_category": "Puranas",
+  "recommended_topic": "The Forbidden Origin of Shiva’s Trishula – How the Triple‑Spear Became a Cosmic Curse",
+  "growth_hook": "क्या आप जानते हैं कि त्रिशूल, शिव का सबसे पवित्र हथियार, असल में एक भयानक अभिशाप लेकर आया था?",
   "target_duration_sec": 60,
-  "research_directive": "Gather concise mythological sources on the Brahmastra’s creation, the sage who forged it, and the one incident where its use almost destroyed the universe; focus on the hidden curse and visual details of the weapon for a dramatic 3‑second hook.",
-  "generated_at": "2027-01-01T15:39:40.562211+00:00",
+  "research_directive": "Gather mythological sources that detail the creation of Shiva’s Trishula, its hidden curse, and any incidents where it caused disaster. Prioritize vivid, visual anecdotes and lesser‑known characters linked to the spear for a dramatic narration.",
+  "generated_at": "2027-01-02T03:12:27.915032+00:00",
   "analyzed_videos_count": 0,
   "analyzed_trends_count": 0
 }
